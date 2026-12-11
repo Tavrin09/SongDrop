@@ -155,6 +155,9 @@ const RELEASED = [[1957,'Bobby Helms','Jingle Bell Rock'], [1958,'Brenda Lee',"R
 for (const [year, artist, title] of RELEASED) { const s = byKey.get(key({ artist, title })); if (!s) throw new Error('RELEASED: not found ' + title); s.year = year; }
 // International Hits 2020-2026: adds new songs and sets the release year on ones already in.
 for (const [year, artist, title] of require('./themes').INTL) add({ year, artist, title, tags: '' }).year = year;
+// Ultratop year-end lists and Songs.xlsx (extra.js): new songs only, songs already in keep their year.
+const EXTRA = require('./extra');
+for (const [year, artist, title] of EXTRA.INTL) add({ year, artist, title, tags: '' });
 // Themed songs (themes.js): tag the song if it's already in, otherwise add it. Their year is the release year.
 const { GUILTY, SCREEN, LOCAL_MORE, ONE_HIT, CHRISTMAS } = require('./themes');
 for (const [rows, tag] of [[GUILTY, G], [SCREEN, SC], [CHRISTMAS, XM]])
@@ -165,6 +168,8 @@ for (const [rows, tag] of [[GUILTY, G], [SCREEN, SC], [CHRISTMAS, XM]])
     if (!s.tags.includes(tag)) s.tags += tag;
   }
 for (const [, artist, title] of ONE_HIT) add({ artist, title, tags: '' }).tags += ONE; // all already in the charts list
+for (const [rows, tag] of [[EXTRA.GUILTY, G], [EXTRA.ONE_HIT, ONE]])
+  for (const [year, artist, title] of rows) { const s = add({ year, artist, title, tags: '' }); if (!s.tags.includes(tag)) s.tags += tag; }
 const SONGS = [...byKey.values()].map((s, id) => ({ id, ...s }));
 
 // Local hits per country (ISO code). A country with a list gets its own pack when it's picked as the region.
@@ -254,14 +259,14 @@ for (const [cc, { name, songs }] of Object.entries(require('./countries'))) {
 let nextId = SONGS.length;
 const LOCAL_PACKS = Object.entries(LOCAL).map(([region, { name, desc, songs }]) => ({
   id: `local-${region}`, region, regions: [region], name, desc,
-  songs: [...new Map(songs.concat(LOCAL_MORE[region] || []).map(([year, artist, title]) => [key({ artist, title }), { year, artist, title }])).values()]
+  songs: [...new Map(songs.concat(LOCAL_MORE[region] || [], EXTRA.LOCAL[region] || []).map(([year, artist, title]) => [key({ artist, title }), { year, artist, title }])).values()]
     .map(s => ({ id: nextId++, ...s, tags: '' })),
 }));
 // Kids' sing-alongs, tagged so the lobby's Kids switch can leave them out. A song already in the pack keeps its place.
 const KIDS = require('./kids');
 for (const p of LOCAL_PACKS) {
   const have = new Set(p.songs.map(key));
-  for (const [year, artist, title] of KIDS[p.region] || []) if (!have.has(key({ artist, title }))) p.songs.push({ id: nextId++, year, artist, title, tags: 'kids' });
+  for (const [year, artist, title] of (KIDS[p.region] || []).concat(EXTRA.KIDS[p.region] || [])) if (!have.has(key({ artist, title }))) p.songs.push({ id: nextId++, year, artist, title, tags: 'kids' });
 }
 // Lage Landen: Dutch and Belgian hits together, shown next to the country's own pack when either country is picked.
 const lowlands = LOCAL_PACKS.filter(p => p.region === 'NL' || p.region === 'BE').flatMap(p => p.songs);
