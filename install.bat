@@ -33,7 +33,7 @@ if errorlevel 8 (
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$s = New-Object -ComObject WScript.Shell; foreach ($d in [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs')) {" ^
   "$l = $s.CreateShortcut((Join-Path $d 'SongDrop.lnk')); $l.TargetPath = '%DEST%\start.bat'; $l.WorkingDirectory = '%DEST%';" ^
-  "$l.WindowStyle = 7; $l.Description = 'SongDrop party music game'; $l.Save() }"
+  "$l.WindowStyle = 7; $l.IconLocation = '%DEST%\songdrop.ico'; $l.Description = 'SongDrop party music game'; $l.Save() }"
 
 echo.
 echo   Done. Start SongDrop from the desktop or the Start menu.
