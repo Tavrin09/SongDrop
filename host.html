@@ -304,8 +304,8 @@ body.is-paused .vinyl,body.is-paused .eq span{animation-play-state:paused}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api = (action, data = {}) => fetch('/api', {method:'POST', body: JSON.stringify({action, ...data})});
-function skipPack(el, id) { // slider on the pack screen: pack in or out of Everything
-  api('settings', { skip: id }).then(r => r.ok || r.json().then(e => { el.checked = !el.checked; $('#packnote').textContent = e.error; }));
+function skipPack(el, id, local) { // slider on the pack screen: pack in or out of Pick 'n' Mix (local packs: off until switched on)
+  api('settings', local ? { local: id } : { skip: id }).then(r => r.ok || r.json().then(e => { el.checked = !el.checked; $('#packnote').textContent = e.error; }));
 }
 const audio = $('#audio');
 const tuneEl = $('#tune'); // menu music control, moved into the lobby on each render
@@ -386,8 +386,8 @@ function render(force) {
         <div class="tools"><button class="btn ghost" onclick="showSettings(true)">⚙ Settings</button><button class="btn ghost" onclick="showHelp(true)">❔ How to play</button></div>
       </div>
       ${allMode && S.picking ? `<div class="panel">
-        <div class="set"><h5>Pick 'n' Mix · choose your packs</h5><div class="sliders">${S.packs.filter(p => p.id !== 'mix' && !p.region && !p.custom).map(p => { const on = !S.settings.skip.includes(p.id); return `<label class="sw"><input type="checkbox" role="switch" ${on ? 'checked' : ''} onchange="skipPack(this,'${p.id}')"><b>${esc(p.name)}</b><em>${p.count}</em></label>`; }).join('')}</div>
-        <p class="packnote" id="packnote">Switch a pack off to leave its songs out. Songs in several packs leave with any of them.</p></div>
+        <div class="set"><h5>Pick 'n' Mix · choose your packs</h5><div class="sliders">${S.packs.filter(p => p.id !== 'mix' && !p.custom).map(p => { const on = p.region ? (S.settings.add || []).includes(p.id) : !S.settings.skip.includes(p.id); return `<label class="sw"><input type="checkbox" role="switch" ${on ? 'checked' : ''} onchange="skipPack(this,'${p.id}',${!!p.region})"><b>${esc(p.name)}</b><em>${p.count}</em></label>`; }).join('')}</div>
+        <p class="packnote" id="packnote">Switch a pack off to leave its songs out. Songs in several packs leave with any of them. Local packs are off until you switch them on.</p></div>
         <button class="btn" onclick="api('start')">Start game · ${S.packs[0].count} songs</button>
         <button class="btn ghost" style="margin-top:1.4vh" onclick="api('unpick')">← Back</button>
       </div>` : `<div class="panel">

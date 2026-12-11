@@ -24,7 +24,12 @@ The TV shows the game; everyone plays on their own phone.
    Start the game from that shortcut: the TV page opens in its own full-screen Edge (or Chrome) window, and closing that
    window stops SongDrop. Running `install.bat` from a newer zip updates the game and keeps your song fixes and playlist.
    `uninstall.bat` in the install folder removes everything again.
-   **Mac/Linux:** run `node server.js --open` in this folder; the TV page opens in your browser. Keep the terminal open while you play.
+   **Linux (also Bazzite and Steam Deck desktop mode):** install Node.js once (Bazzite: `brew install node`), then run
+   `sh linux/start.sh` from this folder. The TV opens in its own full-screen Chrome, Chromium or Edge window (a Flatpak
+   browser works too); closing it stops SongDrop. Without one of those browsers it opens in your normal browser.
+   So phones can join, open the ports once: `sudo firewall-cmd --permanent --add-port=3000-3010/tcp && sudo firewall-cmd --reload`
+   (Bazzite/Fedora) or `sudo ufw allow 3000:3010/tcp` (Ubuntu).
+   **Mac:** run `node server.js --open` in this folder; the TV page opens in your browser. Keep the terminal open while you play.
    If port 3000 is taken, SongDrop uses the next free one (3001, 3002, ...).
 2. The first time, Windows may ask to allow network access — click **Allow** (private networks).
 3. On the computer, the TV page (**http://127.0.0.1:3000**, or the address in the window) is open: press **F11** for full screen and click **Click to start the TV**.

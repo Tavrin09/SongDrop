@@ -54,7 +54,12 @@ const simple = t => t.toLowerCase().normalize('NFD').replace(/\(.*?\)|\[.*?\]| -
 const sameTitle = (song, found = '') => simple(found).includes(simple(song.title).slice(0, 10));
 
 // Everything minus the packs switched off on the pack screen. Local packs only play on their own, never in Everything.
-const mixSongs = skip => PACKS[0].songs.filter(s => !skip.some(id => PACKS.find(p => p.id === id)?.test?.(s)));
+// Pick 'n' Mix: every international hit minus the packs switched off, plus the local packs (this region's) switched on.
+const mixSongs = (skip, add = S.settings.add || []) => {
+  const base = PACKS[0].songs.filter(s => !skip.some(id => PACKS.find(p => p.id === id)?.test?.(s)));
+  const local = !add.length ? [] : visiblePacks().filter(p => p.region && add.includes(p.id)).flatMap(p => p.songs.filter(kidsOk));
+  return [...new Map(base.concat(local).map(s => [s.id, s])).values()]; // Lage Landen shares its songs with the country pack
+};
 
 if (process.argv.includes('--test')) {
   const assert = require('assert');
@@ -71,7 +76,7 @@ if (process.argv.includes('--test')) {
   const localIds = new Set(PACKS.filter(p => p.region).flatMap(p => p.songs.map(s => s.id)));
   assert(PACKS[0].songs.every(s => !localIds.has(s.id)), 'local songs must stay out of Everything');
   assert(['local-BE', 'local-NL', 'local-lowlands'].every(id => PACKS.find(p => p.id === id).songs.some(s => s.tags === 'kids')) && PACKS.filter(p => p.songs.some(s => s.tags === 'kids')).length === 3, 'kids songs only in the BE/NL packs');
-  const noGuilty = mixSongs(['guilty', '60s']);
+  const noGuilty = mixSongs(['guilty', '60s'], []);
   assert(noGuilty.length && noGuilty.every(s => !s.tags.includes('g') && (s.year < 1955 || s.year >= 1970)), 'skip packs');
   assert(PACKS[0].songs.every(s => PACKS.some(p => p.id !== 'mix' && !p.region && p.test(s))), 'every song is in a pack besides Everything');
   assert(sameTitle({ title: "(I Can't Get No) Satisfaction" }, "(I Can't Get No) Satisfaction - Mono Version"));
@@ -192,7 +197,7 @@ function reset() {
   S = {
     phase: 'lobby', picking: false, paused: false, turn: 0, current: null, result: null, winner: null, team: null,
     players: S ? S.players.map(p => ({ ...p, timeline: [], points: 0, missed: 0, away: false })) : [],
-    settings: S ? S.settings : { pack: 'mix', target: 10, mix: 'classic', region: 'US', skip: [], kids: false },
+    settings: S ? S.settings : { pack: 'mix', target: 10, mix: 'classic', region: 'US', skip: [], add: [], kids: false },
   };
 }
 reset();
@@ -454,7 +459,7 @@ const actions = {
     if (S.phase !== 'playing') return;
     if (S.current.type === 'classic') { if (wasActive) newRound(); } else maybeResolve();
   },
-  settings({ pack: p, target, mix, skip, kids }) {
+  settings({ pack: p, target, mix, skip, kids, local }) {
     if (S.phase !== 'lobby') throw 'Change settings in the lobby';
     if (kids !== undefined) S.settings.kids = !!kids;
     if (p !== undefined) { if (!visiblePacks().some(x => x.id === p)) throw 'Unknown pack'; S.settings.pack = p; if (p !== 'mix') S.picking = false; }
@@ -466,12 +471,18 @@ const actions = {
       if (mixSongs(next).length < MIN_POOL) throw `Keep at least ${MIN_POOL} songs in the game`;
       S.settings.skip = next;
     }
+    if (local !== undefined) { // this region's local packs: off by default, switched on per game
+      if (!visiblePacks().some(x => x.id === local && x.region)) throw 'Unknown pack';
+      const add = S.settings.add || [];
+      S.settings.add = add.includes(local) ? add.filter(id => id !== local) : [...add, local];
+    }
     fitTarget();
   },
   // Allowed any time: the next song is looked up in the new country's store.
   region({ region }) {
     if (!REGIONS.includes(region)) throw 'Unknown region';
     S.settings.region = region;
+    S.settings.add = (S.settings.add || []).filter(id => visiblePacks().some(p => p.id === id)); // another country's local packs drop out
     if (S.phase === 'lobby' && !visiblePacks().some(p => p.id === S.settings.pack)) { S.settings.pack = 'mix'; fitTarget(); }
   },
   unpick() { S.picking = false; },
@@ -755,19 +766,33 @@ http.createServer((req, res) => {
   if (process.argv.includes('--open')) openTv(tv);
 });
 
-// start.bat: open the TV page. On Windows in its own full-screen Edge or Chrome window (app mode, own profile, music
-// allowed to start without a click); closing that window stops SongDrop. Elsewhere, or without Edge/Chrome: the default browser.
+// start.bat / linux/start.sh: open the TV page in its own full-screen Edge, Chrome or Chromium window (app mode, own profile,
+// music allowed to start without a click); closing that window stops SongDrop. Without one of those: the default browser.
+function tvBrowser() { // -> { cmd, pre: args before the browser's own, profile } or null
+  if (process.platform === 'win32') {
+    const pf = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA].filter(Boolean);
+    const cmd = pf.flatMap(d => [path.join(d, 'Microsoft/Edge/Application/msedge.exe'), path.join(d, 'Google/Chrome/Application/chrome.exe')]).find(f => fs.existsSync(f));
+    return cmd && { cmd, pre: [], profile: path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'SongDrop', 'browser') };
+  }
+  if (process.platform !== 'linux') return null;
+  const home = os.homedir(), data = process.env.XDG_DATA_HOME || path.join(home, '.local/share');
+  const bin = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'microsoft-edge-stable', 'brave-browser']
+    .flatMap(b => (process.env.PATH || '').split(':').map(d => path.join(d, b))).find(f => fs.existsSync(f));
+  if (bin) return { cmd: bin, pre: [], profile: path.join(data, 'SongDrop', 'browser') };
+  // Flatpak browsers (Bazzite, Steam Deck): the profile must sit in the app's own folder, the sandbox can't reach ours
+  const id = ['com.google.Chrome', 'org.chromium.Chromium', 'com.microsoft.Edge', 'com.brave.Browser']
+    .find(a => ['/var/lib/flatpak/app', path.join(data, 'flatpak/app')].some(d => fs.existsSync(path.join(d, a))));
+  return id && { cmd: 'flatpak', pre: ['run', id], profile: path.join(home, '.var/app', id, 'data', 'songdrop-tv') };
+}
 function openTv(tv) {
   const cp = require('child_process');
-  const pf = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA].filter(Boolean);
-  const browser = process.platform === 'win32' && pf.flatMap(d => [path.join(d, 'Microsoft/Edge/Application/msedge.exe'), path.join(d, 'Google/Chrome/Application/chrome.exe')]).find(f => fs.existsSync(f));
-  if (!browser) {
+  const b = tvBrowser();
+  if (!b) {
     const cmd = { win32: `start "" "${tv}"`, darwin: `open "${tv}"` }[process.platform] || `xdg-open "${tv}"`;
     return cp.exec(cmd, e => e && console.log(`  Open ${tv} in your browser.`));
   }
-  const profile = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'SongDrop', 'browser');
   const started = Date.now();
-  cp.spawn(browser, [`--app=${tv}`, `--user-data-dir=${profile}`, '--start-fullscreen', '--autoplay-policy=no-user-gesture-required', '--no-first-run', '--no-default-browser-check'], { stdio: 'ignore' })
+  cp.spawn(b.cmd, [...b.pre, `--app=${tv}`, `--user-data-dir=${b.profile}`, '--start-fullscreen', '--autoplay-policy=no-user-gesture-required', '--no-first-run', '--no-default-browser-check'], { stdio: 'ignore' })
     .on('error', () => console.log(`  Open ${tv} in your browser.`))
     .on('exit', () => { // a quick exit means it handed the window to a SongDrop window that was already open: keep running
       if (Date.now() - started > 5000) { console.log('  TV window closed. SongDrop stopped.'); process.exit(0); }
