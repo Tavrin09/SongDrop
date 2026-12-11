@@ -766,13 +766,18 @@ http.createServer((req, res) => {
   if (process.argv.includes('--open')) openTv(tv);
 });
 
-// start.bat / linux/start.sh: open the TV page in its own full-screen Edge, Chrome or Chromium window (app mode, own profile,
+// start.bat / linux/start.sh / mac/start.command: open the TV page in its own full-screen Edge, Chrome or Chromium window (app mode, own profile,
 // music allowed to start without a click); closing that window stops SongDrop. Without one of those: the default browser.
 function tvBrowser() { // -> { cmd, pre: args before the browser's own, profile } or null
   if (process.platform === 'win32') {
     const pf = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles, process.env.LOCALAPPDATA].filter(Boolean);
     const cmd = pf.flatMap(d => [path.join(d, 'Microsoft/Edge/Application/msedge.exe'), path.join(d, 'Google/Chrome/Application/chrome.exe')]).find(f => fs.existsSync(f));
     return cmd && { cmd, pre: [], profile: path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'SongDrop', 'browser') };
+  }
+  if (process.platform === 'darwin') {
+    const cmd = ['Google Chrome', 'Microsoft Edge', 'Chromium', 'Brave Browser'].flatMap(n => ['/Applications', path.join(os.homedir(), 'Applications')]
+      .map(d => path.join(d, `${n}.app/Contents/MacOS/${n}`))).find(f => fs.existsSync(f));
+    return cmd && { cmd, pre: [], profile: path.join(os.homedir(), 'Library/Application Support/SongDrop/browser') };
   }
   if (process.platform !== 'linux') return null;
   const home = os.homedir(), data = process.env.XDG_DATA_HOME || path.join(home, '.local/share');

@@ -29,7 +29,11 @@ The TV shows the game; everyone plays on their own phone.
    browser works too); closing it stops SongDrop. Without one of those browsers it opens in your normal browser.
    So phones can join, open the ports once: `sudo firewall-cmd --permanent --add-port=3000-3010/tcp && sudo firewall-cmd --reload`
    (Bazzite/Fedora) or `sudo ufw allow 3000:3010/tcp` (Ubuntu).
-   **Mac:** run `node server.js --open` in this folder; the TV page opens in your browser. Keep the terminal open while you play.
+   **Mac:** install Node.js once (the LTS version from nodejs.org, or `brew install node`), then double-click
+   **`mac/start.command`**. The first time, macOS may block it because it isn't from the App Store: right-click it and
+   choose **Open**. The TV opens in its own full-screen Chrome or Edge window, and closing it stops SongDrop; without
+   those browsers it opens in Safari. When macOS asks whether "node" may accept incoming connections, click **Allow**
+   so phones can join.
    If port 3000 is taken, SongDrop uses the next free one (3001, 3002, ...).
 2. The first time, Windows may ask to allow network access — click **Allow** (private networks).
 3. On the computer, the TV page (**http://127.0.0.1:3000**, or the address in the window) is open: press **F11** for full screen and click **Click to start the TV**.
