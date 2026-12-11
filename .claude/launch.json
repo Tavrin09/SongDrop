@@ -1,6 +1,0 @@
-{
-  "version": "0.0.1",
-  "configurations": [
-    { "name": "songdrop", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "env": { "PORT": "3005" }, "port": 3005 }
-  ]
-}
