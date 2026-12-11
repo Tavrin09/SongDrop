@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0d0818">
+<title>SONGDROP — Controller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0818;--ink:#f4efff;--mute:#9d93b8;--line:rgba(255,255,255,.13);--good:#3dff9a;--bad:#ff4d5e;--gold:#ffc83d;--c:#ff2e88}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--c) 28%,transparent),transparent 60%),var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;
+  padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;transition:background .5s}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font:900 26px Unbounded;padding-right:4px;white-space:nowrap;flex:none;letter-spacing:-.04em;font-style:italic}
+.logo::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.06em;vertical-align:-.08em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff5aa5'/%3E%3Cstop offset='1' stop-color='%23ffc83d'/%3E%3C/linearGradient%3E %3Cpattern id='m' width='4' height='4' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='2' cy='2' r='.9' fill='%2307040f' opacity='.45'/%3E%3C/pattern%3E%3C/defs%3E %3Cpath d='M6 20a26 26 0 0 0 0 22M12 24a17 17 0 0 0 0 14' fill='none' stroke='%2321e6ff' stroke-width='3.5' stroke-linecap='round'/%3E %3Cg transform='rotate%28-22 36 30%29'%3E %3Crect x='25' y='3' width='22' height='32' rx='11' fill='url%28%23g%29'/%3E %3Crect x='25' y='3' width='22' height='17' rx='11' fill='url%28%23m%29'/%3E %3Cpath d='M25 20h22' stroke='%2307040f' stroke-width='2' opacity='.35'/%3E %3Cpath d='M18 27a18 18 0 0 0 36 0' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E %3Cpath d='M36 45v11M27 60h18' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E %3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.logo b{color:var(--gold)}
+header small{text-align:right;letter-spacing:.2em;color:var(--mute);font-size:11px;text-transform:uppercase}
+.status{padding:12px 16px;border-radius:16px;font-weight:500;font-size:15px;border:1px solid}
+.status.on{background:rgba(61,255,154,.1);border-color:rgba(61,255,154,.45);color:#c9ffe2}
+.status.off{background:rgba(255,77,94,.1);border-color:rgba(255,77,94,.45);color:#ffd0d5}
+.who{display:flex;justify-content:space-between;align-items:center}
+.who h2{font:700 22px 'Bricolage Grotesque'}
+.who .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);margin-right:8px}
+.hint{color:var(--mute);font-size:15px;line-height:1.4}
+.small{font:500 14px 'Bricolage Grotesque';color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+main{flex:1;display:flex;flex-direction:column;gap:12px}
+input{font:700 20px 'Bricolage Grotesque';color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;outline:none}
+input:focus{border-color:var(--c)}
+/* chunky arcade buttons */
+.big{position:relative;width:100%;border:0;border-radius:18px;padding:20px;font:900 18px Unbounded;letter-spacing:.14em;text-transform:uppercase;color:#14091c;cursor:pointer;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--b,var(--gold)) 70%,#fff),var(--b,var(--gold)) 55%);box-shadow:0 6px 0 color-mix(in srgb,var(--b,var(--gold)) 60%,#000),0 14px 24px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--b,var(--gold)) 60%,#000)}
+.big:disabled{filter:grayscale(1) brightness(.5)}
+.err{color:var(--bad);font-weight:500;min-height:1.2em}
+/* hero buzzer */
+.buzz{align-self:center;width:200px;height:200px;border-radius:50%;border:0;margin:6px 0;display:grid;place-items:center;align-content:center;color:#fff;cursor:pointer;
+  background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 60%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 70%,#000));
+  box-shadow:0 10px 0 color-mix(in srgb,var(--c) 55%,#000),0 0 0 14px rgba(255,255,255,.04),0 24px 40px rgba(0,0,0,.5);transition:transform .08s,box-shadow .08s}
+.buzz:active{transform:translateY(8px);box-shadow:0 2px 0 color-mix(in srgb,var(--c) 55%,#000),0 0 0 14px rgba(255,255,255,.04)}
+.buzz b{font:900 38px Unbounded;letter-spacing:.02em;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.buzz small{font:700 12px Unbounded;letter-spacing:.25em;margin-top:6px;opacity:.9}
+.buzz:disabled{filter:grayscale(.7) brightness(.55)}
+/* timeline picker */
+.tl{display:flex;flex-direction:column;gap:8px}
+.slot{width:100%;border:2px dashed var(--line);background:transparent;color:var(--mute);border-radius:14px;padding:12px;font:700 13px Unbounded;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:.15s}
+.slot.sel{border-style:solid;border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);color:#fff;padding:18px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent)}
+.slot:disabled{display:none}
+.yc{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,#1a1030),#150c24);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.yc .y{font:900 24px Unbounded;letter-spacing:-.03em;min-width:3.2em}
+.yc .t{font-weight:700;font-size:15px;line-height:1.2}
+.yc .a{color:var(--mute);font-size:13px}
+.yc.new{border-color:var(--good);box-shadow:0 0 0 2px var(--good)}
+.result{text-align:center;padding:18px 0}
+.result .v{font:900 40px Unbounded;letter-spacing:-.03em}
+.result .v.ok{color:var(--good)}.result .v.no{color:var(--bad)}
+.result p{color:var(--mute);margin-top:6px}
+.wait{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:22px 0}
+.eq{display:flex;gap:5px;align-items:flex-end;height:44px;color:var(--c)}
+.eq span{width:8px;border-radius:4px;background:currentColor;animation:eq .9s ease-in-out infinite alternate}
+.eq span:nth-child(2){animation-delay:-.3s}.eq span:nth-child(3){animation-delay:-.6s}.eq span:nth-child(4){animation-delay:-.15s}.eq span:nth-child(5){animation-delay:-.45s}
+@keyframes eq{from{height:15%}to{height:100%}}
+.wait h3{font:900 22px Unbounded}
+.opt{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:18px;padding:16px 18px;color:#14091c;cursor:pointer;background:linear-gradient(180deg,color-mix(in srgb,var(--oc) 72%,#fff),var(--oc) 55%);box-shadow:0 6px 0 color-mix(in srgb,var(--oc) 55%,#000);transition:transform .08s,box-shadow .08s}
+.opt:active{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--oc) 55%,#000)}
+.opt i{font:900 24px Unbounded;font-style:normal;opacity:.7}
+.opt span{flex:1;text-align:center;font:900 15px Unbounded;letter-spacing:.04em;padding-right:24px}
+footer{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.clock{font:900 22px Unbounded,sans-serif;text-align:center}
+.clock.low{color:var(--bad)}
+</style>
+</head>
+<body>
+<header><div class="logo">SONG<b>DROP</b></div><small>Phone controller</small></header>
+<div class="status off" id="status">Connecting…</div>
+<main id="main"></main>
+<footer id="foot"></footer>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pid = localStorage.getItem('yd-pid'), S = null, sel = null, lastKey = '', rtt = 0, err = '';
+
+async function api(action, data = {}) {
+  const t = performance.now();
+  const r = await fetch('/api', {method: 'POST', body: JSON.stringify({action, pid, ...data})}).catch(() => null);
+  rtt = Math.round(performance.now() - t);
+  const j = r ? await r.json() : {error: 'Connection lost'};
+  err = j.error || '';
+  if (err) render(true);
+  return j;
+}
+
+async function join() {
+  const name = $('#name').value;
+  const j = await api('join', {name});
+  if (j.pid) { pid = j.pid; localStorage.setItem('yd-pid', pid); localStorage.setItem('yd-name', name); render(true); }
+}
+function leave() { api('leave'); pid = null; localStorage.removeItem('yd-pid'); render(true); }
+async function lockIn() {
+  if (sel === null) return;
+  navigator.vibrate?.(30);
+  await api('place', {pos: sel});
+  sel = null;
+}
+function pick(i) { sel = i; navigator.vibrate?.(10); render(true); }
+
+const between = (tl, i) => i === 0 ? `Before ${tl[0].year}` : i === tl.length ? `After ${tl[i - 1].year}` : `${tl[i - 1].year} – ${tl[i].year}`;
+const yc = (s, cls = '') => `<div class="yc ${cls}"><div class="y">${s.year}</div><div><div class="t">${esc(s.title)}</div><div class="a">${esc(s.artist)}</div></div></div>`;
+
+const OPT = [['#2f7bff', 'Blue'], ['#ff8a1f', 'Orange'], ['#19c94f', 'Green'], ['#ffd21f', 'Yellow']];
+let seenRound = 0;
+async function answer(i) { navigator.vibrate?.(30); await api('answer', {choice: i}); }
+
+function slotPicker(tl) {
+  let h = '<div class="tl">';
+  for (let i = 0; i <= tl.length; i++) {
+    h += `<button class="slot ${sel === i ? 'sel' : ''}" onclick="pick(${i})">${sel === i ? '▶ Drop it here' : '+ ' + between(tl, i)}</button>`;
+    if (i < tl.length) h += yc(tl[i]);
+  }
+  return h + `</div><button class="buzz" onclick="lockIn()" ${sel === null ? 'disabled' : ''}><b>DROP!</b><small>${sel === null ? 'pick a spot' : esc(between(tl, sel))}</small></button>`;
+}
+// Same place as the TV's ranking: the winner is 1st, equal scores share a place, no gaps (1, 2, 2, 3).
+const pts = () => S.settings.mix === 'speed', score = p => pts() ? p.points || 0 : p.timeline.length, unit = n => pts() ? `${n} points` : `${n} card${n === 1 ? '' : 's'}`;
+const place = me => { const n = 1 + new Set(S.players.filter(q => q !== me && (q.id === S.winner || score(q) > score(me))).map(q => q.id === S.winner ? 'w' : score(q))).size; return n + (['th', 'st', 'nd', 'rd'][n] || 'th'); };
+const waitHTML = (color, title, hint) => `<div class="wait" style="--c:${color}"><div class="eq"><span></span><span></span><span></span><span></span><span></span></div><h3>${title}</h3><p class="hint">${hint}</p></div>`;
+
+function render(force) {
+  if (!S) return;
+  const me = S.players.find(p => p.id === pid);
+  if (!me && !force && document.activeElement?.id === 'name') return; // don't wipe the name while typing
+  const key = JSON.stringify([S, pid, sel, err]);
+  if (key === lastKey && !force) return;
+  lastKey = key;
+  document.documentElement.style.setProperty('--c', me?.color || '#ff2e88');
+  const c = S.current, type = c?.type;
+  let html = '';
+
+  if (!me) {
+    html = `<div class="who"><h2>Join the game</h2></div>
+      <p class="hint">Pick a name. Look at the TV, listen to the song, and place it on your timeline.</p>
+      <input id="name" maxlength="16" placeholder="Your name" autocomplete="nickname" value="${esc(localStorage.getItem('yd-name') || '')}" onkeydown="event.key==='Enter'&&join()">
+      <button class="big" onclick="join()">Join</button>`;
+  } else {
+    html = `<div class="who"><h2><span class="dot"></span>${esc(me.name)}</h2>${S.phase !== 'lobby' ? `<span class="small">${pts() ? `${me.points || 0} pts · song ${c?.round || 1}/${S.settings.target}` : `${me.timeline.length}/${S.settings.target} cards`}</span>` : ''}</div>`;
+    const active = S.players.find(p => p.id === S.active);
+    const myTl = `<p class="hint">Your timeline</p><div class="tl">${me.timeline.map(t => yc(t, S.phase === 'reveal' && t.id === c.song.id ? 'new' : '')).join('')}</div>`;
+
+    const inGame = S.phase === 'playing' || S.phase === 'reveal';
+    if (inGame && me.away && !S.paused) html += `<div class="result"><div class="v no">You're away</div><p>You ran out of time twice, so the game skips you.</p></div><button class="big" onclick="api('back')">I'm back!</button>`;
+    if (needsMe() && !S.paused) html += `<div class="clock" id="clock"></div>`;
+    if (inGame && S.paused) {
+      html += `<div class="wait"><h3 style="font-size:34px">⏸ Paused</h3><p class="hint">The game is on hold. Your answer is safe.</p></div>
+        <button class="big" onclick="api('pause',{paused:false})">▶ Resume</button>`;
+    } else if (S.phase === 'lobby') {
+      const pk = S.packs.find(p => p.id === S.settings.pack);
+      html += `<p class="hint">You're in! Pack: <b style="color:var(--ink)">${esc(pk.name)}</b> · ${{classic: 'Classic rounds', allin: 'All In', party: 'Party Mix', mystery: 'Mystery Mix', duo: 'Duo', speed: 'Showdown'}[S.settings.mix]} · ${pts() ? `${S.settings.target} songs` : `first to ${S.settings.target}`}. Change these on the TV.</p>
+        <button class="buzz" onclick="api('start')"><b>START</b><small>${S.picking ? 'packs set? go!' : `${S.players.length} player${S.players.length > 1 ? 's' : ''}`}</small></button>
+        <div class="tl">${S.players.map(p => `<div class="yc" style="--c:${p.color}"><div class="t">${esc(p.name)}</div></div>`).join('')}</div>`;
+    } else if (S.phase === 'over') {
+      const w = S.players.find(p => p.id === S.winner), team = S.team?.ids.map(id => S.players.find(p => p.id === id)).filter(Boolean);
+      const teamMsg = team && `Team ${esc(S.team.name)}: ${team.map(p => esc(p.name)).join(' & ')} win!${S.team.ids.includes(me.id) ? ' 👯' : ''}`;
+      html += `<div class="result"><div class="v ${w?.id === me.id || (!w && place(me) === '1st') ? 'ok' : ''}">${teamMsg || (w?.id === me.id ? 'You win! 👑' : w ? `${esc(w.name)} wins!` : place(me) === '1st' ? "It's a tie! You share 1st 🤝" : "It's a tie!")}</div><p>${w?.id === me.id || S.players.length < 2 || place(me) === '1st' ? '' : `You finished ${place(me)} of ${S.players.length} with ${unit(score(me))}. `}Play again from the TV or here.</p></div>
+        <button class="big" onclick="api('restart')">Play again</button>`;
+    } else if (S.phase === 'reveal') {
+      const r = S.result, s = c.song;
+      let ok, msg, mine = true;
+      if (type === 'classic') { mine = r.pid === me.id; ok = r.ok; msg = r.ok ? (mine ? 'Nailed it!' : 'Correct!') : r.timeUp ? "Time's up!" : (mine ? 'Missed!' : 'Wrong!'); }
+      if (type === 'all') { ok = r.per[me.id]?.ok; msg = ok ? 'Nailed it!' : 'Missed!'; }
+      if (type === 'speed') { const x = r.per[me.id]; ok = x?.pts > 0; msg = ok ? `+${x.pts} points! ⏱ ${(x.ms / 1000).toFixed(1)}s` : x?.late ? 'Too late! 0 points' : x?.choice == null ? "Time's up! 0 points" : 'Wrong! 0 points'; }
+      if (type === 'tune' || type === 'mystery') { ok = r.pid === me.id; const w = S.players.find(p => p.id === r.pid); msg = ok ? 'You got it! +1' : w ? `${esc(w.name)} was faster` : 'Nobody knew!'; }
+      if (type === 'duo') { const t = r.teams.find(t => t.placer === me.id || t.guessers.includes(me.id)); const n = t ? t.placed + !!t.bonus : 0;
+        ok = n > 0; msg = !t ? 'You sat this one out' : n === 2 ? 'Perfect duo! +2 cards' : t.placed ? 'Year right! +1 card' : t.bonus ? 'Artist right! +1 bonus card' : 'Missed!'; }
+      html += `<div class="result"><div class="v ${ok ? 'ok' : 'no'}">${msg}</div>
+        <p>${esc(s.title)} · ${esc(s.artist)} · <b>${s.year}</b></p></div>
+        ${type === 'speed' ? '' : myTl}`;
+    } else if (type === 'duo') {
+      const t = c.teams.find(t => t.placer === me.id || t.guessers.includes(me.id));
+      const names = ids => ids.map(id => esc(S.players.find(p => p.id === id)?.name || '?')).join(' & ');
+      const what = c.ask === 'film' ? 'the movie or show' : 'the artist';
+      // Solo (odd number) or a partner who went away: this player does the missing job too.
+      const here = id => S.players.some(p => p.id === id && !p.away), ms = [...new Set([t?.placer, ...(t?.guessers || [])])];
+      const partner = t && ms.filter(id => id !== me.id), solo = t && !partner.some(here);
+      const doPlace = t && (t.placer === me.id || !here(t.placer)) && !ms.some(id => c.answered.includes(id));
+      const doPick = t && (t.guessers.includes(me.id) || !t.guessers.some(here)) && !ms.some(id => c.picked.includes(id));
+      const intro = solo ? `👤 You're solo this round: place the year <b style="color:var(--ink)">and</b> name ${what}.` : `👯 Duo with <b style="color:var(--ink)">${names(partner)}</b>! ${t?.placer === me.id ? `You place the year, they name ${what}.` : `They place the year, you name ${what}.`} Each right answer is a card for you both.`;
+      if (!t) html += waitHTML(me.color, 'Duo round', "You're sitting this one out. Next round you're back in!");
+      else if (doPlace) html += `<p class="hint">${intro}</p>${slotPicker(me.timeline)}`;
+      else if (doPick) html += `<p class="hint">${intro}${t.placer !== me.id || solo ? '' : ` Your partner is away, so you name ${what} too.`}</p>
+           ${c.choices.map((a, i) => `<button class="opt" style="--oc:${OPT[i][0]}" onclick="answer(${i})"><i>${i + 1}</i><span>${esc(a)}</span></button>`).join('')}`;
+      else html += waitHTML(me.color, 'Locked in!', solo ? 'Waiting for the other duos…' : 'Waiting for your partner…') + myTl;
+    } else if (type === 'speed') {
+      html += c.answered.includes(me.id)
+        ? waitHTML(me.color, 'Answer locked!', `${c.answered.length}/${S.players.length} answered. The answer shows on the TV when the clock stops.`)
+        : !c.choices ? waitHTML(me.color, 'Get ready…', 'Listen to the TV. The answers appear when the clock starts.')
+        : `<p class="hint">⏱ Stop the clock! ${c.ask === 'film' ? 'Which movie or show?' : 'Who is the artist?'} 500 points, dropping to 0 in 10 seconds. One answer only.</p>
+           ${c.choices.map((a, i) => `<button class="opt" style="--oc:${OPT[i][0]}" onclick="answer(${i})"><i>${i + 1}</i><span>${esc(a)}</span></button>`).join('')}`;
+    } else if (c.choices) {
+      html += c.answered.includes(me.id)
+        ? waitHTML(me.color, 'Answer locked!', `${c.answered.length}/${S.players.length} answered. Fingers crossed…`)
+        : `<p class="hint">${type === 'mystery' ? `🎭 Mystery Mix: ${esc(S.effects[c.effect])}!` : '⚡ Name That Tune!'} ${c.ask === 'film' ? 'Which movie or show?' : 'Who is the artist?'} Fastest correct answer gets the card. One guess only.</p>
+           ${c.choices.map((a, i) => `<button class="opt" style="--oc:${OPT[i][0]}" onclick="answer(${i})"><i>${i + 1}</i><span>${esc(a)}</span></button>`).join('')}`;
+    } else if (type === 'all') {
+      html += c.answered.includes(me.id)
+        ? waitHTML(me.color, 'Locked in!', `${c.answered.length}/${S.players.length} players locked in. Waiting for the rest…`) + myTl
+        : `<p class="hint">🎉 Everybody Drops! Everyone places this song in their own timeline.</p>${slotPicker(me.timeline)}`;
+    } else if (S.active === me.id) {
+      html += `<p class="hint">🎧 Your turn! Listen on the TV, tap where the song fits, then lock it in.</p>${slotPicker(me.timeline)}`;
+    } else {
+      html += waitHTML(active?.color, `${esc(active?.name)} is placing…`, 'Do you know it? Shout the year — but quietly 🤫') + myTl;
+    }
+  }
+  if (err) html += `<div class="err">${esc(err)}</div>`;
+  $('#main').innerHTML = html;
+  $('#foot').innerHTML = `<span>${rtt ? rtt + ' ms round trip' : ''}</span><span style="display:flex;gap:8px">${me && (S.phase === 'playing' || S.phase === 'reveal') && !S.paused ? `<button class="small" onclick="api('pause',{paused:true})">⏸ Pause</button>` : ''}${me ? '<button class="small" onclick="leave()">Leave game</button>' : ''}</span>`;
+}
+
+// Buzz the phone when it needs this player's input.
+const needsMe = () => S.phase === 'playing' && S.players.some(p => p.id === pid) && !S.current.answered.includes(pid)
+  && (S.current.type === 'classic' ? S.active === pid : S.current.type === 'duo' ? S.current.teams.some(t => t.placer === pid || t.guessers.includes(pid)) && !(S.current.picked || []).includes(pid) : true);
+let wasMyTurn = false;
+function connect() {
+  const es = new EventSource('/events');
+  es.onopen = () => setStatus(true);
+  es.onerror = () => setStatus(false);
+  es.onmessage = e => {
+    S = JSON.parse(e.data);
+    endsAt = S.current?.left != null ? Date.now() + S.current.left : 0;
+    if (S.phase !== 'playing' || S.current?.round !== seenRound) { sel = null; seenRound = S.current?.round; }
+    const myTurn = needsMe();
+    if (myTurn && !wasMyTurn) navigator.vibrate?.([60, 40, 60]);
+    wasMyTurn = myTurn;
+    err = '';
+    setStatus(true);
+    render();
+  };
+}
+function setStatus(on) {
+  const me = S?.players.find(p => p.id === pid);
+  $('#status').className = 'status ' + (on ? 'on' : 'off');
+  $('#status').textContent = on ? `Connected${me ? ' · Player ' + (S.players.indexOf(me) + 1) : ''}` : 'Reconnecting…';
+}
+let endsAt = 0;
+setInterval(() => { const el = $('#clock'); if (!el || !endsAt) return; const s = Math.ceil(Math.max(0, endsAt - Date.now()) / 1000); el.textContent = `⏱ ${s}s left`; el.classList.toggle('low', s <= 10); }, 250);
+connect();
+</script>
+</body>
+</html>

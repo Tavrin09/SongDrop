@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SONGDROP — TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07040f;--ink:#f4efff;--mute:#9d93b8;--pink:#ff2e88;--cyan:#21e6ff;--gold:#ffc83d;--good:#3dff9a;--bad:#ff4d5e;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;overflow:hidden}
+/* ambient light */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.45;animation:drift 22s ease-in-out infinite alternate}
+.bg i:nth-child(1){background:#7b1dff;left:-15vmax;top:-20vmax}
+.bg i:nth-child(2){background:var(--pink);right:-20vmax;top:10vmax;animation-delay:-7s;opacity:.3}
+.bg i:nth-child(3){background:#0066ff;left:20vmax;bottom:-35vmax;animation-delay:-13s;opacity:.35}
+@keyframes drift{to{transform:translate(8vmax,-6vmax) scale(1.15)}}
+.bg::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(transparent 0 calc(100% - 1px),rgba(255,255,255,.04) 0) 0 0/100% 48px,
+  linear-gradient(90deg,transparent 0 calc(100% - 1px),rgba(255,255,255,.04) 0) 0 0/48px 100%;
+  mask:radial-gradient(ellipse at center,#000 30%,transparent 75%)}
+.logo{font-family:Unbounded;font-weight:900;letter-spacing:-.04em;line-height:.9;
+  background:linear-gradient(100deg,#fff 0%,#ffd1ea 35%,var(--pink) 60%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 30px rgba(255,46,136,.45))}
+.logo::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.06em;vertical-align:-.08em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E %3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff5aa5'/%3E%3Cstop offset='1' stop-color='%23ffc83d'/%3E%3C/linearGradient%3E %3Cpattern id='m' width='4' height='4' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='2' cy='2' r='.9' fill='%2307040f' opacity='.45'/%3E%3C/pattern%3E%3C/defs%3E %3Cpath d='M6 20a26 26 0 0 0 0 22M12 24a17 17 0 0 0 0 14' fill='none' stroke='%2321e6ff' stroke-width='3.5' stroke-linecap='round'/%3E %3Cg transform='rotate%28-22 36 30%29'%3E %3Crect x='25' y='3' width='22' height='32' rx='11' fill='url%28%23g%29'/%3E %3Crect x='25' y='3' width='22' height='17' rx='11' fill='url%28%23m%29'/%3E %3Cpath d='M25 20h22' stroke='%2307040f' stroke-width='2' opacity='.35'/%3E %3Cpath d='M18 27a18 18 0 0 0 36 0' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E %3Cpath d='M36 45v11M27 60h18' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E %3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.logo.stack{display:flex;align-items:center;gap:.04em}
+.logo.stack::before{width:1.55em;height:1.55em;margin:0 0 0 -.12em;flex:none}
+.logo b{color:var(--gold);-webkit-text-fill-color:var(--gold)}
+.app{height:100vh;display:grid;grid-template-rows:auto 1fr;padding:2.2vh 3vw}
+header{display:flex;align-items:center;justify-content:space-between;gap:2rem}
+header .logo{font-size:clamp(28px,3vw,48px)}
+.pill{padding:.55em 1.1em;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);font-weight:500;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;font-size:clamp(11px,.9vw,15px)}
+.pill strong{color:var(--ink)}
+.tune{display:inline-flex;align-items:center;gap:0;padding:.4em;transition:gap .2s,padding .2s;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px)}
+.tune[hidden]{display:none}
+.tune button{width:2.4em;height:2.4em;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--ink);font-size:clamp(14px,1vw,18px);cursor:pointer}
+.tune small{color:var(--mute);font-size:clamp(10px,.75vw,12px);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.tune input{width:clamp(80px,8vw,140px);accent-color:var(--gold);cursor:pointer}
+/* only the speaker button until you hover it (or tab to it); then the label and slider slide out */
+.tune small,.tune input{max-width:0;opacity:0;overflow:hidden;transition:max-width .25s,opacity .2s}
+.tune:hover,.tune:focus-within{gap:.6em;padding-right:.9em}
+.tune:hover small,.tune:focus-within small{max-width:10em;opacity:1}
+.tune:hover input,.tune:focus-within input{max-width:clamp(80px,8vw,140px);opacity:1}
+.btn{font:700 clamp(14px,1.1vw,18px) Unbounded;letter-spacing:.06em;text-transform:uppercase;color:#1a0a12;border:0;border-radius:18px;padding:1em 1.8em;cursor:pointer;
+  background:linear-gradient(180deg,#ffe27a,var(--gold));box-shadow:0 6px 0 #b8861a,0 12px 30px rgba(255,200,61,.35);transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #b8861a}
+.btn.ghost{background:var(--glass);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font-size:clamp(11px,.85vw,14px)}
+main{min-height:0;display:grid}
+
+/* LOBBY */
+.lobby{display:grid;grid-template-columns:1.1fr .9fr;gap:4vw;align-items:center}
+.lobby .logo{font-size:clamp(60px,9vw,170px)}
+.tag{font-size:clamp(16px,1.6vw,26px);color:var(--mute);margin:2vh 0 5vh;max-width:28ch}
+.join{display:flex;flex-direction:column;gap:1.2vh}
+.join small{letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.joinrow{display:flex;align-items:center;gap:1vw}
+.join .joinrow .url{white-space:nowrap;word-break:normal;font-size:clamp(18px,2.1vw,40px)}
+.qr{flex:none;width:clamp(64px,5vw,96px);aspect-ratio:1;background:#fff;border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.qr svg{display:block;width:100%;height:100%}
+.menu .qr{width:110px;margin:0 auto}
+.join .url{font:700 clamp(22px,2.6vw,46px) Unbounded;color:var(--cyan);text-shadow:0 0 30px rgba(33,230,255,.5);word-break:break-all}
+.panel{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:28px;padding:3.2vh 2.4vw;backdrop-filter:blur(18px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.panel h3{font:700 clamp(14px,1.1vw,18px) Unbounded;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:2.4vh;display:flex;justify-content:space-between}
+.roster{display:grid;grid-template-columns:1fr 1fr;gap:1.4vh 1vw;min-height:20vh;align-content:start}
+.chip{display:flex;align-items:center;gap:.8em;padding:.7em .9em;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-weight:700;font-size:clamp(14px,1.2vw,20px);animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.av{width:2.2em;height:2.2em;border-radius:50%;display:grid;place-items:center;font:900 .9em Unbounded;color:#110818;background:var(--c);box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 22px var(--c);flex:none}
+.empty{color:var(--mute);grid-column:1/-1;padding:4vh 0;text-align:center;font-size:clamp(14px,1.1vw,18px)}
+.panel .btn{width:100%;margin-top:3vh}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+
+/* GAME */
+.game{display:grid;grid-template-columns:1fr clamp(240px,20vw,340px);grid-template-rows:1fr auto;gap:2.4vh 2vw;min-height:0}
+.stage{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4vw;padding-left:2vw}
+.deck{position:relative;width:min(38vh,30vw);aspect-ratio:1}
+.vinyl{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,var(--pc,#ff2e88) 0 17%,#111 17.5% 18.5%,transparent 19%),
+    repeating-radial-gradient(circle,#141018 0 2px,#1e1a24 2px 3px),#111;
+  box-shadow:0 0 0 6px #0c0a10,0 30px 80px rgba(0,0,0,.7),0 0 120px -10px var(--pc,#ff2e88);animation:spin 2.2s linear infinite}
+.vinyl::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 10%,rgba(255,255,255,.14) 14%,transparent 20% 55%,rgba(255,255,255,.1) 60%,transparent 66%)}
+.vinyl::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:900 calc(min(38vh,30vw)*.13) Unbounded;color:#0b0710}
+.paused .vinyl{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flip{position:absolute;inset:4%;perspective:1400px}
+.flip .face{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:#140c22 center/cover;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:flipIn 1s cubic-bezier(.2,.9,.25,1.2) both;display:flex;flex-direction:column;justify-content:flex-end;padding:7%}
+.flip .face::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(8,4,16,.95))}
+.flip .face>*{position:relative}
+.flip .year{font:900 calc(min(38vh,30vw)*.27) Unbounded;line-height:.9;letter-spacing:-.04em}
+.flip .t{font-weight:700;font-size:calc(min(38vh,30vw)*.075);margin-top:.3em}
+.flip .a{color:#d8cdef;font-size:calc(min(38vh,30vw)*.06)}
+@keyframes flipIn{from{transform:rotateY(-180deg) scale(.8);opacity:0}50%{opacity:1}}
+.info .eyebrow{display:flex;align-items:center;gap:.8em;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:var(--cyan);font-size:clamp(12px,1vw,16px)}
+.eq{display:inline-flex;gap:3px;align-items:flex-end;height:1.1em}
+.eq span{width:4px;background:currentColor;border-radius:2px;animation:eq .9s ease-in-out infinite alternate}
+.eq span:nth-child(2){animation-delay:-.3s}.eq span:nth-child(3){animation-delay:-.6s}.eq span:nth-child(4){animation-delay:-.15s}
+@keyframes eq{from{height:20%}to{height:100%}}
+.info h1{font:900 clamp(34px,4.4vw,84px) Unbounded;letter-spacing:-.03em;line-height:1;margin:1.6vh 0}
+.info h1 em{font-style:normal;color:var(--pc)}
+.info p{color:var(--mute);font-size:clamp(16px,1.5vw,24px);max-width:30ch}
+.verdict{font:900 clamp(48px,6.5vw,120px) Unbounded;letter-spacing:-.04em;line-height:1;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.verdict.ok{color:var(--good);text-shadow:0 0 50px rgba(61,255,154,.5)}
+.verdict.no{color:var(--bad);text-shadow:0 0 50px rgba(255,77,94,.5)}
+.actions{display:flex;gap:1vw;margin-top:3vh;flex-wrap:wrap}
+
+.board{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;gap:1.2vh;overflow:auto}
+.row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.8em;padding:.9em 1em;border-radius:18px;background:rgba(0,0,0,.25);border:1px solid var(--line);transition:.3s}
+.row.on{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,transparent),rgba(0,0,0,.2));border-color:var(--c);box-shadow:0 0 30px -8px var(--c)}
+.row .n{font-weight:700;font-size:clamp(14px,1.1vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .bar{grid-column:2/4;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.row .bar b{display:block;height:100%;background:var(--c);box-shadow:0 0 12px var(--c);transition:width .8s cubic-bezier(.2,.9,.3,1.2)}
+.row .s{font:900 clamp(16px,1.3vw,22px) Unbounded}
+
+.timeline{grid-column:1;display:flex;flex-direction:column;gap:1.4vh;min-width:0}
+.timeline h4{letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-size:clamp(11px,.85vw,14px)}
+.track{display:flex;gap:1vw;align-items:stretch;overflow-x:auto;padding:1.4vh .4vw 2vh;scrollbar-width:none}
+.card{flex:0 0 clamp(120px,10vw,180px);border-radius:18px;padding:1.6vh 1vw;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#1a1030),#120a20);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);box-shadow:0 12px 30px rgba(0,0,0,.4);position:relative}
+.card .y{font:900 clamp(24px,2.3vw,40px) Unbounded;letter-spacing:-.03em}
+.card .t{font-weight:700;font-size:clamp(12px,.95vw,15px);margin-top:.5vh;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .a{color:var(--mute);font-size:clamp(11px,.85vw,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.new{animation:landIn .9s cubic-bezier(.3,1.5,.5,1) both;box-shadow:0 0 0 2px var(--good),0 0 40px rgba(61,255,154,.5)}
+@keyframes landIn{from{transform:translateY(-60px) scale(.6) rotate(-8deg);opacity:0}}
+.slot{flex:0 0 6px;border-radius:3px;background:rgba(255,255,255,.08)}
+.slot.hit{flex-basis:clamp(120px,10vw,180px);border:2px dashed var(--bad);background:rgba(255,77,94,.08);display:grid;place-items:center;color:var(--bad);font:900 clamp(22px,2vw,34px) Unbounded}
+
+/* WINNER */
+.over{display:grid;place-items:center;text-align:center;align-content:center;gap:2vh;min-height:0;overflow:auto}
+.over .crown{font-size:clamp(36px,min(7vw,9vh),120px);line-height:1;animation:pop .8s cubic-bezier(.3,1.6,.5,1) both}
+.over h1{font:900 clamp(40px,min(8vw,12vh),150px) Unbounded;letter-spacing:-.04em;line-height:.95;color:var(--pc);text-shadow:0 0 60px var(--pc)}
+.over p{font-size:clamp(18px,1.8vw,30px);color:var(--mute)}
+/* the whole winning timeline in view: smaller cards that wrap instead of scrolling off the sides */
+.over .track{justify-content:center;flex-wrap:wrap;overflow:visible;max-width:92vw;gap:1vh .8vw;padding:0}
+.over .card{flex-basis:clamp(96px,7.6vw,150px);min-width:0;padding:1.2vh .7vw}
+.over .card .y{font-size:clamp(20px,min(1.9vw,3.6vh),34px)}
+.ranks{display:flex;flex-wrap:wrap;justify-content:center;gap:1vh 1vw;max-width:90vw}
+.rk{display:flex;align-items:center;gap:.6em;padding:.5em 1.2em .5em .5em;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-weight:700;font-size:clamp(14px,1.2vw,20px)}
+.rk.first{border-color:var(--c);box-shadow:0 0 30px -8px var(--c)}
+.rk .pl{font:900 1.3em Unbounded;min-width:1.4em;text-align:center}
+.rk .n{color:var(--mute);font-weight:500}
+
+.gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;align-content:center;gap:4vh;background:rgba(7,4,15,.85);backdrop-filter:blur(14px);cursor:pointer;text-align:center}
+.gate .logo{font-size:clamp(60px,10vw,180px)}
+.gate p{color:var(--mute);font-size:clamp(16px,1.4vw,22px)}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:10}
+.toast{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);color:var(--mute);font-size:14px}
+/* settings + round types */
+.lobby{grid-template-columns:1fr 1.1fr;align-items:center}
+.lobby .logo{font-size:clamp(56px,7.5vw,140px)}
+.chip .x{margin-left:auto;background:none;border:0;color:inherit;opacity:.45;font:inherit;cursor:pointer;padding:0 .2em}.chip .x:hover,.chip .x:focus-visible{opacity:1}
+.lobby .roster{display:flex;flex-wrap:wrap;gap:1vh .8vw;margin-top:4vh;min-height:0}
+.lobby .empty{text-align:left;padding:0}
+/* the lobby panel must fit the screen: compact tiles, and scroll only as a last resort */
+.lobby{min-height:0}
+.lobby .panel{max-height:100%;overflow:auto;padding:2.4vh 2vw}
+.lobby .set{margin-bottom:1.6vh}
+.lobby .panel .btn{margin-top:1.6vh}
+.lobby .panel{container-type:inline-size}
+.lobby .tools{display:flex;flex-wrap:wrap;align-items:center;gap:1.2vh 1vw;margin-top:2.4vh}
+.lobby .tools .btn{width:auto;margin:0;padding:.9em 1.3em}
+.lobby .packs{grid-auto-rows:1fr} /* every tile as tall as the tallest, so all packs are the same size */
+.lobby .pack{padding:1vh .9vw;display:flex;flex-direction:column;justify-content:flex-start;gap:.3vh}
+@container (max-width:620px){.lobby .packs{grid-template-columns:repeat(4,minmax(0,1fr))}.lobby .packs > .pack.local:has(+ .local),.lobby .packs > .pack.local + .local{grid-column:span 2}} /* narrow window: 2 columns so names and text fit */
+.set{display:grid;gap:1vh;margin-bottom:2.2vh}
+.set h5{letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-size:clamp(10px,.75vw,12px)}
+.packs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1vh .8vw} /* 3 tiles a row; 6 tracks so two local tiles can share a row */
+.packs > .pack{grid-column:span 2}
+.pack{text-align:left;padding:1.3vh 1vw;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line);color:var(--ink);cursor:pointer;font:inherit;transition:.2s}
+.pack b{display:flex;justify-content:space-between;gap:.5em;font:700 clamp(12px,.95vw,16px) Unbounded}
+.pack b em{font:500 .85em 'Bricolage Grotesque';color:var(--mute);font-style:normal}
+.pack span{color:var(--mute);font-size:clamp(11px,.8vw,13px)}
+.packs > .pack.local{grid-column:1 / -1}
+.packs > .pack.local:has(+ .local),.packs > .pack.local + .local{grid-column:span 3}
+.pack.local{background:linear-gradient(90deg,rgba(33,230,255,.12),rgba(0,0,0,.25))}
+.pack.local b i{font:700 .7em Unbounded;font-style:normal;letter-spacing:.12em;color:var(--cyan);margin-left:.6em}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:1vh 1.2vw}
+.sw{display:flex;align-items:center;gap:.8em;padding:1.2vh 1vw;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.sw b{flex:1;font:700 clamp(12px,.95vw,16px) Unbounded}
+.sw em{font-style:normal;color:var(--mute);font-size:clamp(11px,.85vw,14px)}
+.sw input{appearance:none;flex:none;width:2.8em;height:1.5em;border-radius:1em;background:rgba(255,255,255,.15);position:relative;cursor:pointer;transition:.2s;margin:0}
+.sw input::after{content:'';position:absolute;top:.2em;left:.2em;width:1.1em;height:1.1em;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked{background:var(--gold)}
+.sw input:checked::after{left:1.5em}
+.sw input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.sw:has(input:not(:checked)){opacity:.5}
+.packnote{min-height:1.2em;color:var(--mute);font-size:clamp(11px,.8vw,13px)}
+.pack.on{border-color:var(--gold);background:rgba(255,200,61,.12);box-shadow:inset 0 0 0 1px var(--gold)}
+.seg{display:flex;gap:.4vw;background:rgba(0,0,0,.25);padding:.5vh;border-radius:14px;border:1px solid var(--line)}
+.seg button{flex:1;border:0;border-radius:10px;padding:1.1vh .45vw;white-space:nowrap;background:transparent;color:var(--mute);font:700 clamp(12px,.9vw,15px) 'Bricolage Grotesque';cursor:pointer}
+.seg button.on{background:var(--ink);color:#120a20}
+.credit{font-size:clamp(10px,.7vw,12px);color:var(--mute);opacity:.7;margin-top:1.2vh}.credit a{color:inherit}
+.seg button:disabled{opacity:.3;cursor:not-allowed}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:1vw}
+.badge{display:inline-block;padding:.45em 1em;border-radius:999px;font:700 clamp(11px,.85vw,14px) Unbounded;letter-spacing:.1em;text-transform:uppercase;background:var(--gold);color:#1a0a12;margin-bottom:2vh;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.badge.all{background:var(--cyan)}.badge.speed{background:var(--gold);color:#1a0a12}.badge.duo{background:var(--good);color:#06210f}
+.team{display:flex;align-items:center;gap:.4vw;padding:.3em;border-radius:999px;border:1px dashed var(--line)}
+.team.ok{border:1px solid var(--good)}.team.no{border:1px solid var(--bad)}
+.team > .st{font:900 clamp(13px,1vw,17px) Unbounded;padding:0 .7em}.badge.tune{background:var(--pink);color:#fff}.badge.mystery{background:#7b4dff;color:#fff}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:1.4vh 1vw;margin-top:2.6vh;max-width:48vw}
+.opt{display:flex;align-items:center;gap:.9em;padding:1.7vh 1.2vw;border-radius:18px;font:700 clamp(15px,1.3vw,22px) 'Bricolage Grotesque';color:#120a20;background:linear-gradient(180deg,color-mix(in srgb,var(--oc) 75%,#fff),var(--oc) 60%);box-shadow:0 5px 0 color-mix(in srgb,var(--oc) 55%,#000);transition:.4s}
+.opt i{font:900 1.25em Unbounded;font-style:normal;opacity:.65}
+.opt.dim{opacity:.2;filter:grayscale(.7)}
+.opt.win{transform:scale(1.06);outline:4px solid #fff}
+.locks{display:flex;flex-wrap:wrap;gap:1vh .8vw}
+.lock{display:flex;align-items:center;gap:.6em;padding:.5em 1.1em .5em .5em;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-weight:700;font-size:clamp(13px,1vw,17px);opacity:.4;transition:.3s}
+.lock .av{width:1.9em;height:1.9em}
+.lock.in{opacity:1;border-color:var(--c)}
+.lock.ok{opacity:1;border-color:var(--good);background:rgba(61,255,154,.12)}
+.lock.no{opacity:1;border-color:var(--bad);background:rgba(255,77,94,.1)}
+.lock .st{font:900 .9em Unbounded}
+.clock{margin-left:auto;font:900 clamp(16px,1.6vw,28px) Unbounded;letter-spacing:0;color:var(--ink)}
+.clock.low{color:var(--bad)}
+.row.away{opacity:.45}
+.row .aw,.lock .aw{font-style:normal;font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+/* compact scoreboard for big groups */
+.board.many{gap:.6vh}
+.board.many h3{margin-bottom:1.2vh}
+.board.many .row{position:relative;overflow:hidden;padding:.45em .9em}
+.board.many .row .av{width:1.7em;height:1.7em}
+.board.many .row .bar{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:0}
+/* how to play */
+.menu.help{z-index:16}
+.menu.help .panel{width:min(1280px,94vw);max-height:94vh;overflow:auto;text-align:left;display:block}
+.menu.help h2{font-size:clamp(30px,3vw,50px);margin-bottom:1.6vh}
+.help .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4vh 2vw}
+.help h4{font:700 clamp(12px,.9vw,15px) Unbounded;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:1vh}
+.help ul{padding-left:1.1em;display:grid;gap:.7vh;color:var(--ink);font-size:clamp(13px,1vw,17px);line-height:1.35}
+.help li b{color:var(--cyan)}
+.menu.help .btn{width:auto;margin:0;flex:none}
+.help .foot{display:flex;align-items:center;gap:2vw;margin-top:2.4vh}.help .foot .credit{margin:0}
+/* music source */
+.spst{font-size:clamp(11px,.85vw,14px);color:var(--mute);line-height:1.3}
+.spst a,.sp a{color:var(--cyan);cursor:pointer;text-decoration:underline}
+.spst .on{color:var(--good)}.spst .err{color:#ffb3bb}
+.sp ol{display:grid;gap:1.2vh;padding-left:1.3em;margin:2vh 0;font-size:clamp(14px,1.05vw,18px);line-height:1.4}
+.sp code{font:700 .95em ui-monospace,monospace;background:rgba(255,255,255,.08);padding:.15em .45em;border-radius:6px;color:var(--gold)}
+.sp .sprow{display:flex;gap:1vw;margin-top:1vh}
+.sp input{flex:1;font:700 clamp(14px,1.1vw,18px) ui-monospace,monospace;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:.9em 1em;outline:none}
+.sp input:focus{border-color:var(--cyan)}
+.sp select{width:100%;font:700 clamp(14px,1.1vw,18px) 'Bricolage Grotesque';color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:.8em 1em;outline:none;cursor:pointer}
+.sp select:focus{border-color:var(--cyan)}
+.sp option{background:#1a1030}
+.sp .sprow .btn{margin:0}
+/* Settings in two columns so it fits a laptop screen without scrolling */
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2.4vw}
+@media (max-width:760px){.sgrid{grid-template-columns:1fr}}
+.wrong{display:flex;flex-wrap:wrap;gap:.8vh .6vw;margin-top:1.6vh}
+.wrong[hidden]{display:none}
+.wrong .btn{width:auto;margin:0;padding:.7em 1.1em;font-size:clamp(11px,.8vw,14px)}
+.wrong p{width:100%;color:var(--mute);font-size:clamp(12px,.9vw,15px)}
+.ck .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin:.6vh 0}
+.ck .bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.ck .list{display:grid;gap:.6vh;max-height:42vh;overflow:auto;margin-top:1vh}
+.ck .row{display:flex;align-items:center;gap:.8vw;padding:.8vh 1vw;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.ck .row b{flex:1;font-weight:600;min-width:0}
+.ck .row b small{display:block;color:var(--mute);font-weight:400}
+.ck .row input{width:5.5em;font:inherit;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:.4em .6em}
+.ck .row .btn{width:auto;margin:0;padding:.5em .9em;font-size:clamp(10px,.75vw,13px)}
+.sp .note{color:var(--mute);font-size:clamp(12px,.9vw,15px)}
+/* pause menu */
+#hud{display:flex;gap:1vw;align-items:center}
+body.is-paused .vinyl,body.is-paused .eq span{animation-play-state:paused}
+.menu{position:fixed;inset:0;z-index:15;display:grid;place-items:center;background:rgba(7,4,15,.72);backdrop-filter:blur(16px);animation:fade .25s both}
+.menu[hidden]{display:none}
+.menu .kicks{display:flex;flex-wrap:wrap;justify-content:center;gap:.8vh .5vw}
+.menu .kicks .btn{width:auto;margin:0;padding:.6em 1em;display:inline-flex;align-items:center;gap:.5em;text-transform:none}
+@keyframes fade{from{opacity:0}}
+.menu .panel{width:min(520px,90vw);max-height:94vh;overflow:auto;display:grid;gap:1.6vh;text-align:center;animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
+.menu h2{font:900 clamp(40px,4.5vw,72px) Unbounded;letter-spacing:-.03em}
+.menu p{color:var(--mute);margin:-.6vh 0 1.4vh;font-size:clamp(13px,1vw,17px)}
+.menu .btn{width:100%;margin:0}
+.menu .btn.warn{background:rgba(255,77,94,.14);color:#ffd0d5;box-shadow:inset 0 0 0 1px rgba(255,77,94,.5)}
+.menu .btn.warn.armed{background:var(--bad);color:#fff;box-shadow:0 6px 0 #9c1f2c}
+.menu kbd{font:inherit;padding:.1em .45em;border:1px solid var(--line);border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<canvas id="fx"></canvas>
+<div class="gate" id="gate">
+  <div class="logo">SONG<b>DROP</b></div>
+  <button class="btn">Click to start the TV</button>
+  <p>This turns on the sound. Keep this screen on the TV or laptop everyone can see.</p>
+</div>
+<div class="menu" id="menu" hidden></div>
+<div class="menu help" id="help" hidden></div>
+<div class="menu help sp" id="settings" hidden></div>
+<div class="menu help sp" id="spotify" hidden></div>
+<div class="menu help sp" id="songcheck" hidden></div>
+<div class="app">
+  <header>
+    <div class="logo">SONG<b>DROP</b></div>
+    <div id="hud"></div>
+  </header>
+  <main id="main"></main>
+</div>
+<audio id="audio" loop crossorigin="anonymous"></audio>
+<audio id="menuMusic" src="/menu.wav" loop preload="auto"></audio>
+<div class="tune" id="tune" hidden><button id="tuneMute" aria-label="Mute menu music">🔊</button><small>Menu music</small><input type="range" id="tuneVol" min="0" max="1" step="0.05" aria-label="Menu music volume"></div>
+<script src="/qrcode.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api = (action, data = {}) => fetch('/api', {method:'POST', body: JSON.stringify({action, ...data})});
+function skipPack(el, id) { // slider on the pack screen: pack in or out of Everything
+  api('settings', { skip: id }).then(r => r.ok || r.json().then(e => { el.checked = !el.checked; $('#packnote').textContent = e.error; }));
+}
+const audio = $('#audio');
+const tuneEl = $('#tune'); // menu music control, moved into the lobby on each render
+const OPT = [['#2f7bff', 'Blue'], ['#ff8a1f', 'Orange'], ['#19c94f', 'Green'], ['#ffd21f', 'Yellow']];
+let armed = null; // destructive menu item waiting for a second click
+let S = null, joinUrl = location.origin + '/play', lastKey = '', lastAudio = '', lastFx = '';
+
+fetch('/info').then(r => r.json()).then(i => { joinUrl = i.joinUrl; if (S) render(true); });
+$('#gate').onclick = () => { $('#gate').remove(); audio.play().catch(() => {}); syncAudio(); spPlayer?.activateElement(); };
+
+const initials = n => esc(n.trim().slice(0, 1).toUpperCase());
+// Final standings: winner first, then by cards; equal cards share a place, with no gaps after (1, 2, 2, 3).
+// Showdown scores in points, every other mode in cards.
+const pts = () => S.settings.mix === 'speed', score = p => pts() ? p.points || 0 : p.timeline.length, unit = n => pts() ? `${n} point${n === 1 ? '' : 's'}` : `${n} card${n === 1 ? '' : 's'}`;
+const placeOf = p => p.id === S.winner ? 1 : 1 + new Set(S.players.filter(q => q !== p && (q.id === S.winner || score(q) > score(p))).map(q => q.id === S.winner ? 'w' : score(q))).size;
+function ranking() {
+  const ps = [...S.players].sort((a, b) => (b.id === S.winner) - (a.id === S.winner) || score(b) - score(a));
+  return ps.map(p => ({ p, place: placeOf(p) }));
+}
+const av = p => `<span class="av" style="--c:${p.color}">${initials(p.name)}</span>`;
+const card = (s, c, cls = '') => `<div class="card ${cls}" style="--c:${c}"><div class="y">${s.year}</div><div class="t">${esc(s.title)}</div><div class="a">${esc(s.artist)}</div></div>`;
+const seg = (key, opts, val, max = Infinity) => `<div class="seg">${opts.map(([v, l]) => `<button class="${v === val ? 'on' : ''}" ${v > max ? `disabled title="This pack only has ${max} different years"` : ''} onclick='api("settings",{${key}:${JSON.stringify(v)}})'>${l}</button>`).join('')}</div>`;
+
+function timelineHTML(p, withNew) {
+  const r = S.result?.type === 'classic' && S.result.pid === p.id ? S.result : null;
+  const parts = [];
+  p.timeline.forEach((s, i) => {
+    if (r && !r.ok && r.pos === i) parts.push('<div class="slot hit">✗</div>');
+    parts.push(card(s, p.color, withNew && r && r.ok && r.pos === i ? 'new' : ''));
+  });
+  if (r && !r.ok && r.pos === p.timeline.length) parts.push('<div class="slot hit">✗</div>');
+  return `<div class="track">${parts.join('')}</div>`;
+}
+
+// Player status chips for group rounds: locked in while playing, ✓/✗ on reveal.
+function locksHTML() {
+  const c = S.current, r = S.result;
+  // Duo: one chip group per pair; 📅 places the year, 🎤 names the artist
+  if (c.type === 'duo') return `<div class="locks">${c.teams.map(t => {
+    const res = S.phase === 'reveal' ? r.teams.find(x => x.placer === t.placer) : null, n = res ? res.placed + !!res.bonus : 0;
+    return `<div class="team ${res ? (n ? 'ok' : 'no') : ''}">${[...new Set([t.placer, ...t.guessers])].map(id => { const p = S.players.find(x => x.id === id); if (!p) return '';
+      const done = S.phase === 'playing' && (c.answered.includes(id) || c.picked?.includes(id));
+      return `<div class="lock ${done || res ? 'in' : ''}" style="--c:${p.color}">${av(p)}${esc(p.name)} <span class="st">${id === t.placer ? '📅' : ''}${t.guessers.includes(id) ? '🎤' : ''}${done ? ' ✓' : ''}</span></div>`; }).join('')}${res ? `<span class="st">${n ? '+' + n : '✗'}</span>` : ''}</div>`;
+  }).join('')}</div>`;
+  return `<div class="locks">${S.players.map(p => {
+    let cls = '', st = '';
+    if (S.phase === 'playing') { if (c.answered.includes(p.id)) { cls = 'in'; st = '✓'; } else if (p.away) st = '<em class="aw">away</em>'; }
+    else if (c.type === 'all') { const x = r.per[p.id]; cls = x?.ok ? 'ok' : 'no'; st = x?.ok ? '+1' : '✗'; }
+    else if (c.type === 'speed') { const x = r.per[p.id]; cls = x?.pts > 0 ? 'ok' : 'no'; st = x?.choice == null ? '— 0' : `${x.pts > 0 ? '+' + x.pts : x.late ? 'late · 0' : '✗ 0'} · ${(x.ms / 1000).toFixed(1)}s`; }
+    else { const a = r.answers?.[p.id]; cls = r.pid === p.id ? 'ok' : a !== undefined ? 'no' : ''; st = r.pid === p.id ? '+1' : a !== undefined ? '✗' : ''; }
+    return `<div class="lock ${cls}" style="--c:${p.color}">${av(p)}${esc(p.name)} <span class="st">${st}</span></div>`;
+  }).join('')}</div>`;
+}
+
+function render(force) {
+  const c = S.current;
+  renderMenu();
+  const key = JSON.stringify([S.phase, S.picking, S.players, S.turn, S.result, S.settings, c?.round, c?.song?.id, c?.answered, c?.choices, c?.preview === undefined ? 0 : !!c.preview, joinUrl]);
+  if (key === lastKey && !force) return syncAudio();
+  lastKey = key;
+  const type = c?.type || 'classic', info = S.rounds[type];
+  const me = type === 'classic' ? S.players.find(p => p.id === S.active) : null;
+  const target = S.settings.target;
+  document.body.style.setProperty('--pc', me?.color || (type === 'all' ? '#21e6ff' : '#ff2e88'));
+  const packName = S.packs.find(p => p.id === S.settings.pack)?.name;
+  const allMode = S.settings.pack === 'mix';
+  $('#hud').innerHTML = S.phase === 'lobby' ? '' :
+    `<span class="pill">${esc(packName)} · ${pts() ? `Song <strong>${c?.round || 1}</strong> of <strong>${target}</strong>` : `Round <strong>${c?.round || 1}</strong> · First to <strong>${target}</strong>`}</span>${S.phase === 'over' ? '' : `<button class="btn ghost" onclick="api('pause',{paused:true})">☰ Menu</button>`}`;
+  $('header .logo').style.visibility = S.phase === 'lobby' ? 'hidden' : '';
+
+  if (S.phase === 'lobby') {
+    $('#main').innerHTML = `<section class="lobby">
+      <div>
+        <div class="logo stack"><span>SONG<br><b>DROP</b></span></div>
+        <p class="tag">Hear the hook. Guess the era. Build the longest timeline of hits.</p>
+        <div class="join"><small>Join on your phone</small><div class="joinrow">${qrHTML()}<div class="url">${esc(joinUrl.replace(/^https?:\/\//, ''))}</div></div></div>
+        <div class="roster">${S.players.map(p => `<div class="chip">${av(p)}${esc(p.name)}<button class="x" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}" onclick="api('leave', { pid: '${p.id}' })">✕</button></div>`).join('') || '<div class="empty">Waiting for players to join…</div>'}</div>
+        <div class="tools"><button class="btn ghost" onclick="showSettings(true)">⚙ Settings</button><button class="btn ghost" onclick="showHelp(true)">❔ How to play</button></div>
+      </div>
+      ${allMode && S.picking ? `<div class="panel">
+        <div class="set"><h5>Pick 'n' Mix · choose your packs</h5><div class="sliders">${S.packs.filter(p => p.id !== 'mix' && !p.region && !p.custom).map(p => { const on = !S.settings.skip.includes(p.id); return `<label class="sw"><input type="checkbox" role="switch" ${on ? 'checked' : ''} onchange="skipPack(this,'${p.id}')"><b>${esc(p.name)}</b><em>${p.count}</em></label>`; }).join('')}</div>
+        <p class="packnote" id="packnote">Switch a pack off to leave its songs out. Songs in several packs leave with any of them.</p></div>
+        <button class="btn" onclick="api('start')">Start game · ${S.packs[0].count} songs</button>
+        <button class="btn ghost" style="margin-top:1.4vh" onclick="api('unpick')">← Back</button>
+      </div>` : `<div class="panel">
+        <div class="set"><h5>Song pack</h5><div class="packs">${S.packs.map(p => `<button class="pack ${p.id === S.settings.pack ? 'on' : ''} ${p.region || p.custom ? 'local' : ''}" onclick='api("settings",{pack:"${p.id}"})'><b><span>${esc(p.name)}${p.custom ? '<i>YOUR PLAYLIST</i>' : p.region ? `<i>LOCAL · ${esc(p.regions.length > 1 ? p.regions.join(' & ') : regionName.of(p.region).toUpperCase())}</i>` : ''}</span> <em>${p.count}</em></b><span>${esc(p.desc)}</span></button>`).join('')}</div>
+          ${S.packs.some(p => p.kids) ? `<div class="sliders" style="margin-top:1vh"><label class="sw"><input type="checkbox" role="switch" ${S.settings.kids ? 'checked' : ''} onchange="api('settings', { kids: this.checked })"><b>Kids songs</b><em>${Math.max(...S.packs.map(p => p.kids || 0))}</em></label></div>` : ''}</div>
+        <div class="two">
+          <div class="set"><h5>Round types</h5>${seg('mix', [['classic', 'Classic'], ['allin', 'All In'], ['party', 'Party Mix'], ['mystery', 'Mystery'], ['duo', 'Duo'], ['speed', 'Showdown']], S.settings.mix)}</div>
+          <div class="set"><h5>${pts() ? 'Songs' : 'Cards to win'}</h5>${seg('target', [[5, '5'], [7, '7'], [10, '10'], [15, '15'], [20, '20']], target, S.maxTarget)}</div>
+        </div>
+        <p class="hint" style="color:var(--mute);font-size:clamp(12px,.9vw,15px)">${{classic: 'Classic: take turns placing songs in your own timeline.', allin: 'All In: Classic for everyone at once. Every song, everyone places it in their own timeline.', party: 'Party Mix: a surprise every round. Everybody Drops, Name That Tune or Mystery Mix, picked at random.', mystery: 'Mystery: every song is disguised. Underwater, sped up, slowed down or backwards. Guess the artist!', duo: 'Duo: every round in new pairs. One places the year, the other names the artist; each right answer is a card for you both. Needs an even number of players.', speed: 'Showdown: everyone picks the artist at once. Answer fast: 500 points, dropping to 0 in 10 seconds. Most points after all songs wins.'}[S.settings.mix]}</p>
+        ${(() => { const odd = S.settings.mix === 'duo' && S.players.length % 2; return `<button class="btn" onclick="api('start')" ${S.players.length && !odd ? '' : 'disabled style="opacity:.4"'}>${odd ? `Duo needs an even number · ${S.players.length} players` : `Start game · ${S.players.length} player${S.players.length === 1 ? '' : 's'}`}</button>`; })()}
+      </div>`}</section>`;
+    $('.lobby .tools').append(tuneEl);
+  } else if (S.phase === 'over') {
+    const w = S.players.find(p => p.id === S.winner);
+    const top = ranking().filter(x => x.place === 1).map(x => x.p); // more than one: a tie
+    document.body.style.setProperty('--pc', w?.color || '#ffc83d');
+    $('#main').innerHTML = `<section class="over">
+      <div class="crown">${w ? '👑' : S.team ? '👯' : '🤝'}</div><h1>${w ? `${esc(w.name)} wins!` : S.team ? `Team ${esc(S.team.name)}<br>${top.map(p => esc(p.name)).join(' & ')} win!` : "It's a tie!"}</h1>
+      <p>${S.team ? `${unit(score(top[0]))} each. A perfect duo!` : w ? (pts() ? `${unit(w.points || 0)} after ${target} songs.` : w.timeline.length >= target ? `${target} hits in perfect order.` : `Game over. Most cards wins.`) : `${top.map(p => esc(p.name)).join(' and ')} share first place with ${unit(score(top[0] || {timeline: []}))}.`}</p>
+      ${w && !pts() ? timelineHTML(w) : ''}
+      ${S.players.length > 1 ? `<div class="ranks">${ranking().map(({ p, place }) => `<div class="rk ${place === 1 ? 'first' : ''}" style="--c:${p.color}"><span class="pl">${['🥇', '🥈', '🥉'][place - 1] || place + '.'}</span>${av(p)}${esc(p.name)} <span class="n">${unit(score(p))}</span></div>`).join('')}</div>` : ''}
+      <div class="actions" style="justify-content:center"><button class="btn" onclick="api('restart')">Play again</button></div></section>`;
+    if (lastFx !== 'over') { lastFx = 'over'; confetti(260); }
+  } else {
+    const reveal = S.phase === 'reveal', song = c.song, r = S.result;
+    const art = c.preview?.art;
+    let verdict = '', sub = '', good = false;
+    if (reveal) {
+      if (type === 'classic') { good = r.ok; verdict = r.ok ? 'Nailed it!' : r.timeUp ? "Time's up!" : 'Not quite!'; sub = r.ok ? `${esc(me.name)} keeps the card.` : `It was ${song.year}. The card is gone.`; }
+      if (type === 'all') { const n = Object.values(r.per).filter(x => x.ok).length; good = n > 0; verdict = n === S.players.length ? 'Everyone got it!' : n ? `${n} of ${S.players.length} got it!` : 'Nobody got it!'; sub = `${esc(song.title)} came out in ${song.year}.`; }
+      if (type === 'speed') { const best = S.players.filter(p => r.per[p.id]?.pts > 0).sort((a, b) => r.per[b.id].pts - r.per[a.id].pts)[0];
+        good = !!best; verdict = best ? `${esc(best.name)} +${r.per[best.id].pts}!` : 'Nobody scored!'; sub = `It was ${esc(song[c.ask])}. ${esc(song.title)} · ${song.year}`; }
+      if (type === 'duo') { const n = r.teams.filter(t => t.placed || t.bonus).length; good = n > 0; verdict = n === r.teams.length ? 'Every duo scored!' : n ? `${n} of ${r.teams.length} duos scored!` : 'No duo scored!'; sub = `${esc(song.title)} · ${esc(song.artist)} · ${song.year}`; }
+      if (type === 'tune' || type === 'mystery') { const w = S.players.find(p => p.id === r.pid); good = !!w; verdict = w ? `${esc(w.name)} got it!` : 'Nobody knew it!'; sub = w ? `The card goes straight into their timeline.` : `It was ${esc(song[c.ask])}.`; }
+    }
+    const status = spState === 'on' && spRound === c.round ? 'Now playing · Spotify' : c.preview === undefined ? 'Loading track' : c.preview ? (type === 'mystery' ? esc(S.effects[c.effect]) : 'Now playing') : 'No preview — hum it!';
+    const title = type === 'classic' ? `<em>${esc(me.name)}</em>,<br>when was this hit?` : type === 'all' ? `<em>Everybody</em>,<br>when was this hit?` : type === 'speed' ? (c.choices ? `Stop the<br><em>clock!</em>` : `Get<br><em>ready…</em>`) : type === 'duo' ? `<em>Duo</em> time!<br>Year & ${c.ask === 'film' ? 'film' : 'artist'}` : type === 'mystery' ? `Who's behind<br><em>the disguise?</em>` : c.ask === 'film' ? `Name that<br><em>movie or show!</em>` : `Name that<br><em>artist!</em>`;
+    // Clip credit: Apple and Deezer ask for a link back to the song when their previews are used.
+    const credit = spState === 'on' && spRound === c.round ? '<p class="credit">Played on Spotify</p>' : c.preview ? `<p class="credit">Clip: <a href="${esc(c.preview.link || '')}" target="_blank" rel="noopener">${c.preview.source === 'apple' ? 'Apple Music' : 'Deezer'}</a></p>` : '';
+    const opts = c.choices ? `<div class="opts">${c.choices.map((a, i) => `<div class="opt ${reveal ? (i === r.correct ? 'win' : 'dim') : ''}" style="--oc:${OPT[i][0]}"><i>${i + 1}</i>${esc(a)}</div>`).join('')}</div>` : '';
+    $('#main').innerHTML = `<section class="game">
+      <div class="stage">
+        <div class="deck ${reveal ? 'paused' : ''}">
+          <div class="vinyl"></div>
+          ${reveal ? `<div class="flip"><div class="face" style="${art ? `background-image:url('${esc(art)}')` : `background:linear-gradient(140deg,var(--pc),#1a0d30)`}">
+            <div class="year">${song.year}</div><div class="t">${esc(song.title)}</div><div class="a">${esc(song.artist)}${song.film ? ` · ${esc(song.film)}` : ''}</div></div></div>` : ''}
+        </div>
+        <div class="info">
+          <span class="badge ${type}">${esc(info.name)}</span>
+          ${reveal
+            ? `<div class="verdict ${good ? 'ok' : 'no'}">${verdict}</div><p style="margin-top:2vh">${sub}</p>${opts}
+               <div class="actions"><button class="btn" onclick="api('next')">Next song →</button><button class="btn ghost" id="wrongBtn" onclick="showWrong()">⚑ Something wrong?</button></div><div class="wrong" id="wrong" hidden></div>${credit}`
+            : `<div class="eyebrow"><span class="eq"><span></span><span></span><span></span><span></span></span>${status}<span class="clock" id="clock"></span></div>
+               <h1>${title}</h1>
+               <p>${esc(info.desc)}${c.choices && type !== 'duo' ? ' One guess each!' : ''}</p>${opts}
+               <div class="actions"><button class="btn ghost" onclick="replay()">↺ Replay</button><button class="btn ghost" onclick="api('skip')">Skip song</button></div>`}
+        </div>
+      </div>
+      <aside class="board panel ${S.players.length > 8 ? 'many' : ''}">
+        <h3><span>${pts() ? 'Points' : 'Scores'}</span><span>${pts() ? '' : '/' + target}</span></h3>
+        ${(pts() ? [...S.players].sort((a, b) => score(b) - score(a)) : S.players).map(p => `<div class="row ${p.id === me?.id ? 'on' : ''} ${p.away ? 'away' : ''}" style="--c:${p.color}">
+          ${av(p)}<span class="n">${esc(p.name)}${p.away ? ' <em class="aw">away</em>' : ''}</span><span class="s">${score(p)}</span>
+          <div class="bar"><b style="width:${Math.min(1, score(p) / (pts() ? Math.max(1, ...S.players.map(score)) : target)) * 100}%"></b></div></div>`).join('')}
+      </aside>
+      <div class="timeline">${me ? `<h4>${esc(me.name)}'s timeline</h4>${timelineHTML(me, true)}` : `<h4>${reveal ? 'Results' : type === 'duo' ? 'Duos' : 'Locked in'}</h4>${locksHTML()}`}</div>
+    </section>`;
+    if (reveal && good && lastFx !== 'r' + c.round) { lastFx = 'r' + c.round; confetti(120); }
+  }
+  syncAudio();
+}
+
+// QR code with the join address, so phones can scan instead of typing it.
+function qrHTML() {
+  if (typeof qrcode !== 'function') return ''; // library missing: the address is still shown
+  const q = qrcode(0, 'M'); q.addData(joinUrl); q.make();
+  return `<div class="qr" title="Scan to join">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true, alt: 'QR code to join the game' })}</div>`;
+}
+
+function renderMenu() {
+  const m = $('#menu');
+  document.body.classList.toggle('is-paused', !!S.paused);
+  if (!S.paused) { armed = null; m.hidden = true; return; }
+  const item = (act, label) => `<button class="btn ghost warn ${armed === act ? 'armed' : ''}" data-confirm="Click again to confirm" onclick="menuAct('${act}', this)">${armed === act ? 'Click again to confirm' : label}</button>`;
+  m.hidden = false;
+  m.innerHTML = `<div class="panel">
+    <h2>Paused</h2><p>Phones are on hold. Press <kbd>Esc</kbd> to resume.</p>
+    <button class="btn" onclick="api('pause',{paused:false})">▶ Resume</button>
+    <button class="btn ghost" onclick="api('skip')">⏭ Skip this song</button>
+    ${S.players.length > 1 ? `<p style="margin:1vh 0 0">Someone left? Remove them from the game:</p><div class="kicks">${S.players.map(p => { const a = 'kick:' + p.id; return `<button class="btn ghost warn ${armed === a ? 'armed' : ''}" data-confirm="Click again to remove ${esc(p.name)}" onclick="menuAct('${a}', this)">${armed === a ? `Click again to remove ${esc(p.name)}` : `${av(p)}${esc(p.name)} ✕`}</button>`; }).join('')}</div>` : ''}
+    <button class="btn ghost" onclick="showSettings(true)">⚙ Settings</button>
+    <button class="btn ghost" onclick="showHelp(true)">❔ How to play</button>
+    ${item('end', '🏁 End game, show winner')}
+    ${item('restart', '⌂ Back to main menu')}
+    <p style="margin-top:2vh">New player? Scan to join:</p>${qrHTML()}
+  </div>`;
+}
+function menuAct(act, btn) {
+  if (armed !== act) { // arm this button in place: redrawing the menu here swallowed the second click of a double-click
+    const old = $('#menu .armed');
+    armed = act;
+    if (old && !old.dataset.label) return renderMenu();
+    if (old) { old.classList.remove('armed'); old.innerHTML = old.dataset.label; delete old.dataset.label; }
+    btn.dataset.label = btn.innerHTML; btn.classList.add('armed'); btn.textContent = btn.dataset.confirm;
+    return;
+  }
+  armed = null;
+  if (act.startsWith('kick:')) api('leave', { pid: act.slice(5) }); // same as the player pressing Leave on their phone
+  else api(act);
+}
+function showHelp(on) {
+  const h = $('#help');
+  h.hidden = !on;
+  if (!on) return;
+  const url = esc(joinUrl.replace(/^https?:\/\//, ''));
+  h.innerHTML = `<div class="panel"><h2>How to play</h2><div class="cols">
+    <div><h4>Join</h4><ul>
+      <li>Phones on the <b>same Wi-Fi</b> as this computer</li>
+      <li>Open <b>${url}</b> and enter a name</li>
+      <li>1 to 12 players · no app needed</li></ul>
+    <h4 style="margin-top:2.4vh">Goal</h4><ul>
+      <li>Listen to the clip and guess <b>when</b> the song came out</li>
+      <li>Build a timeline of cards in the right order</li>
+      <li>First to reach the card goal wins</li></ul></div>
+    <div><h4>Round types · pick one in the lobby</h4><ul>
+      <li><b>Classic</b>: take turns placing a song on your timeline. Get it right to keep the card</li>
+      <li><b>All In</b>: everyone places the same song at once. Everyone who's right gets the card</li>
+      <li><b>Party Mix</b>: each song brings one of three challenges: All In, Name That Tune or Mystery</li>
+      <li><b>Mystery</b>: hear a disguised clip and pick the artist from four choices. The first correct answer wins the card</li>
+      <li><b>Duo</b>: play in pairs, with new pairs every song. One player places the song while the other picks the artist. Each right answer earns a card for you both</li>
+      <li><b>Showdown</b>: pick the artist within 10 seconds. A correct answer earns up to 500 points; a faster answer earns more. Wrong answers score zero. Highest total wins</li></ul></div>
+    <div><h4>Controls</h4><ul>
+      <li><b>Esc</b> or <b>☰ Menu</b>: pause, skip, end game, main menu</li>
+      <li>Players can pause from their phone too</li></ul>
+    <h4 style="margin-top:2.4vh">Requirements</h4><ul>
+      <li>Computer with <b>Node.js 18+</b> connected to the TV</li>
+      <li>Recent Chrome, Edge, Firefox or Safari</li>
+      <li><b>Internet</b> for the music: free clips from Apple, with Deezer as backup</li>
+      <li>Optional: <b>Spotify Premium</b> for full songs (⚙ Settings → Music)</li>
+      <li>TV or speaker for the sound</li></ul>
+    <h4 style="margin-top:2.4vh">Problems?</h4><ul>
+      <li>Phones can't connect: same Wi-Fi? Allow Node.js in the firewall. Guest Wi-Fi often blocks it, so try a hotspot</li>
+      <li>No sound: click this page once and check the audio output</li>
+      <li>"No preview": press <b>Skip song</b></li></ul></div>
+  </div><div class="foot"><button class="btn" onclick="showHelp(false)">Got it</button>
+    <p class="credit">SongDrop is a free fan-made game, not affiliated with Apple, Deezer or Spotify. Clips stream from their services; nothing is stored or sold. All songs belong to their artists and labels.</p></div></div>`;
+}
+
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#spotify').hidden) return showSpotify(false);
+  if (e.key === 'Escape' && !$('#settings').hidden) return showSettings(false);
+  if (e.key === 'Escape' && !$('#help').hidden) return showHelp(false);
+  if (e.key === 'Escape' && S && (S.phase === 'playing' || S.phase === 'reveal')) api('pause', {paused: !S.paused});
+});
+
+// ---------- Music: free 30s clips (Apple, Deezer backup) or Spotify Premium (full songs, plays in this browser).
+// The Spotify login token stays in this browser; it is never sent to the SongDrop server.
+const SP_REDIRECT = `http://127.0.0.1:${location.port || 80}/`;
+const SP_SCOPES = 'streaming user-read-email user-read-private user-modify-playback-state';
+let sp = JSON.parse(localStorage.getItem('sd-spotify') || '{}'); // {clientId, access, refresh, exp, name}
+let music = localStorage.getItem('sd-music') || 'free';
+let clipLen = Number(localStorage.getItem('sd-clip') ?? 30); // seconds; 0 = full song
+{ // menu music: mute button and volume, remembered on this TV
+  const m = $('#menuMusic'), mute = $('#tuneMute'), vol = $('#tuneVol');
+  const show = () => { const off = m.muted || !m.volume; mute.textContent = off ? '🔇' : '🔊'; mute.setAttribute('aria-label', off ? 'Unmute menu music' : 'Mute menu music'); };
+  m.volume = vol.value = Number(localStorage.getItem('sd-menu-vol') ?? 0.7);
+  m.muted = localStorage.getItem('sd-menu-mute') === '1';
+  mute.onclick = () => { if (!m.volume) m.volume = vol.value = 0.7; else m.muted = !m.muted; localStorage.setItem('sd-menu-mute', m.muted ? '1' : '0'); localStorage.setItem('sd-menu-vol', m.volume); show(); };
+  vol.oninput = () => { m.volume = Number(vol.value); m.muted = false; localStorage.setItem('sd-menu-vol', vol.value); localStorage.setItem('sd-menu-mute', '0'); show(); };
+  show();
+}
+let spPlayer = null, spDevice = null, spStatus = '', spRound = null, spState = '', spStart = 0, wasPaused = false;
+const spSave = () => localStorage.setItem('sd-spotify', JSON.stringify(sp));
+const refresh = () => { if (S) render(true); if (!$('#settings').hidden) showSettings(true); };
+const spOn = () => music === 'spotify' && !!spDevice;
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+function setMusic(m) {
+  if (m === 'spotify' && !sp.access) return showSpotify(true);
+  music = m; localStorage.setItem('sd-music', m);
+  if (m === 'spotify') spLoadPlayer();
+  refresh();
+}
+function showSettings(on) {
+  const el = $('#settings');
+  el.hidden = !on;
+  if (!on) return;
+  el.innerHTML = `<div class="panel" style="width:min(1040px,94vw)"><h2>Settings</h2><div class="sgrid">
+    <div class="set"><h5>Music</h5><div class="seg"><button class="${music === 'free' ? 'on' : ''}" onclick="setMusic('free')">Free clips (Apple / Deezer)</button><button class="${music === 'spotify' ? 'on' : ''}" onclick="setMusic('spotify')">Spotify Premium</button></div>
+      <p class="spst">${spLine()}</p></div>
+    <div class="set"><h5>Region</h5><select onchange="setRegion(this.value)">${regionOptions()}</select>
+      <p class="spst">Where you're playing from. Songs are looked up in this country's music store, so more clips are found.</p></div>
+    <div class="set"><h5>Clip length</h5><div class="seg">${[[15, '15 sec'], [30, '30 sec'], [60, '60 sec'], [0, 'Full song']].map(([v, l]) => `<button class="${clipLen === v ? 'on' : ''}" onclick="setClip(${v})">${l}</button>`).join('')}</div>
+      <p class="spst">The music loops back to its start after this time.</p></div>
+    <div class="set"><h5>Song check</h5><button class="btn ghost" style="margin:0" onclick="showSettings(false); showCheck(true)">🔍 Check songs and fix problems</button>
+      <p class="spst">Find songs without a clip, hide songs nobody knows, fix wrong years.</p></div>
+    <div class="set" style="grid-column:1 / -1"><h5>Your playlist</h5><div class="sprow" style="justify-content:flex-start"><input id="plUrl" type="url" placeholder="https://www.deezer.com/playlist/…" aria-label="Deezer playlist link" style="flex:1;min-width:0">
+      <button class="btn" style="margin:0" onclick="importPlaylist()">Import</button>${S.packs.some(p => p.custom) ? `<button class="btn ghost warn" style="margin:0" onclick="api('removePlaylist').then(() => showSettings(true))">Remove</button>` : ''}</div>
+      <p class="spst" id="plStatus"></p><p class="spst">Paste a public Deezer playlist (up to 300 songs). It becomes the pack "Your playlist", with a 30 s clip of each song. Original years are looked up, about 3 seconds a song; years that come only from an album date go to Song check.</p></div></div>
+    <p class="credit">SongDrop is a free fan-made game, not affiliated with Apple, Deezer or Spotify. All songs belong to their artists and labels.</p>
+    <div class="sprow"><button class="btn" onclick="showSettings(false)">Done</button></div></div>`;
+  playlistStatus();
+}
+
+// ---------- Song check: problems found in games or by a check, and the fixes (hide, year, ignore).
+const REASONS = { noclip: 'No clip found', wrongyear: 'Wrong year', wrongsong: 'Wrong song or a cover', nosound: 'Clip did not play', checkyear: 'Your playlist: year from an album date, check it' };
+// Reveal screen: report a song, or take a song nobody knows out of the game for good.
+function showWrong() {
+  const el = $('#wrong'); el.hidden = false; $('#wrongBtn').hidden = true; api('hold');
+  el.innerHTML = `<p>What's wrong with this song? It goes on the list in Settings → Song check.</p>${[['wrongyear', 'Wrong year'], ['wrongsong', 'Wrong song or a cover'], ['nosound', "Clip didn't play"], ['remove', '✕ Remove from the game']]
+    .map(([r, l]) => `<button class="btn ghost ${r === 'remove' ? 'warn' : ''}" onclick="report('${r}')">${l}</button>`).join('')}<button class="btn ghost" onclick="$('#wrong').hidden = true; $('#wrongBtn').hidden = false">Cancel</button>`;
+}
+async function report(reason) {
+  const r = await api('report', { round: S.current.round, reason });
+  $('#wrong').innerHTML = `<p>${r.ok ? (reason === 'remove' ? "Removed. This song won't come up again (undo in Settings → Song check)." : 'Thanks, noted in Settings → Song check.') : esc((await r.json()).error)}</p>`;
+}
+let ckData = { problems: [], hidden: [] }, ckPack = 'mix';
+async function showCheck(on) {
+  const el = $('#songcheck');
+  el.hidden = !on;
+  if (!on) return;
+  ckData = await (await api('problemsList')).json();
+  renderCheck();
+}
+function renderCheck() {
+  const el = $('#songcheck');
+  if (el.hidden) return;
+  const c = S.check, running = c && !c.finished;
+  if (running) ckPack = c.pack;
+  const row = p => `<div class="row" data-key="${esc(p.key)}"><b>${esc(p.artist)} – ${esc(p.title)} (${p.year})<small>${Object.entries(p.reasons).map(([r, n]) => esc(REASONS[r] || r) + (n > 1 ? ` ×${n}` : '')).join(' · ')}</small></b>
+    <input type="number" min="1900" max="2026" value="${p.year}" aria-label="Year"><button class="btn ghost" onclick="fixSong(this, 'year')">Save year</button>
+    <button class="btn ghost warn" onclick="fixSong(this, 'hide')">Hide</button><button class="btn ghost" onclick="fixSong(this, 'ignore')">Ignore</button></div>`;
+  el.innerHTML = `<div class="panel ck" style="width:min(900px,94vw)"><h2>Song check</h2>
+    <div class="set"><h5>Check a pack</h5><div class="sprow"><select id="ckPack" onchange="ckPack = this.value">${S.packs.map(p => `<option value="${p.id}" ${p.id === ckPack ? 'selected' : ''}>${esc(p.name)} (${p.count})</option>`).join('')}</select>
+      ${running ? `<button class="btn ghost" onclick="api('checkStop')">Stop</button>` : `<button class="btn" onclick="api('checkStart', { pack: ckPack })">Check</button>`}</div>
+      <p class="spst" id="ckProgress"></p><div class="bar"><i id="ckBar"></i></div>
+      <p class="spst">Tests whether every song's clip plays (about 4 songs a second). Problems from games also show up here.</p>
+      <p class="spst"><a href="/songs.csv" download>⬇ Download the full song list</a> (opens in Excel: year, artist, title and the packs each song is in)</p></div>
+    <div class="set"><h5>Problems (${ckData.problems.length})</h5><div class="list">${ckData.problems.map(row).join('') || '<p class="spst">No problems found.</p>'}</div></div>
+    ${ckData.hidden.length ? `<div class="set"><h5>Hidden songs (${ckData.hidden.length})</h5><div class="list">${ckData.hidden.map(h => `<div class="row" data-key="${esc(h.key)}"><b>${esc(h.artist)} – ${esc(h.title)}</b><button class="btn ghost" onclick="fixSong(this, 'unhide')">Show again</button></div>`).join('')}</div></div>` : ''}
+    <div class="sprow"><button class="btn" onclick="showCheck(false)">Done</button></div></div>`;
+  checkProgress();
+}
+function checkProgress() {
+  const c = S.check, p = $('#ckProgress'), bar = $('#ckBar');
+  if (!p) return;
+  p.textContent = !c ? 'No check running.' : `${c.name}: ${c.done} of ${c.total} checked · ${c.bad} without a clip${c.finished ? ' · done' : ''}`;
+  bar.style.width = c ? `${Math.round(c.done / Math.max(c.total, 1) * 100)}%` : '0';
+}
+let ckWas = null;
+function checkUpdate() { // live progress; the list itself only reloads when a check finishes or starts
+  if ($('#songcheck').hidden) return;
+  const state = S.check ? `${S.check.pack}:${S.check.finished}` : '';
+  if (state !== ckWas) { ckWas = state; showCheck(true); } else checkProgress();
+}
+async function fixSong(btn, act) {
+  const row = btn.closest('.row'), year = row.querySelector('input')?.value;
+  const r = await api('fixSong', { key: row.dataset.key, act, year });
+  if (!r.ok) { btn.textContent = (await r.json()).error; return; }
+  showCheck(true);
+}
+// Pop-ups fit the screen: a panel that would need scrolling is shrunk (CSS zoom, down to 60%) instead.
+// It keeps its on-screen width, so lines don't wrap more. Song check keeps scrolling: its lists can be long.
+function fitPanels() {
+  for (const p of document.querySelectorAll('.menu:not([hidden]) > .panel:not(.ck)')) {
+    p.dataset.w ??= p.style.width;
+    Object.assign(p.style, { zoom: '', width: p.dataset.w, maxHeight: '' });
+    const z = p.clientHeight / p.scrollHeight;
+    if (z < 1) Object.assign(p.style, { zoom: Math.max(.6, z), width: `${p.offsetWidth / Math.max(.6, z)}px`, maxHeight: 'none' });
+  }
+}
+addEventListener('resize', fitPanels);
+new MutationObserver(fitPanels).observe(document.body, { subtree: true, childList: true, attributeFilter: ['hidden'] });
+const regionName = new Intl.DisplayNames(['en'], { type: 'region' });
+const regionOptions = () => S.regions.map(c => [c, regionName.of(c)]).sort((a, b) => a[1].localeCompare(b[1]))
+  .map(([c, n]) => `<option value="${c}" ${c === S.settings.region ? 'selected' : ''}>${esc(n)}</option>`).join('');
+async function importPlaylist() {
+  const r = await api('playlist', { url: $('#plUrl').value });
+  if (!r.ok) $('#plStatus').textContent = (await r.json()).error;
+}
+function playlistStatus() {
+  const el = $('#plStatus'), i = S.importing, mine = S.packs.find(p => p.custom);
+  if (!el) return;
+  el.textContent = i?.error ? i.error : i && !i.finished ? `${i.name}: ${i.done} of ${i.total} songs…`
+    : i?.finished ? `Imported "${i.name}": ${i.songs} songs${i.guessed ? `, ${i.guessed} years to check in Song check` : ''}. Pick it under Song pack.`
+    : mine ? `Now loaded: ${mine.name} (${mine.count} songs).` : '';
+}
+function setRegion(r) { localStorage.setItem('sd-region', r); api('region', { region: r }).then(refresh); }
+// The server forgets the region when it restarts, so the TV sends its saved (or detected) country on every connect.
+let regionSynced = false;
+function syncRegion() {
+  regionSynced = true;
+  // "nl" has no country part, so ask the browser for the most likely one (nl → NL, en → US).
+  const guess = navigator.languages.map(l => { try { return new Intl.Locale(l).maximize().region; } catch { return null; } }).find(r => S.regions.includes(r));
+  const want = localStorage.getItem('sd-region') || guess;
+  if (S.regions.includes(want) && S.settings.region !== want) api('region', { region: want });
+}
+function setClip(v) { clipLen = v; localStorage.setItem('sd-clip', v); refresh(); }
+function spLine() {
+  if (music !== 'spotify') return 'Free clips work for everyone, no account needed.' + (clipLen === 0 || clipLen > 30 ? ' They are 30 seconds at most.' : '');
+  if (spStatus) return `<span class="err">⚠ ${esc(spStatus)}</span> <a onclick="showSpotify(true)">Fix</a>`;
+  if (spDevice) return `<span class="on">● Connected</span>${sp.name ? ' as ' + esc(sp.name) : ''} · <a onclick="spDisconnect()">Disconnect</a>`;
+  return sp.access ? 'Connecting to Spotify…' : '<a onclick="showSpotify(true)">Set up Spotify</a>';
+}
+function spDisconnect() {
+  spPlayer?.disconnect(); spPlayer = null; spDevice = null; spStatus = '';
+  sp = { clientId: sp.clientId }; spSave(); setMusic('free');
+}
+
+function showSpotify(on) {
+  const el = $('#spotify');
+  el.hidden = !on;
+  if (!on) return;
+  const here = location.hostname === '127.0.0.1';
+  el.innerHTML = `<div class="panel"><h2>Use Spotify</h2>
+    <p class="note">Plays full songs from your Spotify instead of 30-second clips. You need <b>Spotify Premium</b>. You log in on Spotify's own page, so SongDrop never sees your password. One-time setup, about 3 minutes:</p>
+    <ol>
+      <li>Go to <code>developer.spotify.com/dashboard</code>, log in and click <b>Create app</b>.</li>
+      <li>Give it any name and description. Under <b>Redirect URIs</b> add ${[...new Set(['http://127.0.0.1:3000/', 'http://127.0.0.1:3001/', SP_REDIRECT])].map(u => `<code>${esc(u)}</code>`).join(' and ')} (SongDrop moves to 3001 when 3000 is busy). Tick <b>Web API</b> and <b>Web Playback SDK</b>, then save.</li>
+      <li>Logging in with someone else's Spotify account? Add their email under <b>User Management</b> (max 5). Your own account works straight away.</li>
+      <li>Open the app's <b>Settings</b>, copy the <b>Client ID</b> and paste it here:</li>
+    </ol>
+    ${here
+      ? `<div class="sprow"><input id="spId" placeholder="Client ID (32 characters)" value="${esc(sp.clientId || '')}" spellcheck="false" autocomplete="off"><button class="btn" onclick="spLogin()">Connect with Spotify</button></div>`
+      : `<p class="note">Spotify only allows logging in from <code>${esc(SP_REDIRECT)}</code>. Open SongDrop there and set up Spotify again. The game works the same.</p>
+         <div class="sprow"><button class="btn" onclick="location.href='${SP_REDIRECT}'">Open ${esc(SP_REDIRECT)}</button></div>`}
+    ${spStatus ? `<p class="note" style="color:#ffb3bb;margin-top:1.4vh">⚠ ${esc(spStatus)}</p>` : ''}
+    <div class="sprow"><button class="btn ghost" onclick="showSpotify(false)">Close</button></div></div>`;
+}
+
+async function spLogin() {
+  const id = $('#spId').value.trim();
+  if (!/^[0-9a-f]{32}$/i.test(id)) { spStatus = 'That is not a Client ID. It is 32 letters and numbers.'; return showSpotify(true); }
+  sp = { clientId: id }; spSave(); spStatus = '';
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  sessionStorage.setItem('sd-verifier', verifier);
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ response_type: 'code', client_id: id, scope: SP_SCOPES, redirect_uri: SP_REDIRECT, code_challenge_method: 'S256', code_challenge: challenge });
+}
+async function spTokenRequest(params) {
+  const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: sp.clientId, ...params }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.error || 'Spotify login failed');
+  Object.assign(sp, { access: j.access_token, exp: Date.now() + (j.expires_in - 60) * 1000 }, j.refresh_token && { refresh: j.refresh_token });
+  spSave();
+}
+async function spToken() {
+  if (!sp.access) throw new Error('Not connected to Spotify');
+  if (Date.now() > sp.exp) await spTokenRequest({ grant_type: 'refresh_token', refresh_token: sp.refresh });
+  return sp.access;
+}
+async function spApi(path, opts = {}) {
+  const r = await fetch('https://api.spotify.com/v1' + path, { ...opts, headers: { Authorization: 'Bearer ' + await spToken(), 'content-type': 'application/json' } });
+  const j = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error?.reason === 'PREMIUM_REQUIRED' ? 'Spotify Premium is required.' : j.error?.message || `Spotify error ${r.status}`);
+  return j;
+}
+function spLoadPlayer() {
+  if (spPlayer || !sp.access || window.onSpotifyWebPlaybackSDKReady) return;
+  window.onSpotifyWebPlaybackSDKReady = () => {
+    spPlayer = new Spotify.Player({ name: 'SongDrop TV', volume: 0.9,
+      getOAuthToken: cb => spToken().then(cb, e => { spStatus = e.message; refresh(); }) });
+    spPlayer.addListener('ready', ({ device_id }) => { spDevice = device_id; spStatus = ''; refresh(); });
+    spPlayer.addListener('not_ready', () => { spDevice = null; refresh(); });
+    for (const [ev, msg] of [['account_error', 'Spotify Premium is required.'], ['authentication_error', 'Spotify login expired. Connect again.'], ['initialization_error', 'This browser cannot play Spotify. Use Chrome or Edge.']])
+      spPlayer.addListener(ev, () => { spStatus = msg; spDevice = null; refresh(); });
+    spPlayer.connect();
+  };
+  const tag = document.createElement('script');
+  tag.src = 'https://sdk.scdn.co/spotify-player.js';
+  tag.onerror = () => { spStatus = 'Could not load Spotify. Check the internet connection.'; refresh(); };
+  document.head.append(tag);
+}
+
+// Coming back from Spotify's login page, or reconnecting with a saved login.
+(async () => {
+  const q = new URLSearchParams(location.search), code = q.get('code'), err = q.get('error');
+  if (code || err) history.replaceState(null, '', '/');
+  try {
+    if (err) throw new Error(err === 'access_denied' ? 'Spotify login was cancelled.' : err);
+    if (code) {
+      await spTokenRequest({ grant_type: 'authorization_code', code, redirect_uri: SP_REDIRECT, code_verifier: sessionStorage.getItem('sd-verifier') || '' });
+      music = 'spotify'; localStorage.setItem('sd-music', music);
+    }
+    if (sp.access && music === 'spotify') {
+      const me = await spApi('/me');
+      sp.name = me.display_name || me.id; spSave();
+      spLoadPlayer();
+    }
+  } catch (e) { spStatus = e.message; if (code || err) showSpotify(true); }
+  refresh();
+})();
+
+// Find this round's song on Spotify and play it from a random spot (intros give too much away).
+async function spPlayRound(round) {
+  try {
+    const { artist, title } = await (await api('songQuery', { round })).json();
+    let r = await spApi('/search?' + new URLSearchParams({ q: `track:${title} artist:${artist}`, type: 'track', limit: 5, market: S.settings.region }));
+    if (!r.tracks?.items?.length) r = await spApi('/search?' + new URLSearchParams({ q: `${artist} ${title}`, type: 'track', limit: 5, market: S.settings.region }));
+    const t = r.tracks?.items?.[0];
+    if (!t) throw new Error('Song not found on Spotify');
+    if (spRound !== round) return;
+    spStart = Math.round(Math.max(0, Math.min(30000 + Math.random() * 30000, t.duration_ms - 45000)));
+    await spApi(`/me/player/play?device_id=${spDevice}`, { method: 'PUT', body: JSON.stringify({ uris: [t.uri], position_ms: spStart }) });
+    if (spRound === round) { spState = 'on'; reportPlaying(); }
+  } catch (e) {
+    if (spRound === round) spState = 'failed'; // fall back to the free clip for this round
+    console.warn('Spotify:', e.message);
+  }
+  refresh();
+}
+
+const spNow = () => spState === 'on' && spOn() && spRound === S?.current?.round;
+function replay() {
+  if (spNow()) spPlayer.seek(spStart);
+  else { audio.currentTime = 0; audio.play().catch(() => {}); }
+}
+
+// Showdown: tell the server the music has started, so the 10 s clock starts with it.
+function reportPlaying() { const c = S?.current; if (S?.phase === 'playing' && c?.type === 'speed' && !c.choices && !S.paused) api('playing', { round: c.round }); }
+audio.addEventListener('playing', reportPlaying);
+// A clip that won't play: ask the server for the same song from the next source.
+audio.onerror = () => { if (lastAudio && S?.current) api('badPreview', { round: S.current.round }); };
+
+// Loop the music back to its start once the chosen clip length has played.
+setInterval(async () => {
+  if (!clipLen || !S || S.paused || !(S.phase === 'playing' || S.phase === 'reveal')) return;
+  if (spNow()) {
+    const st = await spPlayer.getCurrentState();
+    if (st && !st.paused && st.position - spStart >= clipLen * 1000) spPlayer.seek(spStart);
+  } else if (!audio.paused && audio.currentTime >= clipLen) audio.currentTime = 0;
+}, 500);
+
+// Mystery Mix: disguise the free clip with a muffling filter, another speed, or by playing it backwards.
+// Kept mild on purpose: it should be a challenge, not impossible.
+// Apple and Deezer clips allow this (CORS); Spotify's protected stream doesn't, so these rounds use the free clip.
+let fxCtx, fxFilter, revUrl, curFx = null;
+function applyFx(fx) {
+  curFx = fx;
+  const lp = { underwater: 1200 }[fx];
+  if (fxFilter) { fxFilter.frequency.value = lp || 20000; fxFilter.Q.value = fx === 'underwater' ? 4 : 0.7; }
+  audio.preservesPitch = false;
+  audio.defaultPlaybackRate = audio.playbackRate = { underwater: 0.94, chipmunk: 1.25, slow: 0.8 }[fx] || 1;
+}
+
+// Volume levelling for the free clips: songs are mastered at very different loudness. The leveller listens while the
+// clip streams and slowly steers its volume to one level (no extra download); the limiter only catches sudden peaks.
+// Chain: clip -> Mystery filter -> leveller -> limiter -> speakers. Spotify's protected player can't be routed through it.
+const LV_TARGET = -16, LV_DOWN = -12, LV_UP = 9; // dB: target loudness, and the most a song is turned down or up
+let lvGain, lvMeter, lvLevel = null, lvSince = 0;
+function audioChain() {
+  if (fxFilter) return;
+  fxCtx ||= new AudioContext();
+  // a suspended audio context would mute the clip: keep playing it plain until the context runs
+  if (fxCtx.state !== 'running') return void fxCtx.resume().then(() => fxCtx.state === 'running' && audioChain(), () => {});
+  fxFilter = fxCtx.createBiquadFilter(); fxFilter.type = 'lowpass';
+  lvMeter = fxCtx.createAnalyser(); lvMeter.fftSize = 2048;
+  lvGain = fxCtx.createGain();
+  const limiter = fxCtx.createDynamicsCompressor();
+  for (const [k, v] of Object.entries({ threshold: -6, knee: 3, ratio: 20, attack: .002, release: .2 })) limiter[k].value = v;
+  fxCtx.createMediaElementSource(audio).connect(fxFilter);
+  fxFilter.connect(lvMeter);
+  fxFilter.connect(lvGain).connect(limiter).connect(fxCtx.destination);
+  applyFx(curFx);
+}
+audio.addEventListener('loadstart', () => { lvLevel = null; lvSince = performance.now(); lvGain?.gain.setTargetAtTime(1, fxCtx.currentTime, .05); });
+const lvBuf = new Float32Array(2048);
+setInterval(() => {
+  if (!lvMeter || audio.paused) return;
+  lvMeter.getFloatTimeDomainData(lvBuf);
+  let sum = 0; for (const x of lvBuf) sum += x * x;
+  const db = 10 * Math.log10(sum / lvBuf.length + 1e-12);
+  if (db < -45) return; // silence or a gap: not part of the song's loudness
+  const fast = performance.now() - lvSince < 2000; // the first 2 s settle quickly, after that it only drifts
+  lvLevel = lvLevel == null ? db : lvLevel + (db - lvLevel) * (fast ? .2 : .02);
+  const g = Math.min(LV_UP, Math.max(LV_DOWN, LV_TARGET - lvLevel));
+  lvGain.gain.setTargetAtTime(10 ** (g / 20), fxCtx.currentTime, fast ? .3 : 1.5);
+}, 100);
+async function reversedUrl(src) {
+  fxCtx ||= new AudioContext();
+  const buf = await fxCtx.decodeAudioData(await (await fetch(src)).arrayBuffer());
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) buf.getChannelData(ch).reverse();
+  if (revUrl) URL.revokeObjectURL(revUrl);
+  return revUrl = URL.createObjectURL(wavBlob(buf));
+}
+function wavBlob(b) { // 16-bit PCM WAV, so the reversed clip plays in the same <audio> element as any other
+  const ch = b.numberOfChannels, n = b.length, size = n * ch * 2, v = new DataView(new ArrayBuffer(44 + size));
+  const str = (o, t) => [...t].forEach((x, i) => v.setUint8(o + i, x.charCodeAt(0)));
+  str(0, 'RIFF'); v.setUint32(4, 36 + size, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+  v.setUint32(24, b.sampleRate, true); v.setUint32(28, b.sampleRate * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, size, true);
+  const data = Array.from({ length: ch }, (_, i) => b.getChannelData(i));
+  for (let i = 0, o = 44; i < n; i++) for (const d of data) { v.setInt16(o, Math.max(-1, Math.min(1, d[i])) * 0x7fff, true); o += 2; }
+  return new Blob([v], { type: 'audio/wav' });
+}
+
+function syncAudio() {
+  const menu = $("#menuMusic"); // menu music in the lobby only, from the start each time
+  tuneEl.hidden = S.phase !== 'lobby';
+  if (S.phase === 'lobby' && !$('#gate')) { if (menu.paused) menu.play().catch(() => {}); }
+  else if (!menu.paused) { menu.pause(); menu.currentTime = 0; }
+  const c = S.current, inGame = S.phase === 'playing' || S.phase === 'reveal', hold = !inGame || !!S.paused;
+  const fx = S.phase === 'playing' && c?.type === 'mystery' ? c.effect : null; // the reveal plays the real song
+  if (spOn() && inGame && c && !fx && spRound !== c.round) { spRound = c.round; spState = 'pending'; spPlayRound(c.round); }
+  const useSp = spOn() && inGame && c && !fx && spRound === c.round && spState !== 'failed';
+  const src = !useSp && inGame ? c?.preview?.audio || '' : '';
+  const want = src && `${src}#${fx || ''}`;
+  if (want !== lastAudio) {
+    lastAudio = want; audio.dataset.started = ''; applyFx(fx);
+    if (src && fx === 'reverse') {
+      audio.pause(); audio.removeAttribute('src');
+      const use = u => { if (lastAudio === want) { audio.src = u; syncAudio(); } };
+      reversedUrl(src).then(use, () => use(src)); // can't reverse it: play it forwards
+    } else if (src) audio.src = src;
+  }
+  if (src) audioChain();
+  if (!src || hold || !audio.getAttribute('src')) audio.pause();
+  else if (audio.paused && (wasPaused || audio.dataset.started !== want)) { audio.dataset.started = want; audio.play().catch(() => {}); }
+  if (spPlayer && spState === 'on') { if (hold || !useSp) spPlayer.pause(); else if (wasPaused) spPlayer.resume(); }
+  wasPaused = hold;
+}
+
+const es = new EventSource('/events');
+es.onmessage = e => { S = JSON.parse(e.data); endsAt = S.current?.left != null ? Date.now() + S.current.left : 0; if (!regionSynced) syncRegion(); render(); checkUpdate(); playlistStatus(); tickClock(); };
+// Round countdown, counted locally from the time left the server sent (the TV's clock may differ from the server's).
+let endsAt = 0;
+function tickClock() {
+  const el = $('#clock'); if (!el) return;
+  const s = S.phase === 'playing' && endsAt ? Math.ceil(Math.max(0, S.paused ? S.current.left : endsAt - Date.now()) / 1000) : null;
+  el.textContent = s === null ? '' : `⏱ ${s}`; el.classList.toggle('low', s !== null && s <= 10);
+}
+setInterval(tickClock, 250);
+es.onerror = () => { regionSynced = false; };
+
+// Confetti
+const fx = $('#fx'), ctx = fx.getContext('2d'); let bits = [];
+function confetti(n) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  fx.width = innerWidth; fx.height = innerHeight;
+  const cols = ['#ff2e88', '#21e6ff', '#ffc83d', '#3dff9a', '#b56bff', '#fff'];
+  for (let i = 0; i < n; i++) bits.push({x: innerWidth * (.2 + Math.random() * .6), y: innerHeight * .45, vx: (Math.random() - .5) * 22, vy: -Math.random() * 22 - 6, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4, w: 6 + Math.random() * 8, c: cols[i % cols.length], life: 160});
+  if (bits.length === n) requestAnimationFrame(tick);
+}
+function tick() {
+  ctx.clearRect(0, 0, fx.width, fx.height);
+  bits = bits.filter(b => b.life-- > 0);
+  for (const b of bits) {
+    b.vy += .55; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.globalAlpha = Math.min(1, b.life / 40);
+    ctx.fillStyle = b.c; ctx.fillRect(-b.w / 2, -b.w / 4, b.w, b.w / 2); ctx.restore();
+  }
+  if (bits.length) requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
