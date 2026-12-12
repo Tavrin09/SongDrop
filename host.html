@@ -382,6 +382,16 @@ function render(force) {
   $('header .logo').style.visibility = S.phase === 'lobby' ? 'hidden' : '';
 
   if (S.phase === 'lobby') {
+    // Kids switch, round types, cards to win and Start: on the main screen and on the Pick 'n' Mix pack screen.
+    const kidsHTML = S.packs.some(p => p.kids) ? `<div class="sliders" style="margin-top:1vh"><label class="sw"><input type="checkbox" role="switch" ${S.settings.kids ? 'checked' : ''} onchange="api('settings', { kids: this.checked })"><b>Kids songs</b><em>${Math.max(...S.packs.map(p => p.kids || 0))}</em></label></div>` : '';
+    const optsHTML = `<div class="two">
+          <div class="set"><h5>Round types</h5>${seg('mix', [['classic', 'Classic'], ['allin', 'All In'], ['party', 'Party Mix'], ['mystery', 'Mystery'], ['duo', 'Duo'], ['speed', 'Showdown']], S.settings.mix)}</div>
+          <div class="set"><h5>${pts() ? 'Songs' : 'Cards to win'}</h5>${seg('target', [[5, '5'], [7, '7'], [10, '10'], [15, '15'], [20, '20']], target, S.maxTarget)}</div>
+        </div>
+        <p class="hint" style="color:var(--mute);font-size:clamp(12px,.9vw,15px)">${{classic: 'Classic: take turns placing songs in your own timeline.', allin: 'All In: Classic for everyone at once. Every song, everyone places it in their own timeline.', party: 'Party Mix: a surprise every round. Everybody Drops, Name That Tune or Mystery Mix, picked at random.', mystery: 'Mystery: every song is disguised. Underwater, sped up, slowed down or backwards. Guess the artist!', duo: 'Duo: every round in new pairs. One places the year, the other names the artist; each right answer is a card for you both. Needs an even number of players.', speed: 'Showdown: everyone picks the artist at once. Answer fast: 500 points, dropping to 0 in 10 seconds. Most points after all songs wins.'}[S.settings.mix]}</p>`;
+    const odd = S.settings.mix === 'duo' && S.players.length % 2, few = allMode && S.picking && S.packs[0].count < 50;
+    const startHTML = `<button class="btn" onclick="api('start')" ${S.players.length && !odd && !few ? '' : 'disabled style="opacity:.4"'}>${odd ? `Duo needs an even number · ${S.players.length} players` : few ? 'Switch on at least one pack' : allMode && S.picking ? `Start game · ${S.packs[0].count} songs` : `Start game · ${S.players.length} player${S.players.length === 1 ? '' : 's'}`}</button>`;
+    const intl = S.packs.filter(p => p.id !== 'mix' && !p.custom && !p.region);
     $('#main').innerHTML = `<section class="lobby">
       <div>
         <div class="logo stack"><span>SONG<br><b>DROP</b></span></div>
@@ -391,19 +401,16 @@ function render(force) {
         <div class="tools"><button class="btn ghost" onclick="showSettings(true)">⚙ Settings</button><button class="btn ghost" onclick="showHelp(true)">❔ How to play</button><button class="btn ghost" onclick="exitGame(this)">⏻ Exit</button></div>
       </div>
       ${allMode && S.picking ? `<div class="panel">
-        <div class="set"><h5>Pick 'n' Mix · choose your packs</h5><div class="sliders">${S.packs.filter(p => p.id !== 'mix' && !p.custom).map(p => { const on = p.region ? (S.settings.add || []).includes(p.id) : !S.settings.skip.includes(p.id); return `<label class="sw"><input type="checkbox" role="switch" ${on ? 'checked' : ''} onchange="skipPack(this,'${p.id}',${!!p.region})"><b>${esc(p.name)}</b><em>${p.count}</em></label>`; }).join('')}</div>
-        <p class="packnote" id="packnote">Switch a pack off to leave its songs out. Songs in several packs leave with any of them. Local packs are off until you switch them on.</p></div>
-        <button class="btn" onclick="api('start')">Start game · ${S.packs[0].count} songs</button>
+        <div class="set"><h5>Pick 'n' Mix · choose your packs</h5><div class="sliders"><label class="sw all"><input type="checkbox" role="switch" ${intl.every(p => !S.settings.skip.includes(p.id)) ? 'checked' : ''} onchange="api('settings', { all: this.checked })"><b>All packs</b><em>on / off</em></label>${S.packs.filter(p => p.id !== 'mix' && !p.custom).map(p => { const on = p.region ? (S.settings.add || []).includes(p.id) : !S.settings.skip.includes(p.id); return `<label class="sw"><input type="checkbox" role="switch" ${on ? 'checked' : ''} onchange="skipPack(this,'${p.id}',${!!p.region})"><b>${esc(p.name)}</b><em>${p.count}</em></label>`; }).join('')}</div>
+        <p class="packnote" id="packnote">Switch a pack off to leave its songs out. Songs in several packs leave with any of them. Local packs are off until you switch them on.</p>${kidsHTML}</div>
+        ${optsHTML}
+        ${startHTML}
         <button class="btn ghost" style="margin-top:1.4vh" onclick="api('unpick')">← Back</button>
       </div>` : `<div class="panel">
         <div class="set"><h5>Song pack</h5><div class="packs">${S.packs.map(p => `<button class="pack ${p.id === S.settings.pack ? 'on' : ''} ${p.region || p.custom ? 'local' : ''}" onclick='api("settings",{pack:"${p.id}"})'><b><span>${esc(p.name)}${p.custom ? '<i>YOUR PLAYLIST</i>' : p.region ? `<i>LOCAL · ${esc(p.regions.length > 1 ? p.regions.join(' & ') : regionName.of(p.region).toUpperCase())}</i>` : ''}</span> <em>${p.count}</em></b><span>${esc(p.desc)}</span></button>`).join('')}</div>
-          ${S.packs.some(p => p.kids) ? `<div class="sliders" style="margin-top:1vh"><label class="sw"><input type="checkbox" role="switch" ${S.settings.kids ? 'checked' : ''} onchange="api('settings', { kids: this.checked })"><b>Kids songs</b><em>${Math.max(...S.packs.map(p => p.kids || 0))}</em></label></div>` : ''}</div>
-        <div class="two">
-          <div class="set"><h5>Round types</h5>${seg('mix', [['classic', 'Classic'], ['allin', 'All In'], ['party', 'Party Mix'], ['mystery', 'Mystery'], ['duo', 'Duo'], ['speed', 'Showdown']], S.settings.mix)}</div>
-          <div class="set"><h5>${pts() ? 'Songs' : 'Cards to win'}</h5>${seg('target', [[5, '5'], [7, '7'], [10, '10'], [15, '15'], [20, '20']], target, S.maxTarget)}</div>
-        </div>
-        <p class="hint" style="color:var(--mute);font-size:clamp(12px,.9vw,15px)">${{classic: 'Classic: take turns placing songs in your own timeline.', allin: 'All In: Classic for everyone at once. Every song, everyone places it in their own timeline.', party: 'Party Mix: a surprise every round. Everybody Drops, Name That Tune or Mystery Mix, picked at random.', mystery: 'Mystery: every song is disguised. Underwater, sped up, slowed down or backwards. Guess the artist!', duo: 'Duo: every round in new pairs. One places the year, the other names the artist; each right answer is a card for you both. Needs an even number of players.', speed: 'Showdown: everyone picks the artist at once. Answer fast: 500 points, dropping to 0 in 10 seconds. Most points after all songs wins.'}[S.settings.mix]}</p>
-        ${(() => { const odd = S.settings.mix === 'duo' && S.players.length % 2; return `<button class="btn" onclick="api('start')" ${S.players.length && !odd ? '' : 'disabled style="opacity:.4"'}>${odd ? `Duo needs an even number · ${S.players.length} players` : `Start game · ${S.players.length} player${S.players.length === 1 ? '' : 's'}`}</button>`; })()}
+          ${kidsHTML}</div>
+        ${optsHTML}
+        ${startHTML}
       </div>`}</section>`;
     $('.lobby .tools').append(tuneEl);
   } else if (S.phase === 'over') {

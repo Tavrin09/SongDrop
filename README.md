@@ -47,7 +47,7 @@ To update on Windows, run `install.bat` from the new zip: your song fixes and pl
 
 | Pack | Songs |
 |---|---|
-| Pick 'n' Mix (all international hits; switch packs on or off) | 10,034 |
+| Pick 'n' Mix (all international hits; switch packs on or off, or all at once) | 10,034 |
 | The 60s · 70s · 80s · 90s · 00s · 10s · 20s | 1,200 – 1,760 each |
 | Guilty Pleasures | 724 |
 | Movies & TV | 492 |

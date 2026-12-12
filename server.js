@@ -464,7 +464,7 @@ const actions = {
     if (S.phase !== 'playing') return;
     if (S.current.type === 'classic') { if (wasActive) newRound(); } else maybeResolve();
   },
-  settings({ pack: p, target, mix, skip, kids, local }) {
+  settings({ pack: p, target, mix, skip, kids, local, all }) {
     if (S.phase !== 'lobby') throw 'Change settings in the lobby';
     if (kids !== undefined) S.settings.kids = !!kids;
     if (p !== undefined) { if (!visiblePacks().some(x => x.id === p)) throw 'Unknown pack'; S.settings.pack = p; if (p !== 'mix') S.picking = false; }
@@ -472,16 +472,17 @@ const actions = {
     if (target !== undefined) { if (![5, 7, 10, 15, 20].includes(target)) throw 'Bad target'; if (target > maxTarget()) throw `This pack only has ${maxTarget()} different years`; S.settings.target = target; }
     if (skip !== undefined) { // toggle one pack in or out of Everything
       if (!PACKS.some(x => x.id === skip && x.test && x.id !== 'mix' && !x.region)) throw 'Unknown pack';
-      const next = S.settings.skip.includes(skip) ? S.settings.skip.filter(id => id !== skip) : [...S.settings.skip, skip];
-      if (mixSongs(next).length < MIN_POOL) throw `Keep at least ${MIN_POOL} songs in the game`;
-      S.settings.skip = next;
+      S.settings.skip = S.settings.skip.includes(skip) ? S.settings.skip.filter(id => id !== skip) : [...S.settings.skip, skip];
     }
+    // Pick 'n' Mix "All packs" switch: every international pack in or out at once (local packs keep their own switch).
+    // All out is allowed so you can then switch on just the ones you want; Start waits until there are enough songs.
+    if (all !== undefined) S.settings.skip = all ? [] : PACKS.filter(x => x.test && x.id !== 'mix' && !x.region && !x.custom).map(x => x.id);
     if (local !== undefined) { // this region's local packs: off by default, switched on per game
       if (!visiblePacks().some(x => x.id === local && x.region)) throw 'Unknown pack';
       const add = S.settings.add || [];
       S.settings.add = add.includes(local) ? add.filter(id => id !== local) : [...add, local];
     }
-    fitTarget();
+    if (poolSongs().length >= MIN_POOL) fitTarget(); // an almost empty pick (all packs off) mustn't shrink the target
   },
   // Allowed any time: the next song is looked up in the new country's store.
   region({ region }) {
@@ -496,6 +497,7 @@ const actions = {
     if (!S.players.length) throw 'Need at least one player';
     if (S.settings.mix === 'duo' && (S.players.length < 2 || S.players.length % 2)) throw 'Duo needs an even number of players';
     if (S.settings.pack === 'mix' && !S.picking) { S.picking = true; return; } // Everything: choose the packs first, then Start again
+    if (poolSongs().length < MIN_POOL) throw `Switch on more packs: at least ${MIN_POOL} songs`;
     S.picking = false;
     S.current = null;
     deck = shuffle(poolSongs());
