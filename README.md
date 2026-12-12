@@ -85,6 +85,7 @@ Each round has 60 seconds. After the answer the next song starts by itself after
 ## Problems?
 
 - **Phones can't connect:** same Wi-Fi? (Guest/office Wi-Fi often blocks it; a phone hotspot works.) Allow Node.js through the firewall.
+  Wrong address on the TV (a VPN or virtual network)? Pick the right one in **⚙ Settings → Network**.
 - **No sound:** click the TV screen once and check the computer's audio output.
 - **Wrong year or bad clip:** press **⚑ Something wrong?** on the answer screen. Fixes are in **⚙ Settings → Song check** and saved in `fixes.json`.
 

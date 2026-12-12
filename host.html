@@ -314,7 +314,11 @@ const OPT = [['#2f7bff', 'Blue'], ['#ff8a1f', 'Orange'], ['#19c94f', 'Green'], [
 let armed = null; // destructive menu item waiting for a second click
 let S = null, joinUrl = location.origin + '/play', lastKey = '', lastAudio = '', lastFx = '';
 
-fetch('/info').then(r => r.json()).then(i => { joinUrl = i.joinUrl; if (S) render(true); });
+let lans = [], lanName = '';
+const loadInfo = () => fetch('/info?lan=' + encodeURIComponent(localStorage.getItem('sd-lan') || '')).then(r => r.json())
+  .then(i => { joinUrl = i.joinUrl; lans = i.lans; lanName = i.lan; if (S) render(true); });
+loadInfo();
+function setLan(name) { localStorage.setItem('sd-lan', name); loadInfo().then(() => showSettings(true)); }
 $('#gate').onclick = () => { $('#gate').remove(); audio.play().catch(() => {}); syncAudio(); spPlayer?.activateElement(); };
 
 const initials = n => esc(n.trim().slice(0, 1).toUpperCase());
@@ -581,6 +585,8 @@ function showSettings(on) {
       <p class="spst">${spLine()}</p></div>
     <div class="set"><h5>Region</h5><select onchange="setRegion(this.value)">${regionOptions()}</select>
       <p class="spst">Where you're playing from. Songs are looked up in this country's music store, so more clips are found.</p></div>
+    <div class="set"><h5>Network</h5><select onchange="setLan(this.value)">${lans.map(l => `<option value="${esc(l.name)}" ${l.name === lanName ? 'selected' : ''}>${esc(l.name)} · ${l.address}${l.virtual ? ' (virtual)' : ''}</option>`).join('') || '<option>No network found</option>'}</select>
+      <p class="spst">The address phones join on (on the TV and in the QR code). Phones can't connect? Pick the network they're on.</p></div>
     <div class="set"><h5>Clip length</h5><div class="seg">${[[15, '15 sec'], [30, '30 sec'], [60, '60 sec'], [0, 'Full song']].map(([v, l]) => `<button class="${clipLen === v ? 'on' : ''}" onclick="setClip(${v})">${l}</button>`).join('')}</div>
       <p class="spst">The music loops back to its start after this time.</p></div>
     <div class="set"><h5>Song check</h5><button class="btn ghost" style="margin:0" onclick="showSettings(false); showCheck(true)">🔍 Check songs and fix problems</button>

@@ -83,6 +83,11 @@ if (process.argv.includes('--test')) {
   assert(sameTitle({ title: 'Ça plane pour moi' }, 'Ça Plane Pour Moi') && !sameTitle({ title: 'Respect' }, 'Think'));
   assert(SONGS.every(s => s.year >= 1900 && s.year <= 2026 && s.artist && s.title), 'bad song row');
   console.log('ok', SONGS.length, 'songs;', PACKS.map(p => `${p.id}=${p.songs.length}`).join(' '));
+  // network address: the WSL adapter is listed first here, Wi-Fi must still win
+  const ip = address => [{ family: 'IPv4', internal: false, address }];
+  const l = lanAddresses({ 'vEthernet (WSL)': ip('172.20.16.1'), 'Wi-Fi': ip('192.168.1.27'), Tailscale: ip('100.64.0.2'), lo: [{ family: 'IPv4', internal: true, address: '127.0.0.1' }] });
+  require('assert').deepStrictEqual([l[0].name, l.length, l.filter(x => x.virtual).length], ['Wi-Fi', 3, 2]);
+  require('assert').strictEqual(lanAddress('vEthernet (WSL)', l), '172.20.16.1');
   process.exit(0);
 }
 
@@ -707,11 +712,17 @@ function broadcast() {
   for (const res of clients) res.write(msg);
 }
 
-function lanAddress() {
-  for (const list of Object.values(os.networkInterfaces()))
-    for (const a of list) if (a.family === 'IPv4' && !a.internal) return a.address;
-  return 'localhost';
+// Phones join on this PC's network address. Real Wi-Fi/Ethernet first: VPN, Hyper-V/WSL, VirtualBox, VMware and Docker
+// adapters come last, because phones can't reach those. The TV can pick another one in Settings → Network.
+function lanAddresses(ifaces = os.networkInterfaces()) {
+  const VIRTUAL = /virtual|vethernet|hyper-v|wsl|vmware|vmnet|vbox|docker|virbr|veth|br-|bridge|loopback|tailscale|zerotier|hamachi|vpn|tap-|tun|wireguard|npcap|bluetooth/i;
+  const out = [];
+  for (const [name, list] of Object.entries(ifaces))
+    for (const a of list) if (a.family === 'IPv4' && !a.internal && !a.address.startsWith('169.254.')) out.push({ name, address: a.address, virtual: VIRTUAL.test(name) });
+  const rank = x => (x.virtual ? 10 : 0) + (/^192\.168\./.test(x.address) ? 0 : /^10\./.test(x.address) ? 1 : /^172\.(1[6-9]|2\d|3[01])\./.test(x.address) ? 2 : 3);
+  return out.sort((a, b) => rank(a) - rank(b));
 }
+function lanAddress(choice, list = lanAddresses()) { return (list.find(x => x.name === choice) || list[0])?.address || 'localhost'; }
 
 const pages = { '/': 'host.html', '/play': 'phone.html', '/qrcode.js': 'qrcode.js', '/menu.wav': 'menu.wav' }; // qrcode.js: MIT QR library (Kazuhiko Arase)
 http.createServer((req, res) => {
@@ -732,7 +743,8 @@ http.createServer((req, res) => {
   }
   if (url.pathname === '/info') {
     res.writeHead(200, { 'content-type': 'application/json' });
-    return res.end(JSON.stringify({ joinUrl: `http://${lanAddress()}:${PORT}/play` }));
+    const lans = lanAddresses(), address = lanAddress(url.searchParams.get('lan'), lans);
+    return res.end(JSON.stringify({ joinUrl: `http://${address}:${PORT}/play`, lans, lan: lans.find(x => x.address === address)?.name || '' }));
   }
   if (url.pathname === '/events') {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
