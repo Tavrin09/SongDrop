@@ -1,7 +1,7 @@
 # SongDrop 🎤
 
 A party music game for the TV. Hear a 30-second clip, guess the year, and build the longest timeline of hits.
-Everyone plays on their own phone, with no app or account needed. Over 14,000 songs from 1957 to today.
+Everyone plays on their own phone, with no app or account needed. Over 14,000 hits, from the 1950s to now.
 
 ## How to play
 
