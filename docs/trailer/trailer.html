@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SongDrop trailer: 30 s at 1920x1080. Open it to watch; render.js steps draw(t) frame by frame for the MP4. -->
+<!-- SongDrop trailer: 42 s at 1920x1080. Open it to watch; render.js steps draw(t) frame by frame for the MP4. -->
 <html lang="en" translate="no"><head><meta charset="utf-8"><title>SongDrop trailer</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,14 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:
 .logo{display:flex;align-items:center;gap:30px;font:900 190px/.9 Unbounded;letter-spacing:-.04em}
 .logo b{color:var(--gold)}
 .logo img{width:230px;height:230px}
+/* game-modes showcase: one real screen per mode, name on the left */
+.mode{position:absolute;inset:0;opacity:0}
+.mode .shot{width:1240px;left:620px;top:160px}
+.mode .ph{width:330px;left:1500px;top:250px}
+.mode .name{position:absolute;left:80px;top:340px;width:500px}
+.mode .name small{display:block;font:700 26px Unbounded;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:18px}
+.mode .name b{display:block;font:900 66px/1 Unbounded;letter-spacing:-.03em}
+.mode .name span{display:block;font:500 34px/1.3 'Bricolage Grotesque';color:var(--ink);margin-top:24px}
 </style></head><body><div id="stage">
 <div class="bg" id="bg"></div><div class="grid"></div>
 
@@ -46,6 +54,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:
 <div class="scene" id="s5"><img class="shot" id="round" src="../screenshots/tv-round.png" style="width:1180px;left:110px;top:150px">
   <img class="shot" id="phone" src="../screenshots/phone.png" style="width:380px;left:1380px;top:120px">
   <div class="cap" id="s5c" style="bottom:60px"><span class="mid">Drop it in your <span class="pink">timeline.</span></span></div></div>
+
+<div class="scene" id="sm"></div>
 
 <div class="scene" id="s6"><div style="text-align:center;width:1600px">
   <div class="big" id="count" style="font-size:170px"><span class="gold">0</span></div><div class="sub" style="margin:10px 0 40px">hits from the 1950s to now</div>
@@ -66,13 +76,24 @@ const p = (t, a, b) => clamp((t - a) / (b - a));                  // progress of
 const out = x => 1 - Math.pow(1 - x, 3), back = x => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2);
 // fade a scene in over the first 0.4 s and out over the last 0.4 s
 const vis = (t, a, b) => Math.min(p(t, a, a + .4), 1 - p(t, b - .4, b));
-const DUR = 30;
+const DUR = 42;
 
 // static content
 for (let i = 0; i < 18; i++) $('bars').append(document.createElement('i'));
 const YEARS = [1957, 1964, 1971, 1977, 1983, 1991, 1999, 2004, 2012, 2019, 2026, 1966, 1979, 1994, 2008, 1985];
 $('ylist').innerHTML = YEARS.map((y, i) => `<div class="${i === YEARS.length - 1 ? 'pink' : ''}">${y}</div>`).join('');
-const CHIPS = ['Classic', 'All In', 'Party Mix', 'Mystery', 'Duo', 'Showdown', 'Guilty Pleasures', 'One-Hit Wonders', '80s', '90s', 'Christmas', 'Local hits'];
+const CHIPS = ['Guilty Pleasures', 'One-Hit Wonders', 'Movies & TV', '60s', '70s', '80s', '90s', '00s', '10s', '20s', 'Christmas', 'Local hits', 'Your own playlist'];
+// game-modes showcase (20.4 - 32.4 s): real screens from the game, 2.4 s each
+const MODES = [
+  ['allin', 'All In', 'Every song, everyone places it at once.', '#21e6ff'],
+  ['party', 'Party Mix', 'A surprise round, every round.', '#ffc83d'],
+  ['mystery', 'Mystery', 'Underwater, sped up or backwards. Who is it?', '#ff2e88', 'mystery-phone'],
+  ['duo', 'Duo', 'Team up: one guesses the year, one the artist.', '#3dff9a'],
+  ['speed', 'Showdown', 'Fastest right answer scores the most.', '#ff4d5e', 'speed-phone'],
+];
+const M0 = 20.4, MD = 2.4;
+$('sm').innerHTML = MODES.map(([id, name, line, col, ph], i) => `<div class="mode" id="m${i}"><img class="shot" src="shots/${id}.jpg" alt="">${ph ? `<img class="shot ph" src="shots/${ph}.jpg" alt="">` : ''}
+  <div class="name"><small>Game mode ${i + 1}/5</small><b style="color:${col}">${name}</b><span>${line}</span></div></div>`).join('');
 $('chips').innerHTML = CHIPS.map((c, i) => `<span class="chip ${['pink', 'cyan', 'gold'][i % 3]}">${c}</span>`).join('');
 
 function draw(t) {
@@ -99,7 +120,17 @@ function draw(t) {
   $('round').style.transform = `translateX(${(1 - out(p(t, 15.4, 16.3))) * -400}px)`;
   $('phone').style.transform = `translateY(${(1 - back(p(t, 16, 17))) * 900}px) rotate(${4 - 4 * p(t, 16, 17)}deg)`;
   $('s5c').style.opacity = p(t, 17, 17.6);
-  // 6 · 14,000+ hits and the modes (20.4 - 24.6)
+  // M · game modes (20.4 - 32.4)
+  $('sm').style.opacity = vis(t, M0, M0 + MODES.length * MD);
+  MODES.forEach((m, i) => {
+    const a = M0 + i * MD, el = $('m' + i), k = out(p(t, a, a + .5));
+    el.style.opacity = Math.min(p(t, a, a + .25), 1 - p(t, a + MD - .2, a + MD));
+    el.querySelector('.shot').style.transform = `translateX(${(1 - k) * 260}px) scale(${1.04 - .04 * p(t, a, a + MD)})`;
+    el.querySelector('.name').style.transform = `translateX(${(1 - k) * -120}px)`;
+    const ph = el.querySelector('.ph'); if (ph) ph.style.transform = `translateY(${(1 - back(p(t, a + .4, a + 1.1))) * 900}px) rotate(${3 - 3 * p(t, a + .4, a + 1.1)}deg)`;
+  });
+  t = t < M0 ? t : t < M0 + 12 ? -9 : t - 12; // the scenes below keep their old 30 s timings, shifted past the showcase
+  // 6 · 14,000+ hits and the packs (20.4 - 24.6)
   $('s6').style.opacity = vis(t, 20.4, 24.6);
   $('count').firstChild.textContent = Math.round(14000 * out(p(t, 20.5, 22))).toLocaleString('en') + (t > 22 ? '+' : '');
   [...$('chips').children].forEach((c, i) => { const k = back(p(t, 21.6 + i * .15, 22.1 + i * .15)); c.style.transform = `scale(${k})`; c.style.opacity = clamp(k); });
@@ -116,6 +147,9 @@ function draw(t) {
 }
 window.draw = draw;
 // Watching in a browser: play in real time. The renderer passes ?render and calls draw() itself.
+// Watching in a browser: shrink the 1920x1080 stage to fit the window (it was cut off on the right).
+const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('stage').style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(innerHeight - 1080 * s) / 2}px) scale(${s})`; $('stage').style.transformOrigin = '0 0'; };
+if (!location.search.includes('render')) { document.documentElement.style.cssText = document.body.style.cssText = 'width:100vw;height:100vh'; fit(); addEventListener('resize', fit); }
 if (!location.search.includes('render')) { const t0 = performance.now(); const loop = () => { draw(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; loop(); }
 else draw(0);
 </script></body></html>
