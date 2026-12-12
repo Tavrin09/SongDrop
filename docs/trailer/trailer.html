@@ -65,7 +65,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:
   <div class="cap" id="s7c" style="bottom:70px"><span class="mid">Who knows their <span class="gold">hits</span> best?</span></div></div>
 
 <div class="scene" id="s8"><div style="text-align:center"><div class="logo" id="logo"><img src="mic.svg" alt=""><span>SONG<b>DROP</b></span></div>
-  <div class="sub" id="s8b" style="margin-top:50px">The free party music game · Windows · Mac · Linux</div></div></div>
+  <div class="sub" id="s8b" style="margin-top:50px">The free party music game · Windows · Mac · Linux</div>
+  <div class="sub" id="s8c" style="margin-top:18px;font-size:30px;opacity:0">Created by Tavrin09</div></div></div>
 
 <div class="flash" id="flash"></div>
 </div>
@@ -142,6 +143,7 @@ function draw(t) {
   $('s8').style.opacity = p(t, 27.4, 27.8);
   $('logo').style.transform = `scale(${back(p(t, 27.4, 28.2))})`;
   $('s8b').style.opacity = p(t, 28.4, 29);
+  $('s8c').style.opacity = .8 * p(t, 28.8, 29.4);
   // white flash on the beat at each scene change
   $('flash').style.opacity = Math.max(...[3.6, 7.4, 11.4, 15.4, 20.4, 24.6, 27.4].map(c => .35 * (1 - p(t, c, c + .25)) * (t >= c ? 1 : 0)));
 }

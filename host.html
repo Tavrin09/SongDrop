@@ -162,6 +162,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:10}
 .lobby .tools .btn.armed{background:var(--bad);color:#fff}
 /* the music control gets its own line: it grows on hover, and on a shared line that made it wrap and flicker */
 .lobby .tools .brk{flex-basis:100%;height:0}
+.madeby{position:fixed;left:3vw;bottom:2.2vh;margin:0;color:var(--mute);opacity:.7;font-size:clamp(11px,.8vw,14px);letter-spacing:.06em}
 .lobby .packs{grid-auto-rows:1fr} /* every tile as tall as the tallest, so all packs are the same size */
 .lobby .pack{padding:1vh .9vw;display:flex;flex-direction:column;justify-content:flex-start;gap:.3vh}
 @container (max-width:620px){.lobby .packs{grid-template-columns:repeat(4,minmax(0,1fr))}.lobby .packs > .pack.local:has(+ .local),.lobby .packs > .pack.local + .local{grid-column:span 2}} /* narrow window: 2 columns so names and text fit */
@@ -406,6 +407,7 @@ function render(force) {
         <div class="join"><small>Join on your phone</small><div class="joinrow">${qrHTML()}<div class="url">${esc(joinUrl.replace(/^https?:\/\//, ''))}</div></div></div>
         <div class="roster">${S.players.map(p => `<div class="chip">${av(p)}${esc(p.name)}<button class="x" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}" onclick="api('leave', { pid: '${p.id}' })">✕</button></div>`).join('') || '<div class="empty">Waiting for players to join…</div>'}</div>
         <div class="tools"><button class="btn ghost" onclick="showSettings(true)">⚙ Settings</button><button class="btn ghost" onclick="showHelp(true)">❔ How to play</button><button class="btn ghost" onclick="exitGame(this)">⏻ Exit</button><i class="brk"></i></div>
+        <p class="madeby">Created by Tavrin09</p>
       </div>
       ${allMode && S.picking ? `<div class="panel">
         <div class="set"><h5>Pick 'n' Mix · choose your packs</h5><div class="sliders pick"><label class="sw all"><input type="checkbox" role="switch" ${intl.every(p => !S.settings.skip.includes(p.id)) ? 'checked' : ''} onchange="api('settings', { all: this.checked })"><b>All packs</b><em>on / off</em></label>${S.packs.filter(p => p.id !== 'mix' && !p.custom).map(p => { const on = p.region ? (S.settings.add || []).includes(p.id) : !S.settings.skip.includes(p.id); return `<label class="sw"><input type="checkbox" role="switch" ${on ? 'checked' : ''} onchange="skipPack(this,'${p.id}',${!!p.region})"><b>${esc(p.name)}</b><em>${p.count}</em></label>`; }).join('')}${kidsSw}</div>
@@ -552,7 +554,7 @@ function showHelp(on) {
       <li>No sound: click this page once and check the audio output</li>
       <li>"No preview": press <b>Skip song</b></li></ul></div>
   </div><div class="foot"><button class="btn" onclick="showHelp(false)">Got it</button>
-    <p class="credit">SongDrop is a free fan-made game, not affiliated with Apple, Deezer or Spotify. Clips stream from their services; nothing is stored or sold. All songs belong to their artists and labels.</p></div></div>`;
+    <p class="credit">Created by Tavrin09. SongDrop is a free fan-made game, not affiliated with Apple, Deezer or Spotify. Clips stream from their services; nothing is stored or sold. All songs belong to their artists and labels.</p></div></div>`;
 }
 
 addEventListener('keydown', e => {
@@ -608,7 +610,7 @@ function showSettings(on) {
     <div class="set" style="grid-column:1 / -1"><h5>Your playlist</h5><div class="sprow" style="justify-content:flex-start"><input id="plUrl" type="url" placeholder="https://www.deezer.com/playlist/…" aria-label="Deezer playlist link" style="flex:1;min-width:0">
       <button class="btn" style="margin:0" onclick="importPlaylist()">Import</button>${S.packs.some(p => p.custom) ? `<button class="btn ghost warn" style="margin:0" onclick="api('removePlaylist').then(() => showSettings(true))">Remove</button>` : ''}</div>
       <p class="spst" id="plStatus"></p><p class="spst">Paste a public Deezer playlist (up to 300 songs). It becomes the pack "Your playlist", with a 30 s clip of each song. Original years are looked up, about 3 seconds a song; years that come only from an album date go to Song check.</p></div></div>
-    <p class="credit">SongDrop is a free fan-made game, not affiliated with Apple, Deezer or Spotify. All songs belong to their artists and labels.</p>
+    <p class="credit">Created by Tavrin09. SongDrop is a free fan-made game, not affiliated with Apple, Deezer or Spotify. All songs belong to their artists and labels.</p>
     <div class="sprow"><button class="btn" onclick="showSettings(false)">Done</button></div></div>`;
   playlistStatus();
 }
