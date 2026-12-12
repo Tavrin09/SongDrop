@@ -444,7 +444,7 @@ function render(force) {
             : `<div class="eyebrow"><span class="eq"><span></span><span></span><span></span><span></span></span>${status}<span class="clock" id="clock"></span></div>
                <h1>${title}</h1>
                <p>${esc(info.desc)}${c.choices && type !== 'duo' ? ' One guess each!' : ''}</p>${opts}
-               <div class="actions"><button class="btn ghost" onclick="replay()">↺ Replay</button><button class="btn ghost" onclick="api('skip')">Skip song</button></div>`}
+               <div class="actions"><button class="btn ghost" onclick="replay()">↺ Replay</button><button class="btn ghost" onclick="api('skip')">Skip song</button><button class="btn ghost" id="silentBtn" onclick="noSound()" ${silentRound === c.round ? 'disabled>Noted · trying another clip' : '>⚑ No sound?'}</button></div>`}
         </div>
       </div>
       <aside class="board panel ${S.players.length > 8 ? 'many' : ''}">
@@ -599,6 +599,12 @@ function showWrong() {
   const el = $('#wrong'); el.hidden = false; $('#wrongBtn').hidden = true; api('hold');
   el.innerHTML = `<p>What's wrong with this song? It goes on the list in Settings → Song check.</p>${[['wrongyear', 'Wrong year'], ['wrongsong', 'Wrong song or a cover'], ['nosound', "Clip didn't play"], ['remove', '✕ Remove from the game']]
     .map(([r, l]) => `<button class="btn ghost ${r === 'remove' ? 'warn' : ''}" onclick="report('${r}')">${l}</button>`).join('')}<button class="btn ghost" onclick="$('#wrong').hidden = true; $('#wrongBtn').hidden = false">Cancel</button>`;
+}
+// During the song: note the silent clip (Settings → Song check) and let the server try the other clip source.
+let silentRound = null;
+async function noSound() {
+  silentRound = S.current.round; const b = $('#silentBtn'); b.disabled = true; b.textContent = 'Noted · trying another clip';
+  await api('report', { round: S.current.round, reason: 'nosound' });
 }
 async function report(reason) {
   const r = await api('report', { round: S.current.round, reason });

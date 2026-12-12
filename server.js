@@ -630,8 +630,11 @@ const actions = {
   // "Something wrong?" on the reveal screen. 'remove' hides the song for good (undo in Song check).
   report({ round, reason }) {
     const c = S.current;
-    if (S.phase !== 'reveal' || !c || c.round !== round) throw 'Only while the song is revealed';
+    if (!c || c.round !== round) throw 'Wrong round';
     if (!['wrongyear', 'wrongsong', 'nosound', 'remove'].includes(reason)) throw 'Unknown reason';
+    // While the song plays only "no sound" (the others would give the answer away): note it and try the next clip source.
+    if (S.phase === 'playing' && reason === 'nosound') { logProblem(c.song, reason); return actions.badPreview({ round }); }
+    if (S.phase !== 'reveal') throw 'Only while the song is revealed';
     if (reason !== 'remove') return logProblem(c.song, reason);
     fixes.hide[songKey(c.song)] = { artist: c.song.artist, title: c.song.title, at: new Date().toISOString(), why: 'Removed during a game' };
     saveFixes(); applyFixes();
