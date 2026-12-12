@@ -19,7 +19,7 @@ You need [Node.js](https://nodejs.org) (LTS) and internet for the music. Downloa
 
 | System | Do this once | Then start with |
 |---|---|---|
-| **Windows** | Double-click `install.bat` (offers to install Node.js) | The **SongDrop** shortcut on the desktop or Start menu |
+| **Windows** | Double-click `install.bat` (offers to install Node.js) | The **SongDrop** shortcut on the desktop or Start menu. Without installing: double-click `start.bat` in the unzipped folder |
 | **Mac** | Install Node.js | Double-click `mac/start.command` (first time: right-click → **Open**) |
 | **Linux / Bazzite** | Install Node.js (Bazzite: `brew install node`) | `sh linux/start.sh` |
 
