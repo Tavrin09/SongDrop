@@ -393,10 +393,10 @@ function render(force) {
     const kidsSw = S.packs.some(p => p.kids) ? `<label class="sw"><input type="checkbox" role="switch" ${S.settings.kids ? 'checked' : ''} onchange="api('settings', { kids: this.checked })"><b>Kids songs</b><em>${Math.max(...S.packs.map(p => p.kids || 0))}</em></label>` : '';
     const kidsHTML = kidsSw && `<div class="sliders" style="margin-top:1vh">${kidsSw}</div>`;
     const optsHTML = `<div class="two">
-          <div class="set"><h5>Round types</h5>${seg('mix', [['classic', 'Classic'], ['allin', 'All In'], ['party', 'Party Mix'], ['mystery', 'Mystery'], ['duo', 'Duo'], ['speed', 'Showdown']], S.settings.mix)}</div>
+          <div class="set"><h5>Game mode</h5>${seg('mix', [['classic', 'Classic'], ['allin', 'All In'], ['party', 'Party Mix'], ['mystery', 'Mystery'], ['duo', 'Duo'], ['speed', 'Showdown']], S.settings.mix)}${pts() ? `<div style="display:flex;align-items:center;gap:1vw;margin-top:1vh"><h5 style="margin:0">Showdown: guess the</h5>${seg('guess', [['artist', 'Artist'], ['year', 'Year']], S.settings.guess || 'artist')}</div>` : ''}</div>
           <div class="set"><h5>${pts() ? 'Songs' : 'Cards to win'}</h5>${seg('target', [[5, '5'], [7, '7'], [10, '10'], [15, '15'], [20, '20']], target, S.maxTarget)}</div>
         </div>
-        <p class="hint" style="color:var(--mute);font-size:clamp(12px,.9vw,15px)">${{classic: 'Classic: take turns placing songs in your own timeline.', allin: 'All In: Classic for everyone at once. Every song, everyone places it in their own timeline.', party: 'Party Mix: a surprise every round. Everybody Drops, Name That Tune or Mystery Mix, picked at random.', mystery: 'Mystery: every song is disguised. Underwater, sped up, slowed down or backwards. Guess the artist!', duo: 'Duo: every round in new pairs. One places the year, the other names the artist; each right answer is a card for you both. Needs an even number of players.', speed: 'Showdown: everyone picks the artist at once. Answer fast: 500 points, dropping to 0 in 10 seconds. Most points after all songs wins.'}[S.settings.mix]}</p>`;
+        <p class="hint" style="color:var(--mute);font-size:clamp(12px,.9vw,15px)">${{classic: 'Classic: take turns placing songs in your own timeline.', allin: 'All In: like Classic, but everyone plays at the same time, each in their own timeline.', party: 'Party Mix: a surprise every round. Everybody Drops, Name That Tune or Mystery Mix, picked at random.', mystery: 'Mystery: every song is disguised. Underwater, sped up, slowed down or backwards. Guess the artist!', duo: 'Duo: every round in new pairs. One places the year, the other names the artist; each right answer is a card for you both. Needs an even number of players.', speed: `Showdown: everyone picks the ${S.settings.guess === 'year' ? 'year' : 'artist'} at once. Answer fast: 500 points, dropping to 0 in 10 seconds. Most points after all songs wins.`}[S.settings.mix]}</p>`;
     const odd = S.settings.mix === 'duo' && S.players.length % 2, few = allMode && S.picking && S.packs[0].count < 50;
     const startHTML = `<button class="btn" onclick="api('start')" ${S.players.length && !odd && !few ? '' : 'disabled style="opacity:.4"'}>${odd ? `Duo needs an even number · ${S.players.length} players` : few ? 'Switch on at least one pack' : allMode && S.picking ? `Start game · ${S.packs[0].count} songs` : `Start game · ${S.players.length} player${S.players.length === 1 ? '' : 's'}`}</button>`;
     const intl = S.packs.filter(p => p.id !== 'mix' && !p.custom && !p.region);
@@ -441,7 +441,7 @@ function render(force) {
       if (type === 'classic') { good = r.ok; verdict = r.ok ? 'Nailed it!' : r.timeUp ? "Time's up!" : 'Not quite!'; sub = r.ok ? `${esc(me.name)} keeps the card.` : `It was ${song.year}. The card is gone.`; }
       if (type === 'all') { const n = Object.values(r.per).filter(x => x.ok).length; good = n > 0; verdict = n === S.players.length ? 'Everyone got it!' : n ? `${n} of ${S.players.length} got it!` : 'Nobody got it!'; sub = `${esc(song.title)} came out in ${song.year}.`; }
       if (type === 'speed') { const best = S.players.filter(p => r.per[p.id]?.pts > 0).sort((a, b) => r.per[b.id].pts - r.per[a.id].pts)[0];
-        good = !!best; verdict = best ? `${esc(best.name)} +${r.per[best.id].pts}!` : 'Nobody scored!'; sub = `It was ${esc(song[c.ask])}. ${esc(song.title)} · ${song.year}`; }
+        good = !!best; verdict = best ? `${esc(best.name)} +${r.per[best.id].pts}!` : 'Nobody scored!'; sub = c.ask === 'year' ? `It was ${song.year}. ${esc(song.title)} · ${esc(song.artist)}` : `It was ${esc(song[c.ask])}. ${esc(song.title)} · ${song.year}`; }
       if (type === 'duo') { const n = r.teams.filter(t => t.placed || t.bonus).length; good = n > 0; verdict = n === r.teams.length ? 'Every duo scored!' : n ? `${n} of ${r.teams.length} duos scored!` : 'No duo scored!'; sub = `${esc(song.title)} · ${esc(song.artist)} · ${song.year}`; }
       if (type === 'tune' || type === 'mystery') { const w = S.players.find(p => p.id === r.pid); good = !!w; verdict = w ? `${esc(w.name)} got it!` : 'Nobody knew it!'; sub = w ? `The card goes straight into their timeline.` : `It was ${esc(song[c.ask])}.`; }
     }
@@ -464,7 +464,7 @@ function render(force) {
                <div class="actions"><button class="btn" onclick="api('next')">Next song →</button><button class="btn ghost" id="wrongBtn" onclick="showWrong()">⚑ Something wrong?</button></div><div class="wrong" id="wrong" hidden></div>${credit}`
             : `<div class="eyebrow"><span class="eq"><span></span><span></span><span></span><span></span></span>${status}<span class="clock" id="clock"></span></div>
                <h1>${title}</h1>
-               <p>${esc(info.desc)}${c.choices && type !== 'duo' ? ' One guess each!' : ''}</p>${opts}
+               <p>${esc(c.ask === 'year' ? 'Pick the year. Points run from 500 down to 0 in 10 seconds.' : info.desc)}${c.choices && type !== 'duo' ? ' One guess each!' : ''}</p>${opts}
                <div class="actions"><button class="btn ghost" onclick="replay()">↺ Replay</button><button class="btn ghost" onclick="api('skip')">Skip song</button><button class="btn ghost" id="silentBtn" onclick="noSound()" ${silentRound === c.round ? 'disabled>Noted · trying another clip' : '>⚑ No sound?'}</button></div>`}
         </div>
       </div>
@@ -533,13 +533,13 @@ function showHelp(on) {
       <li>Listen to the clip and guess <b>when</b> the song came out</li>
       <li>Build a timeline of cards in the right order</li>
       <li>First to reach the card goal wins</li></ul></div>
-    <div><h4>Round types · pick one in the lobby</h4><ul>
+    <div><h4>Game modes · pick one in the main menu</h4><ul>
       <li><b>Classic</b>: take turns placing a song on your timeline. Get it right to keep the card</li>
-      <li><b>All In</b>: everyone places the same song at once. Everyone who's right gets the card</li>
+      <li><b>All In</b>: like Classic, but everyone plays at the same time. Everyone who's right gets the card</li>
       <li><b>Party Mix</b>: each song brings one of three challenges: All In, Name That Tune or Mystery</li>
       <li><b>Mystery</b>: hear a disguised clip and pick the artist from four choices. The first correct answer wins the card</li>
       <li><b>Duo</b>: play in pairs, with new pairs every song. One player places the song while the other picks the artist. Each right answer earns a card for you both</li>
-      <li><b>Showdown</b>: pick the artist within 10 seconds. A correct answer earns up to 500 points; a faster answer earns more. Wrong answers score zero. Highest total wins</li></ul></div>
+      <li><b>Showdown</b>: pick the artist (or, if you choose Year, the year) within 10 seconds. A correct answer earns up to 500 points; a faster answer earns more. Wrong answers score zero. Highest total wins</li></ul></div>
     <div><h4>Controls</h4><ul>
       <li><b>Esc</b> or <b>☰ Menu</b>: pause, skip, end game, main menu</li>
       <li>Players can pause from their phone too</li></ul>

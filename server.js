@@ -70,6 +70,7 @@ if (process.argv.includes('--test')) {
   assert(isCorrect(tl, 3, 2010) && !isCorrect(tl, 3, 1999));
   assert(isCorrect(tl, 1, 1990) && isCorrect(tl, 2, 1990)); // ties fit either side
   assert(isCorrect([], 0, 1960));
+  for (const year of [1957, 1990, new Date().getFullYear()]) { const ys = yearChoices({ year }); assert(ys.length === 4 && ys.includes(year) && new Set(ys).size === 4 && ys.every(y => Math.abs(y - year) <= 5 && y <= new Date().getFullYear()) && ys.join() === [...ys].sort().join(), String(ys)); }
   for (const y of [1970, 1980, 1985, 2000, 2020]) assert(isCorrect(tl, sortedPos(tl, y), y));
   for (const p of PACKS) assert(p.songs.length >= 20, `${p.name} too small: ${p.songs.length}`);
   assert(SONGS.filter(s => s.title.startsWith('Old Town Road')).length === 1, 'duplicate song');
@@ -91,7 +92,7 @@ if (process.argv.includes('--test')) {
   process.exit(0);
 }
 
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; } // hoisted: the --test block uses it
 const pack = () => PACKS.find(p => p.id === S.settings.pack);
 // Kids' sing-alongs (Dutch and Belgian packs) only play with the lobby's Kids switch on.
 const kidsOk = s => S.settings.kids || !s.tags.includes('kids');
@@ -202,7 +203,7 @@ function reset() {
   S = {
     phase: 'lobby', picking: false, paused: false, turn: 0, current: null, result: null, winner: null, team: null,
     players: S ? S.players.map(p => ({ ...p, timeline: [], points: 0, missed: 0, away: false })) : [],
-    settings: S ? S.settings : { pack: 'mix', target: 10, mix: 'classic', region: 'US', skip: [], add: [], kids: false },
+    settings: S ? S.settings : { pack: 'mix', target: 10, mix: 'classic', guess: 'artist', region: 'US', skip: [], add: [], kids: false },
   };
 }
 reset();
@@ -275,6 +276,12 @@ function artistChoices(song) {
   return shuffle([song[ask], ...others]);
 }
 
+// Showdown · Year: the real year and 3 wrong ones close to it (within 5 years, never in the future), oldest first.
+function yearChoices(song) {
+  const near = shuffle([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].map(d => song.year + d).filter(y => y >= 1950 && y <= new Date().getFullYear()));
+  return [song.year, ...near.slice(0, 3)].sort((a, b) => a - b);
+}
+
 function newRound() {
   const round = (S.current?.round || 0) + 1;
   if (S.settings.mix === 'speed' && round > S.settings.target) return endByScore(); // all songs played
@@ -287,7 +294,8 @@ function newRound() {
   if (!song) return endByScore(); // pack ran out
   S.phase = 'playing';
   S.result = null;
-  S.current = { song, type, round, preview: undefined, answers: {}, choices: isQuiz(type) || type === 'duo' || type === 'speed' ? artistChoices(song) : null, ask: askFor(song),
+  const byYear = type === 'speed' && S.settings.guess === 'year'; // Showdown: guess the artist (default) or the year
+  S.current = { song, type, round, preview: undefined, answers: {}, choices: byYear ? yearChoices(song) : isQuiz(type) || type === 'duo' || type === 'speed' ? artistChoices(song) : null, ask: byYear ? 'year' : askFor(song),
     teams: type === 'duo' ? makeTeams() : null, picks: {}, started: Date.now(),
     effect: type === 'mystery' ? Object.keys(EFFECTS)[Math.floor(Math.random() * Object.keys(EFFECTS).length)] : null };
   const c = S.current;
@@ -464,11 +472,12 @@ const actions = {
     if (S.phase !== 'playing') return;
     if (S.current.type === 'classic') { if (wasActive) newRound(); } else maybeResolve();
   },
-  settings({ pack: p, target, mix, skip, kids, local, all }) {
+  settings({ pack: p, target, mix, skip, kids, local, all, guess }) {
     if (S.phase !== 'lobby') throw 'Change settings in the lobby';
     if (kids !== undefined) S.settings.kids = !!kids;
     if (p !== undefined) { if (!visiblePacks().some(x => x.id === p)) throw 'Unknown pack'; S.settings.pack = p; if (p !== 'mix') S.picking = false; }
     if (mix !== undefined) { if (!MIXES[mix]) throw 'Unknown mix'; S.settings.mix = mix; }
+    if (guess !== undefined) { if (!['artist', 'year'].includes(guess)) throw 'Unknown guess'; S.settings.guess = guess; }
     if (target !== undefined) { if (![5, 7, 10, 15, 20].includes(target)) throw 'Bad target'; if (target > maxTarget()) throw `This pack only has ${maxTarget()} different years`; S.settings.target = target; }
     if (skip !== undefined) { // toggle one pack in or out of Everything
       if (!PACKS.some(x => x.id === skip && x.test && x.id !== 'mix' && !x.region)) throw 'Unknown pack';

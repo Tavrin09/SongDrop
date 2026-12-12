@@ -195,7 +195,7 @@ function render(force) {
       html += c.answered.includes(me.id)
         ? waitHTML(me.color, 'Answer locked!', `${c.answered.length}/${S.players.length} answered. The answer shows on the TV when the clock stops.`)
         : !c.choices ? waitHTML(me.color, 'Get ready…', 'Listen to the TV. The answers appear when the clock starts.')
-        : `<p class="hint">⏱ Stop the clock! ${c.ask === 'film' ? 'Which movie or show?' : 'Who is the artist?'} 500 points, dropping to 0 in 10 seconds. One answer only.</p>
+        : `<p class="hint">⏱ Stop the clock! ${c.ask === 'year' ? 'Which year is it from?' : c.ask === 'film' ? 'Which movie or show?' : 'Who is the artist?'} 500 points, dropping to 0 in 10 seconds. One answer only.</p>
            ${c.choices.map((a, i) => `<button class="opt" style="--oc:${OPT[i][0]}" onclick="answer(${i})"><i>${i + 1}</i><span>${esc(a)}</span></button>`).join('')}`;
     } else if (c.choices) {
       html += c.answered.includes(me.id)

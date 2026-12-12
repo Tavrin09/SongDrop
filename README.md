@@ -67,12 +67,12 @@ Spotify and Apple Music playlists aren't supported.
 ## Game modes
 
 - **Classic:** one player per turn places the song in their timeline.
-- **All In:** everyone places the same song at once.
+- **All In:** like Classic, but everyone plays at the same time.
 - **Party Mix:** a random mix of All In, Name That Tune and Mystery Mix rounds.
 - **Name That Tune:** pick the artist from 4 buttons; the fastest right answer wins.
 - **Mystery:** like Name That Tune, but the song is disguised (underwater, fast, slow or backwards).
 - **Duo:** play in pairs; one places the year, the other picks the artist.
-- **Showdown:** points instead of cards; faster right answers score more.
+- **Showdown:** points instead of cards; faster right answers score more. Choose whether players guess the **artist** or the **year**.
 
 Each round has 60 seconds. After the answer the next song starts by itself after 5 seconds.
 
