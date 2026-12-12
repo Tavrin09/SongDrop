@@ -88,3 +88,10 @@ Song years are release years; songs from `charts.json` use their first year-end 
 SongDrop is a free fan-made party game, not for sale, and not affiliated with Apple, Deezer or Spotify.
 It owns no music: clips are previews streamed from Apple or Deezer (or full songs through your own Spotify Premium),
 and nothing is downloaded or stored. All songs belong to their artists and labels.
+
+- **Credits:** `qrcode.js` is qrcode-generator by Kazuhiko Arase (MIT licence). Song lists are built from the Billboard
+  Year-End charts, the Ultratop and Dutch Top 100 year-end lists (via Wikipedia) and MusicBrainz.
+- **Trademarks:** Billboard, Ultratop, Apple Music, Deezer and Spotify are trademarks of their owners, who don't endorse SongDrop.
+- **Privacy:** no accounts and no data collection. Player names stay on your own network; song fixes and playlists are saved
+  only on the computer running the game. A Spotify login stays in the TV browser; SongDrop never sees your password.
+- **As is:** provided without warranty. Clips depend on Apple, Deezer and Spotify and can stop working at any time.
