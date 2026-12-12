@@ -26,7 +26,7 @@ Everyone plays on their own phone, with no app or account needed. Over 14,000 hi
 4. **Listen and drop:** place each song in your timeline, before or after the songs you already have. Right year = you keep the card.
 5. **Win:** the first to reach the target number of cards wins.
 
-Phones and computer must be on the **same Wi-Fi**. **Esc** or **☰ Menu** on the TV pauses, skips a song or ends the game.
+Phones and computer must be on the **same Wi-Fi**. **Esc** or **☰ Menu** on the TV pauses, skips a song or ends the game. During a song, **⚑ No sound?** tries another clip. **⏻ Exit** in the main menu closes SongDrop.
 
 ## Install
 

@@ -618,6 +618,8 @@ const actions = {
   back({ pid }) { here(pid); },
   end() { if (!inGame()) return; clearTimeout(revealTimer); clearTimeout(roundTimer); S.paused = false; endByScore(); },
   restart() { reset(); },
+  // TV main menu ⏻ Exit. shortcut: any phone could call this too; fine for a party game, add a host token if that matters.
+  quit() { setTimeout(() => process.exit(0), 300); },
   hold() { if (S.phase === 'reveal') clearTimeout(revealTimer); }, // TV's "Something wrong?" is open: wait for Next
   // Song check (TV Settings). shortcut: any phone could call these too; fine for a party game, add a host token if that matters.
   checkStart({ pack: id }) {

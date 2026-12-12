@@ -159,6 +159,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:10}
 .lobby .panel{container-type:inline-size}
 .lobby .tools{display:flex;flex-wrap:wrap;align-items:center;gap:1.2vh 1vw;margin-top:2.4vh}
 .lobby .tools .btn{width:auto;margin:0;padding:.9em 1.3em}
+.lobby .tools .btn.armed{background:var(--bad);color:#fff}
 .lobby .packs{grid-auto-rows:1fr} /* every tile as tall as the tallest, so all packs are the same size */
 .lobby .pack{padding:1vh .9vw;display:flex;flex-direction:column;justify-content:flex-start;gap:.3vh}
 @container (max-width:620px){.lobby .packs{grid-template-columns:repeat(4,minmax(0,1fr))}.lobby .packs > .pack.local:has(+ .local),.lobby .packs > .pack.local + .local{grid-column:span 2}} /* narrow window: 2 columns so names and text fit */
@@ -383,7 +384,7 @@ function render(force) {
         <p class="tag">Hear the hook. Guess the era. Build the longest timeline of hits.</p>
         <div class="join"><small>Join on your phone</small><div class="joinrow">${qrHTML()}<div class="url">${esc(joinUrl.replace(/^https?:\/\//, ''))}</div></div></div>
         <div class="roster">${S.players.map(p => `<div class="chip">${av(p)}${esc(p.name)}<button class="x" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}" onclick="api('leave', { pid: '${p.id}' })">✕</button></div>`).join('') || '<div class="empty">Waiting for players to join…</div>'}</div>
-        <div class="tools"><button class="btn ghost" onclick="showSettings(true)">⚙ Settings</button><button class="btn ghost" onclick="showHelp(true)">❔ How to play</button></div>
+        <div class="tools"><button class="btn ghost" onclick="showSettings(true)">⚙ Settings</button><button class="btn ghost" onclick="showHelp(true)">❔ How to play</button><button class="btn ghost" onclick="exitGame(this)">⏻ Exit</button></div>
       </div>
       ${allMode && S.picking ? `<div class="panel">
         <div class="set"><h5>Pick 'n' Mix · choose your packs</h5><div class="sliders">${S.packs.filter(p => p.id !== 'mix' && !p.custom).map(p => { const on = p.region ? (S.settings.add || []).includes(p.id) : !S.settings.skip.includes(p.id); return `<label class="sw"><input type="checkbox" role="switch" ${on ? 'checked' : ''} onchange="skipPack(this,'${p.id}',${!!p.region})"><b>${esc(p.name)}</b><em>${p.count}</em></label>`; }).join('')}</div>
@@ -601,6 +602,16 @@ function showWrong() {
     .map(([r, l]) => `<button class="btn ghost ${r === 'remove' ? 'warn' : ''}" onclick="report('${r}')">${l}</button>`).join('')}<button class="btn ghost" onclick="$('#wrong').hidden = true; $('#wrongBtn').hidden = false">Cancel</button>`;
 }
 // During the song: note the silent clip (Settings → Song check) and let the server try the other clip source.
+// Main menu ⏻ Exit: click twice, then the server stops and this window closes.
+async function exitGame(btn) {
+  if (!btn.classList.contains('armed')) {
+    btn.classList.add('armed'); btn.textContent = 'Click again to exit';
+    return setTimeout(() => { btn.classList.remove('armed'); btn.textContent = '⏻ Exit'; }, 4000);
+  }
+  await api('quit').catch(() => {});
+  document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;font:600 3vh sans-serif;color:#fff;text-align:center">SongDrop is closed.<br>You can close this window.</div>';
+  window.close(); // works in SongDrop's own TV window; a normal browser tab stays open with the message
+}
 let silentRound = null;
 async function noSound() {
   silentRound = S.current.round; const b = $('#silentBtn'); b.disabled = true; b.textContent = 'Noted · trying another clip';
