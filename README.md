@@ -3,6 +3,21 @@
 A party music game for the TV. Hear a 30-second clip, guess the year, and build the longest timeline of hits.
 Everyone plays on their own phone, with no app or account needed. Over 14,000 hits, from the 1950s to now.
 
+![SongDrop lobby on the TV](docs/screenshots/tv-lobby.png)
+
+<table>
+<tr>
+<td width="72%"><img src="docs/screenshots/tv-round.png" alt="A Classic round on the TV"></td>
+<td width="28%"><img src="docs/screenshots/phone.png" alt="Placing the song on the phone"></td>
+</tr>
+<tr>
+<td align="center">The TV during a round</td>
+<td align="center">Your phone: tap where the song fits</td>
+</tr>
+</table>
+
+![End screen with the winner's timeline](docs/screenshots/tv-end.png)
+
 ## How to play
 
 1. **Start SongDrop** on a computer connected to the TV (see *Install* below). The TV screen opens by itself.
