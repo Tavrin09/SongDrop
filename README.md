@@ -74,7 +74,7 @@ Spotify and Apple Music playlists aren't supported.
 - **Duo:** play in pairs; one places the year, the other picks the artist.
 - **Showdown:** points instead of cards; faster right answers score more.
 
-Each round has 60 seconds. After the answer the next song starts by itself after 3 seconds.
+Each round has 60 seconds. After the answer the next song starts by itself after 5 seconds.
 
 ## Music
 

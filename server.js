@@ -377,7 +377,7 @@ function finishRound() {
   S.phase = 'reveal';
   startRevealTimer();
 }
-const REVEAL_MS = 3000; // answer on screen this long, then the next song (the host can press Next sooner)
+const REVEAL_MS = 5000; // answer on screen this long, then the next song (the host can press Next sooner)
 function startRevealTimer() {
   clearTimeout(revealTimer);
   revealTimer = setTimeout(() => { actions.next(); broadcast(); }, REVEAL_MS);
