@@ -19,12 +19,13 @@ You need [Node.js](https://nodejs.org) (LTS) and internet for the music. Downloa
 
 | System | Do this once | Then start with |
 |---|---|---|
-| **Windows** | Double-click `install.bat` (offers to install Node.js) | The **SongDrop** shortcut on the desktop or Start menu. Without installing: double-click `start.bat` in the unzipped folder |
+| **Windows** | Double-click `install.bat` (offers to install Node.js) | The **SongDrop** shortcut on the desktop or Start menu |
+| **Windows (portable)** | Install Node.js; nothing else is installed | Double-click `start.bat` in the unzipped folder (also from a USB stick or network folder) |
 | **Mac** | Install Node.js | Double-click `mac/start.command` (first time: right-click → **Open**) |
-| **Linux / Bazzite** | Install Node.js (Bazzite: `brew install node`) | `sh linux/start.sh` |
+| **Linux** | Install Node.js | `sh linux/start.sh` |
 
 The TV opens in its own full-screen window; closing it stops the game. Allow network access when asked, so phones can join.
-On Linux, open the ports once: `sudo firewall-cmd --permanent --add-port=3000-3010/tcp && sudo firewall-cmd --reload` (Fedora/Bazzite) or `sudo ufw allow 3000:3010/tcp` (Ubuntu).
+On Linux, open the ports once: `sudo firewall-cmd --permanent --add-port=3000-3010/tcp && sudo firewall-cmd --reload` (Fedora) or `sudo ufw allow 3000:3010/tcp` (Ubuntu).
 To update on Windows, run `install.bat` from the new zip: your song fixes and playlist are kept. `uninstall.bat` removes everything.
 
 ## Song packs
@@ -37,10 +38,13 @@ To update on Windows, run `install.bat` from the new zip: your song fixes and pl
 | Movies & TV | 492 |
 | One-Hit Wonders | 328 |
 | Christmas | 175 |
-| Local packs (pick your country in **⚙ Settings → Region**) | Belgian Hits 1,110 · Dutch Hits 920 · Lage Landen 2,030 · 35 more countries |
+| Local packs for 37 countries | 20 to 1,100 each |
 
-Local packs only hold songs by artists from that country and are never mixed into Pick 'n' Mix unless you switch them on.
-With Belgium or the Netherlands picked, a **Kids songs** switch adds kids' sing-alongs. **⚙ Settings → Your playlist** turns a public Deezer playlist into its own pack.
+**Local packs:** we've also added local hits for many countries, by artists from that country. Pick your country in
+**⚙ Settings → Region** and its local pack appears next to the others. Local songs are never mixed into Pick 'n' Mix
+unless you switch them on. Some countries have extras, like a combined pack for neighbouring countries or a **Kids songs** switch.
+
+**⚙ Settings → Your playlist** turns a public Deezer playlist into its own pack.
 
 ## Game modes
 
