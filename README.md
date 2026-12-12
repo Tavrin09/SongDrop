@@ -39,12 +39,15 @@ To update on Windows, run `install.bat` from the new zip: your song fixes and pl
 | One-Hit Wonders | 328 |
 | Christmas | 175 |
 | Local packs for 37 countries | 20 to 1,100 each |
+| Your own Deezer playlist | up to 300 |
 
 **Local packs:** we've also added local hits for many countries, by artists from that country. Pick your country in
 **⚙ Settings → Region** and its local pack appears next to the others. Local songs are never mixed into Pick 'n' Mix
 unless you switch them on. Some countries have extras, like a combined pack for neighbouring countries or a **Kids songs** switch.
 
-**⚙ Settings → Your playlist** turns a public Deezer playlist into its own pack.
+**Your own playlist:** paste a public Deezer playlist link in **⚙ Settings → Your playlist** and it becomes its own song pack
+(up to 300 songs). The game looks up each song's original year, which takes about 3 seconds a song. One playlist at a time;
+Spotify and Apple Music playlists aren't supported.
 
 ## Game modes
 
