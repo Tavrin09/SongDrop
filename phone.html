@@ -74,20 +74,21 @@ footer{display:flex;justify-content:space-between;align-items:center;color:var(-
 </style>
 </head>
 <body>
-<header><div class="logo">SONG<b>DROP</b></div><small>Phone controller</small></header>
-<div class="status off" id="status">Connecting…</div>
+<header><div class="logo">SONG<b>DROP</b></div><small data-t>Phone controller</small></header>
+<div class="status off" id="status" data-t>Connecting…</div>
 <main id="main"></main>
 <footer id="foot"></footer>
+<script src="/lang.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let pid = localStorage.getItem('yd-pid'), S = null, sel = null, lastKey = '', rtt = 0, err = '';
 
 async function api(action, data = {}) {
-  const t = performance.now();
+  const t0 = performance.now();
   const r = await fetch('/api', {method: 'POST', body: JSON.stringify({action, pid, ...data})}).catch(() => null);
-  rtt = Math.round(performance.now() - t);
-  const j = r ? await r.json() : {error: 'Connection lost'};
+  rtt = Math.round(performance.now() - t0);
+  const j = r ? await r.json() : {error: t('Connection lost')};
   err = j.error || '';
   if (err) render(true);
   return j;
@@ -107,7 +108,7 @@ async function lockIn() {
 }
 function pick(i) { sel = i; navigator.vibrate?.(10); render(true); }
 
-const between = (tl, i) => i === 0 ? `Before ${tl[0].year}` : i === tl.length ? `After ${tl[i - 1].year}` : `${tl[i - 1].year} – ${tl[i].year}`;
+const between = (tl, i) => i === 0 ? t('Before {year}', { year: tl[0].year }) : i === tl.length ? t('After {year}', { year: tl[i - 1].year }) : `${tl[i - 1].year} – ${tl[i].year}`;
 const yc = (s, cls = '') => `<div class="yc ${cls}"><div class="y">${s.year}</div><div><div class="t">${esc(s.title)}</div><div class="a">${esc(s.artist)}</div></div></div>`;
 
 const OPT = [['#2f7bff', 'Blue'], ['#ff8a1f', 'Orange'], ['#19c94f', 'Green'], ['#ffd21f', 'Yellow']];
@@ -117,14 +118,14 @@ async function answer(i) { navigator.vibrate?.(30); await api('answer', {choice:
 function slotPicker(tl) {
   let h = '<div class="tl">';
   for (let i = 0; i <= tl.length; i++) {
-    h += `<button class="slot ${sel === i ? 'sel' : ''}" onclick="pick(${i})">${sel === i ? '▶ Drop it here' : '+ ' + between(tl, i)}</button>`;
+    h += `<button class="slot ${sel === i ? 'sel' : ''}" onclick="pick(${i})">${sel === i ? '▶ ' + t('Drop it here') : '+ ' + between(tl, i)}</button>`;
     if (i < tl.length) h += yc(tl[i]);
   }
-  return h + `</div><button class="buzz" onclick="lockIn()" ${sel === null ? 'disabled' : ''}><b>DROP!</b><small>${sel === null ? 'pick a spot' : esc(between(tl, sel))}</small></button>`;
+  return h + `</div><button class="buzz" onclick="lockIn()" ${sel === null ? 'disabled' : ''}><b>${t('DROP!')}</b><small>${sel === null ? t('pick a spot') : esc(between(tl, sel))}</small></button>`;
 }
 // Same place as the TV's ranking: the winner is 1st, equal scores share a place, no gaps (1, 2, 2, 3).
-const pts = () => S.settings.mix === 'speed', score = p => pts() ? p.points || 0 : p.timeline.length, unit = n => pts() ? `${n} points` : `${n} card${n === 1 ? '' : 's'}`;
-const place = me => { const n = 1 + new Set(S.players.filter(q => q !== me && (q.id === S.winner || score(q) > score(me))).map(q => q.id === S.winner ? 'w' : score(q))).size; return n + (['th', 'st', 'nd', 'rd'][n] || 'th'); };
+const pts = () => S.settings.mix === 'speed', score = p => pts() ? p.points || 0 : p.timeline.length, unit = n => pts() ? tn('{n} point', '{n} points', n) : tn('{n} card', '{n} cards', n);
+const place = me => 1 + new Set(S.players.filter(q => q !== me && (q.id === S.winner || score(q) > score(me))).map(q => q.id === S.winner ? 'w' : score(q))).size; // 1 = first
 const waitHTML = (color, title, hint) => `<div class="wait" style="--c:${color}"><div class="eq"><span></span><span></span><span></span><span></span><span></span></div><h3>${title}</h3><p class="hint">${hint}</p></div>`;
 
 function render(force) {
@@ -139,82 +140,84 @@ function render(force) {
   let html = '';
 
   if (!me) {
-    html = `<div class="who"><h2>Join the game</h2></div>
-      <p class="hint">Pick a name. Look at the TV, listen to the song, and place it on your timeline.</p>
-      <input id="name" maxlength="16" placeholder="Your name" autocomplete="nickname" value="${esc(localStorage.getItem('yd-name') || '')}" onkeydown="event.key==='Enter'&&join()">
-      <button class="big" onclick="join()">Join</button>`;
+    html = `<div class="who"><h2>${t('Join the game')}</h2></div>
+      <p class="hint">${t('Pick a name. Look at the TV, listen to the song, and place it on your timeline.')}</p>
+      <input id="name" maxlength="16" placeholder="${t('Your name')}" autocomplete="nickname" value="${esc(localStorage.getItem('yd-name') || '')}" onkeydown="event.key==='Enter'&&join()">
+      <button class="big" onclick="join()">${t('Join')}</button>`;
   } else {
-    html = `<div class="who"><h2><span class="dot"></span>${esc(me.name)}</h2>${S.phase !== 'lobby' ? `<span class="small">${pts() ? `${me.points || 0} pts · song ${c?.round || 1}/${S.settings.target}` : `${me.timeline.length}/${S.settings.target} cards`}</span>` : ''}</div>`;
+    html = `<div class="who"><h2><span class="dot"></span>${esc(me.name)}</h2>${S.phase !== 'lobby' ? `<span class="small">${pts() ? t('{n} pts · song {round}/{total}', { n: me.points || 0, round: c?.round || 1, total: S.settings.target }) : t('{n}/{total} cards', { n: me.timeline.length, total: S.settings.target })}</span>` : ''}</div>`;
     const active = S.players.find(p => p.id === S.active);
-    const myTl = `<p class="hint">Your timeline</p><div class="tl">${me.timeline.map(t => yc(t, S.phase === 'reveal' && t.id === c.song.id ? 'new' : '')).join('')}</div>`;
+    const myTl = `<p class="hint">${t('Your timeline')}</p><div class="tl">${me.timeline.map(t => yc(t, S.phase === 'reveal' && t.id === c.song.id ? 'new' : '')).join('')}</div>`;
 
     const inGame = S.phase === 'playing' || S.phase === 'reveal';
-    if (inGame && me.away && !S.paused) html += `<div class="result"><div class="v no">You're away</div><p>You ran out of time twice, so the game skips you.</p></div><button class="big" onclick="api('back')">I'm back!</button>`;
+    if (inGame && me.away && !S.paused) html += `<div class="result"><div class="v no">${t("You're away")}</div><p>${t('You ran out of time twice, so the game skips you.')}</p></div><button class="big" onclick="api('back')">${t("I'm back!")}</button>`;
     if (needsMe() && !S.paused) html += `<div class="clock" id="clock"></div>`;
     if (inGame && S.paused) {
-      html += `<div class="wait"><h3 style="font-size:34px">⏸ Paused</h3><p class="hint">The game is on hold. Your answer is safe.</p></div>
-        <button class="big" onclick="api('pause',{paused:false})">▶ Resume</button>`;
+      html += `<div class="wait"><h3 style="font-size:34px">⏸ ${t('Paused')}</h3><p class="hint">${t('The game is on hold. Your answer is safe.')}</p></div>
+        <button class="big" onclick="api('pause',{paused:false})">▶ ${t('Resume')}</button>`;
     } else if (S.phase === 'lobby') {
       const pk = S.packs.find(p => p.id === S.settings.pack);
-      html += `<p class="hint">You're in! Pack: <b style="color:var(--ink)">${esc(pk.name)}</b> · ${{classic: 'Classic rounds', allin: 'All In', party: 'Party Mix', mystery: 'Mystery Mix', duo: 'Duo', speed: 'Showdown'}[S.settings.mix]} · ${pts() ? `${S.settings.target} songs` : `first to ${S.settings.target}`}. Change these on the TV.</p>
-        <button class="buzz" onclick="api('start')"><b>START</b><small>${S.picking ? 'packs set? go!' : `${S.players.length} player${S.players.length > 1 ? 's' : ''}`}</small></button>
+      const packName = !pk ? '' : pk.custom || pk.regions?.length > 1 ? pk.name : pk.region ? (LANG === 'en' ? pk.name : t('Hits from {country}', { country: new Intl.DisplayNames([LANG], { type: 'region' }).of(pk.region) })) : t(pk.name);
+      html += `<p class="hint">${t("You're in! Pack: {pack}", { pack: `<b style="color:var(--ink)">${esc(packName)}</b>` })} · ${t({classic: 'Classic', allin: 'All In', party: 'Party Mix', mystery: 'Mystery', duo: 'Duo', speed: 'Showdown'}[S.settings.mix])} · ${pts() ? tn('{n} song', '{n} songs', S.settings.target) : t('first to {n}', { n: S.settings.target })}. ${t('Change these on the TV.')}</p>
+        <button class="buzz" onclick="api('start')"><b>${t('START')}</b><small>${S.picking ? t('packs set? go!') : tn('{n} player', '{n} players', S.players.length)}</small></button>
         <div class="tl">${S.players.map(p => `<div class="yc" style="--c:${p.color}"><div class="t">${esc(p.name)}</div></div>`).join('')}</div>`;
     } else if (S.phase === 'over') {
       const w = S.players.find(p => p.id === S.winner), team = S.team?.ids.map(id => S.players.find(p => p.id === id)).filter(Boolean);
-      const teamMsg = team && `Team ${esc(S.team.name)}: ${team.map(p => esc(p.name)).join(' & ')} win!${S.team.ids.includes(me.id) ? ' 👯' : ''}`;
-      html += `<div class="result"><div class="v ${w?.id === me.id || (!w && place(me) === '1st') ? 'ok' : ''}">${teamMsg || (w?.id === me.id ? 'You win! 👑' : w ? `${esc(w.name)} wins!` : place(me) === '1st' ? "It's a tie! You share 1st 🤝" : "It's a tie!")}</div><p>${w?.id === me.id || S.players.length < 2 || place(me) === '1st' ? '' : `You finished ${place(me)} of ${S.players.length} with ${unit(score(me))}. `}Play again from the TV or here.</p></div>
-        <button class="big" onclick="api('restart')">Play again</button>`;
+      const teamMsg = team && t('Team {team}: {names} win!', { team: esc(S.team.name), names: team.map(p => esc(p.name)).join(' & ') }) + (S.team.ids.includes(me.id) ? ' 👯' : '');
+      html += `<div class="result"><div class="v ${w?.id === me.id || (!w && place(me) === 1) ? 'ok' : ''}">${teamMsg || (w?.id === me.id ? t('You win!') + ' 👑' : w ? t('{name} wins!', { name: esc(w.name) }) : place(me) === 1 ? t("It's a tie! You share first place.") + ' 🤝' : t("It's a tie!"))}</div><p>${w?.id === me.id || S.players.length < 2 || place(me) === 1 ? '' : t('You finished {place} of {total} with {units}.', { place: ord(place(me)), total: S.players.length, units: unit(score(me)) }) + ' '}${t('Play again from the TV or here.')}</p></div>
+        <button class="big" onclick="api('restart')">${t('Play again')}</button>`;
     } else if (S.phase === 'reveal') {
       const r = S.result, s = c.song;
       let ok, msg, mine = true;
-      if (type === 'classic') { mine = r.pid === me.id; ok = r.ok; msg = r.ok ? (mine ? 'Nailed it!' : 'Correct!') : r.timeUp ? "Time's up!" : (mine ? 'Missed!' : 'Wrong!'); }
-      if (type === 'all') { ok = r.per[me.id]?.ok; msg = ok ? 'Nailed it!' : 'Missed!'; }
-      if (type === 'speed') { const x = r.per[me.id]; ok = x?.pts > 0; msg = ok ? `+${x.pts} points! ⏱ ${(x.ms / 1000).toFixed(1)}s` : x?.late ? 'Too late! 0 points' : x?.choice == null ? "Time's up! 0 points" : 'Wrong! 0 points'; }
-      if (type === 'tune' || type === 'mystery') { ok = r.pid === me.id; const w = S.players.find(p => p.id === r.pid); msg = ok ? 'You got it! +1' : w ? `${esc(w.name)} was faster` : 'Nobody knew!'; }
-      if (type === 'duo') { const t = r.teams.find(t => t.placer === me.id || t.guessers.includes(me.id)); const n = t ? t.placed + !!t.bonus : 0;
-        ok = n > 0; msg = !t ? 'You sat this one out' : n === 2 ? 'Perfect duo! +2 cards' : t.placed ? 'Year right! +1 card' : t.bonus ? 'Artist right! +1 bonus card' : 'Missed!'; }
+      if (type === 'classic') { mine = r.pid === me.id; ok = r.ok; msg = r.ok ? (mine ? t('Nailed it!') : t('Correct!')) : r.timeUp ? t("Time's up!") : (mine ? t('Missed!') : t('Wrong!')); }
+      if (type === 'all') { ok = r.per[me.id]?.ok; msg = ok ? t('Nailed it!') : t('Missed!'); }
+      if (type === 'speed') { const x = r.per[me.id]; ok = x?.pts > 0; msg = ok ? `${t('+{n} points!', { n: x.pts })} ⏱ ${(x.ms / 1000).toFixed(1)}s` : x?.late ? t('Too late! 0 points') : x?.choice == null ? t("Time's up! 0 points") : t('Wrong! 0 points'); }
+      if (type === 'tune' || type === 'mystery') { ok = r.pid === me.id; const w = S.players.find(p => p.id === r.pid); msg = ok ? t('You got it!') + ' +1' : w ? t('{name} was faster', { name: esc(w.name) }) : t('Nobody knew!'); }
+      if (type === 'duo') { const tm = r.teams.find(x => x.placer === me.id || x.guessers.includes(me.id)); const n = tm ? tm.placed + !!tm.bonus : 0;
+        ok = n > 0; msg = !tm ? t('You sat this one out') : n === 2 ? t('Perfect duo! +2 cards') : tm.placed ? t('Year right! +1 card') : tm.bonus ? t('Artist right! +1 bonus card') : t('Missed!'); }
       html += `<div class="result"><div class="v ${ok ? 'ok' : 'no'}">${msg}</div>
         <p>${esc(s.title)} · ${esc(s.artist)} · <b>${s.year}</b></p></div>
         ${type === 'speed' ? '' : myTl}`;
     } else if (type === 'duo') {
-      const t = c.teams.find(t => t.placer === me.id || t.guessers.includes(me.id));
+      const tm = c.teams.find(x => x.placer === me.id || x.guessers.includes(me.id));
       const names = ids => ids.map(id => esc(S.players.find(p => p.id === id)?.name || '?')).join(' & ');
-      const what = c.ask === 'film' ? 'the movie or show' : 'the artist';
+      const film = c.ask === 'film'; // name the movie or show instead of the artist
       // Solo (odd number) or a partner who went away: this player does the missing job too.
-      const here = id => S.players.some(p => p.id === id && !p.away), ms = [...new Set([t?.placer, ...(t?.guessers || [])])];
-      const partner = t && ms.filter(id => id !== me.id), solo = t && !partner.some(here);
-      const doPlace = t && (t.placer === me.id || !here(t.placer)) && !ms.some(id => c.answered.includes(id));
-      const doPick = t && (t.guessers.includes(me.id) || !t.guessers.some(here)) && !ms.some(id => c.picked.includes(id));
-      const intro = solo ? `👤 You're solo this round: place the year <b style="color:var(--ink)">and</b> name ${what}.` : `👯 Duo with <b style="color:var(--ink)">${names(partner)}</b>! ${t?.placer === me.id ? `You place the year, they name ${what}.` : `They place the year, you name ${what}.`} Each right answer is a card for you both.`;
-      if (!t) html += waitHTML(me.color, 'Duo round', "You're sitting this one out. Next round you're back in!");
+      const here = id => S.players.some(p => p.id === id && !p.away), ms = [...new Set([tm?.placer, ...(tm?.guessers || [])])];
+      const partner = tm && ms.filter(id => id !== me.id), solo = tm && !partner.some(here);
+      const doPlace = tm && (tm.placer === me.id || !here(tm.placer)) && !ms.some(id => c.answered.includes(id));
+      const doPick = tm && (tm.guessers.includes(me.id) || !tm.guessers.some(here)) && !ms.some(id => c.picked.includes(id));
+      const intro = solo ? '👤 ' + (film ? t("You're solo this round: place the year <b>and</b> name the movie or show.") : t("You're solo this round: place the year <b>and</b> name the artist."))
+        : `👯 ${t('Duo with {names}!', { names: `<b style="color:var(--ink)">${names(partner)}</b>` })} ${tm?.placer === me.id ? (film ? t('You place the year, they name the movie or show.') : t('You place the year, they name the artist.')) : (film ? t('They place the year, you name the movie or show.') : t('They place the year, you name the artist.'))} ${t('Each right answer is a card for you both.')}`;
+      if (!tm) html += waitHTML(me.color, t('Duo round'), t("You're sitting this one out. Next round you're back in!"));
       else if (doPlace) html += `<p class="hint">${intro}</p>${slotPicker(me.timeline)}`;
-      else if (doPick) html += `<p class="hint">${intro}${t.placer !== me.id || solo ? '' : ` Your partner is away, so you name ${what} too.`}</p>
+      else if (doPick) html += `<p class="hint">${intro}${tm.placer !== me.id || solo ? '' : ' ' + (film ? t('Your partner is away, so you name the movie or show too.') : t('Your partner is away, so you name the artist too.'))}</p>
            ${c.choices.map((a, i) => `<button class="opt" style="--oc:${OPT[i][0]}" onclick="answer(${i})"><i>${i + 1}</i><span>${esc(a)}</span></button>`).join('')}`;
-      else html += waitHTML(me.color, 'Locked in!', solo ? 'Waiting for the other duos…' : 'Waiting for your partner…') + myTl;
+      else html += waitHTML(me.color, t('Locked in!'), solo ? t('Waiting for the other duos…') : t('Waiting for your partner…')) + myTl;
     } else if (type === 'speed') {
       html += c.answered.includes(me.id)
-        ? waitHTML(me.color, 'Answer locked!', `${c.answered.length}/${S.players.length} answered. The answer shows on the TV when the clock stops.`)
-        : !c.choices ? waitHTML(me.color, 'Get ready…', 'Listen to the TV. The answers appear when the clock starts.')
-        : `<p class="hint">⏱ Stop the clock! ${c.ask === 'year' ? 'Which year is it from?' : c.ask === 'film' ? 'Which movie or show?' : 'Who is the artist?'} 500 points, dropping to 0 in 10 seconds. One answer only.</p>
+        ? waitHTML(me.color, t('Answer locked!'), t('{n}/{total} answered. The answer shows on the TV when the clock stops.', { n: c.answered.length, total: S.players.length }))
+        : !c.choices ? waitHTML(me.color, t('Get ready…'), t('Listen to the TV. The answers appear when the clock starts.'))
+        : `<p class="hint">⏱ ${t('Stop the clock!')} ${c.ask === 'year' ? t('Which year is it from?') : c.ask === 'film' ? t('Which movie or show?') : t('Who is the artist?')} ${t('500 points, dropping to 0 in 10 seconds. One answer only.')}</p>
            ${c.choices.map((a, i) => `<button class="opt" style="--oc:${OPT[i][0]}" onclick="answer(${i})"><i>${i + 1}</i><span>${esc(a)}</span></button>`).join('')}`;
     } else if (c.choices) {
       html += c.answered.includes(me.id)
-        ? waitHTML(me.color, 'Answer locked!', `${c.answered.length}/${S.players.length} answered. Fingers crossed…`)
-        : `<p class="hint">${type === 'mystery' ? `🎭 Mystery Mix: ${esc(S.effects[c.effect])}!` : '⚡ Name That Tune!'} ${c.ask === 'film' ? 'Which movie or show?' : 'Who is the artist?'} Fastest correct answer gets the card. One guess only.</p>
+        ? waitHTML(me.color, t('Answer locked!'), t('{n}/{total} answered. Fingers crossed…', { n: c.answered.length, total: S.players.length }))
+        : `<p class="hint">${type === 'mystery' ? `🎭 ${t('Mystery Mix')}: ${esc(t(S.effects[c.effect]))}!` : `⚡ ${t('Name That Tune')}!`} ${c.ask === 'film' ? t('Which movie or show?') : t('Who is the artist?')} ${t('Fastest correct answer gets the card. One guess only.')}</p>
            ${c.choices.map((a, i) => `<button class="opt" style="--oc:${OPT[i][0]}" onclick="answer(${i})"><i>${i + 1}</i><span>${esc(a)}</span></button>`).join('')}`;
     } else if (type === 'all') {
       html += c.answered.includes(me.id)
-        ? waitHTML(me.color, 'Locked in!', `${c.answered.length}/${S.players.length} players locked in. Waiting for the rest…`) + myTl
-        : `<p class="hint">🎉 Everybody Drops! Everyone places this song in their own timeline.</p>${slotPicker(me.timeline)}`;
+        ? waitHTML(me.color, t('Locked in!'), t('{n}/{total} players locked in. Waiting for the rest…', { n: c.answered.length, total: S.players.length })) + myTl
+        : `<p class="hint">🎉 ${t('Everybody Drops')}! ${t('Everyone places this song in their own timeline.')}</p>${slotPicker(me.timeline)}`;
     } else if (S.active === me.id) {
-      html += `<p class="hint">🎧 Your turn! Listen on the TV, tap where the song fits, then lock it in.</p>${slotPicker(me.timeline)}`;
+      html += `<p class="hint">🎧 ${t('Your turn! Listen on the TV, tap where the song fits, then lock it in.')}</p>${slotPicker(me.timeline)}`;
     } else {
-      html += waitHTML(active?.color, `${esc(active?.name)} is placing…`, 'Do you know it? Shout the year — but quietly 🤫') + myTl;
+      html += waitHTML(active?.color, t('{name} is placing…', { name: esc(active?.name) }), t('Do you know it? Shout the year — but quietly') + ' 🤫') + myTl;
     }
   }
-  if (err) html += `<div class="err">${esc(err)}</div>`;
+  if (err) html += `<div class="err">${esc(tErr(err))}</div>`;
   $('#main').innerHTML = html;
-  $('#foot').innerHTML = `<span>${rtt ? rtt + ' ms round trip' : ''}</span><span style="display:flex;gap:8px">${me && (S.phase === 'playing' || S.phase === 'reveal') && !S.paused ? `<button class="small" onclick="api('pause',{paused:true})">⏸ Pause</button>` : ''}${me ? '<button class="small" onclick="leave()">Leave game</button>' : ''}</span>`;
+  $('#foot').innerHTML = `<span>${rtt ? t('{n} ms round trip', { n: rtt }) : ''}</span><span style="display:flex;gap:8px">${me && (S.phase === 'playing' || S.phase === 'reveal') && !S.paused ? `<button class="small" onclick="api('pause',{paused:true})">⏸ ${t('Pause')}</button>` : ''}${me ? `<button class="small" onclick="leave()">${t('Leave game')}</button>` : ''}</span>`;
 }
 
 // Buzz the phone when it needs this player's input.
@@ -227,6 +230,7 @@ function connect() {
   es.onerror = () => setStatus(false);
   es.onmessage = e => {
     S = JSON.parse(e.data);
+    if ((S.settings.lang || 'en') !== LANG) { setLang(S.settings.lang || 'en'); lastKey = ''; } // follow the TV's language
     endsAt = S.current?.left != null ? Date.now() + S.current.left : 0;
     if (S.phase !== 'playing' || S.current?.round !== seenRound) { sel = null; seenRound = S.current?.round; }
     const myTurn = needsMe();
@@ -240,10 +244,10 @@ function connect() {
 function setStatus(on) {
   const me = S?.players.find(p => p.id === pid);
   $('#status').className = 'status ' + (on ? 'on' : 'off');
-  $('#status').textContent = on ? `Connected${me ? ' · Player ' + (S.players.indexOf(me) + 1) : ''}` : 'Reconnecting…';
+  $('#status').textContent = on ? (me ? t('Connected · Player {n}', { n: S.players.indexOf(me) + 1 }) : t('Connected')) : t('Reconnecting…');
 }
 let endsAt = 0;
-setInterval(() => { const el = $('#clock'); if (!el || !endsAt) return; const s = Math.ceil(Math.max(0, endsAt - Date.now()) / 1000); el.textContent = `⏱ ${s}s left`; el.classList.toggle('low', s <= 10); }, 250);
+setInterval(() => { const el = $('#clock'); if (!el || !endsAt) return; const s = Math.ceil(Math.max(0, endsAt - Date.now()) / 1000); el.textContent = `⏱ ${t('{n}s left', { n: s })}`; el.classList.toggle('low', s <= 10); }, 250);
 connect();
 </script>
 </body>

@@ -38,6 +38,7 @@ const ROUND_INFO = {
 };
 // Quiz rounds: pick the artist from 4 choices. Mystery Mix also disguises the song on the TV.
 const isQuiz = type => type === 'tune' || type === 'mystery';
+const LANG_IDS = require('./lang.js').LANGS.map(l => l[0]);
 const EFFECTS = { underwater: '🌊 Underwater', chipmunk: '🐿️ Chipmunk speed', slow: '🐢 Slow motion', reverse: '⏪ Backwards' };
 
 // Showdown ("stop the clock"): a right answer earns the points left when the server got it, 500 down to 0 over 10 s.
@@ -83,6 +84,9 @@ if (process.argv.includes('--test')) {
   assert(sameTitle({ title: "(I Can't Get No) Satisfaction" }, "(I Can't Get No) Satisfaction - Mono Version"));
   assert(sameTitle({ title: 'Ça plane pour moi' }, 'Ça Plane Pour Moi') && !sameTitle({ title: 'Respect' }, 'Think'));
   assert(SONGS.every(s => s.year >= 1900 && s.year <= 2026 && s.artist && s.title), 'bad song row');
+  const lang = require('./lang.js'), pages = ['host.html', 'phone.html'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8'));
+  const keys = lang.langKeys(pages, [...Object.values(ROUND_INFO).flatMap(r => [r.name, r.desc]), ...Object.values(EFFECTS), ...PACKS.filter(p => !p.region).flatMap(p => [p.name, p.desc])]);
+  for (const [l] of lang.LANGS.slice(1)) { const miss = keys.filter(k => !lang.T[l]?.[k]); assert(!miss.length, `${l} misses: ${miss.slice(0, 3).join(' | ')}`); }
   console.log('ok', SONGS.length, 'songs;', PACKS.map(p => `${p.id}=${p.songs.length}`).join(' '));
   // network address: the WSL adapter is listed first here, Wi-Fi must still win
   const ip = address => [{ family: 'IPv4', internal: false, address }];
@@ -203,7 +207,7 @@ function reset() {
   S = {
     phase: 'lobby', picking: false, paused: false, turn: 0, current: null, result: null, winner: null, team: null,
     players: S ? S.players.map(p => ({ ...p, timeline: [], points: 0, missed: 0, away: false })) : [],
-    settings: S ? S.settings : { pack: 'mix', target: 10, mix: 'classic', guess: 'artist', region: 'US', skip: [], add: [], kids: false },
+    settings: S ? S.settings : { pack: 'mix', target: 10, mix: 'classic', guess: 'artist', lang: 'en', region: 'US', skip: [], add: [], kids: false },
   };
 }
 reset();
@@ -500,6 +504,8 @@ const actions = {
     S.settings.add = (S.settings.add || []).filter(id => visiblePacks().some(p => p.id === id)); // another country's local packs drop out
     if (S.phase === 'lobby' && !visiblePacks().some(p => p.id === S.settings.pack)) { S.settings.pack = 'mix'; fitTarget(); }
   },
+  // Interface language (lang.js). Allowed any time; every phone follows the TV.
+  lang({ lang }) { if (!LANG_IDS.includes(lang)) throw 'Unknown language'; S.settings.lang = lang; },
   unpick() { S.picking = false; },
   start() {
     if (S.phase !== 'lobby') return;
@@ -735,7 +741,7 @@ function lanAddresses(ifaces = os.networkInterfaces()) {
 }
 function lanAddress(choice, list = lanAddresses()) { return (list.find(x => x.name === choice) || list[0])?.address || 'localhost'; }
 
-const pages = { '/': 'host.html', '/play': 'phone.html', '/qrcode.js': 'qrcode.js', '/menu.wav': 'menu.wav' }; // qrcode.js: MIT QR library (Kazuhiko Arase)
+const pages = { '/': 'host.html', '/play': 'phone.html', '/qrcode.js': 'qrcode.js', '/lang.js': 'lang.js', '/menu.wav': 'menu.wav' }; // qrcode.js: MIT QR library (Kazuhiko Arase)
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/songs.csv') { // every song and its packs, for Excel (Song check → Download)

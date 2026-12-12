@@ -289,8 +289,8 @@ body.is-paused .vinyl,body.is-paused .eq span{animation-play-state:paused}
 <canvas id="fx"></canvas>
 <div class="gate" id="gate">
   <div class="logo">SONG<b>DROP</b></div>
-  <button class="btn">Click to start the TV</button>
-  <p>This turns on the sound. Keep this screen on the TV or laptop everyone can see.</p>
+  <button class="btn" data-t>Click to start the TV</button>
+  <p data-t>This turns on the sound. Keep this screen on the TV or laptop everyone can see.</p>
 </div>
 <div class="menu" id="menu" hidden></div>
 <div class="menu help" id="help" hidden></div>
@@ -306,14 +306,15 @@ body.is-paused .vinyl,body.is-paused .eq span{animation-play-state:paused}
 </div>
 <audio id="audio" loop crossorigin="anonymous"></audio>
 <audio id="menuMusic" src="/menu.wav" loop preload="auto"></audio>
-<div class="tune" id="tune" hidden><button id="tuneMute" aria-label="Mute menu music">🔊</button><small>Menu music</small><input type="range" id="tuneVol" min="0" max="1" step="0.05" aria-label="Menu music volume"></div>
+<div class="tune" id="tune" hidden><button id="tuneMute" aria-label="Mute menu music">🔊</button><small data-t>Menu music</small><input type="range" id="tuneVol" min="0" max="1" step="0.05" aria-label="Menu music volume" data-ta="Menu music volume"></div>
 <script src="/qrcode.js"></script>
+<script src="/lang.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api = (action, data = {}) => fetch('/api', {method:'POST', body: JSON.stringify({action, ...data})});
 function skipPack(el, id, local) { // slider on the pack screen: pack in or out of Pick 'n' Mix (local packs: off until switched on)
-  api('settings', local ? { local: id } : { skip: id }).then(r => r.ok || r.json().then(e => { el.checked = !el.checked; $('#packnote').textContent = e.error; }));
+  api('settings', local ? { local: id } : { skip: id }).then(r => r.ok || r.json().then(e => { el.checked = !el.checked; $('#packnote').textContent = tErr(e.error); }));
 }
 const audio = $('#audio');
 const tuneEl = $('#tune'); // menu music control, moved into the lobby on each render
@@ -331,7 +332,10 @@ $('#gate').onclick = () => { $('#gate').remove(); audio.play().catch(() => {}); 
 const initials = n => esc(n.trim().slice(0, 1).toUpperCase());
 // Final standings: winner first, then by cards; equal cards share a place, with no gaps after (1, 2, 2, 3).
 // Showdown scores in points, every other mode in cards.
-const pts = () => S.settings.mix === 'speed', score = p => pts() ? p.points || 0 : p.timeline.length, unit = n => pts() ? `${n} point${n === 1 ? '' : 's'}` : `${n} card${n === 1 ? '' : 's'}`;
+const pts = () => S.settings.mix === 'speed', score = p => pts() ? p.points || 0 : p.timeline.length, unit = n => pts() ? tn('{n} point', '{n} points', n) : tn('{n} card', '{n} cards', n);
+// Pack names and descriptions in the chosen language. Country packs: "Hits from <country>"; Lage Landen and playlists keep their name.
+const pn = p => !p ? '' : p.custom || p.regions?.length > 1 ? p.name : p.region ? (LANG === 'en' ? p.name : t('Hits from {country}', { country: regionName.of(p.region) })) : t(p.name);
+const pd = p => p.custom ? tErr(p.desc) : t(p.desc || '');
 const placeOf = p => p.id === S.winner ? 1 : 1 + new Set(S.players.filter(q => q !== p && (q.id === S.winner || score(q) > score(p))).map(q => q.id === S.winner ? 'w' : score(q))).size;
 function ranking() {
   const ps = [...S.players].sort((a, b) => (b.id === S.winner) - (a.id === S.winner) || score(b) - score(a));
@@ -339,7 +343,7 @@ function ranking() {
 }
 const av = p => `<span class="av" style="--c:${p.color}">${initials(p.name)}</span>`;
 const card = (s, c, cls = '') => `<div class="card ${cls}" style="--c:${c}"><div class="y">${s.year}</div><div class="t">${esc(s.title)}</div><div class="a">${esc(s.artist)}</div></div>`;
-const seg = (key, opts, val, max = Infinity) => `<div class="seg">${opts.map(([v, l]) => `<button class="${v === val ? 'on' : ''}" ${v > max ? `disabled title="This pack only has ${max} different years"` : ''} onclick='api("settings",{${key}:${JSON.stringify(v)}})'>${l}</button>`).join('')}</div>`;
+const seg = (key, opts, val, max = Infinity) => `<div class="seg">${opts.map(([v, l]) => `<button class="${v === val ? 'on' : ''}" ${v > max ? `disabled title="${t('This pack only has {n} different years', { n: max })}"` : ''} onclick='api("settings",{${key}:${JSON.stringify(v)}})'>${l}</button>`).join('')}</div>`;
 
 function timelineHTML(p, withNew) {
   const r = S.result?.type === 'classic' && S.result.pid === p.id ? S.result : null;
@@ -364,9 +368,9 @@ function locksHTML() {
   }).join('')}</div>`;
   return `<div class="locks">${S.players.map(p => {
     let cls = '', st = '';
-    if (S.phase === 'playing') { if (c.answered.includes(p.id)) { cls = 'in'; st = '✓'; } else if (p.away) st = '<em class="aw">away</em>'; }
+    if (S.phase === 'playing') { if (c.answered.includes(p.id)) { cls = 'in'; st = '✓'; } else if (p.away) st = `<em class="aw">${t('away')}</em>`; }
     else if (c.type === 'all') { const x = r.per[p.id]; cls = x?.ok ? 'ok' : 'no'; st = x?.ok ? '+1' : '✗'; }
-    else if (c.type === 'speed') { const x = r.per[p.id]; cls = x?.pts > 0 ? 'ok' : 'no'; st = x?.choice == null ? '— 0' : `${x.pts > 0 ? '+' + x.pts : x.late ? 'late · 0' : '✗ 0'} · ${(x.ms / 1000).toFixed(1)}s`; }
+    else if (c.type === 'speed') { const x = r.per[p.id]; cls = x?.pts > 0 ? 'ok' : 'no'; st = x?.choice == null ? '— 0' : `${x.pts > 0 ? '+' + x.pts : x.late ? t('late') + ' · 0' : '✗ 0'} · ${(x.ms / 1000).toFixed(1)}s`; }
     else { const a = r.answers?.[p.id]; cls = r.pid === p.id ? 'ok' : a !== undefined ? 'no' : ''; st = r.pid === p.id ? '+1' : a !== undefined ? '✗' : ''; }
     return `<div class="lock ${cls}" style="--c:${p.color}">${av(p)}${esc(p.name)} <span class="st">${st}</span></div>`;
   }).join('')}</div>`;
@@ -382,41 +386,41 @@ function render(force) {
   const me = type === 'classic' ? S.players.find(p => p.id === S.active) : null;
   const target = S.settings.target;
   document.body.style.setProperty('--pc', me?.color || (type === 'all' ? '#21e6ff' : '#ff2e88'));
-  const packName = S.packs.find(p => p.id === S.settings.pack)?.name;
+  const packName = pn(S.packs.find(p => p.id === S.settings.pack));
   const allMode = S.settings.pack === 'mix';
   $('#hud').innerHTML = S.phase === 'lobby' ? '' :
-    `<span class="pill">${esc(packName)} · ${pts() ? `Song <strong>${c?.round || 1}</strong> of <strong>${target}</strong>` : `Round <strong>${c?.round || 1}</strong> · First to <strong>${target}</strong>`}</span>${S.phase === 'over' ? '' : `<button class="btn ghost" onclick="api('pause',{paused:true})">☰ Menu</button>`}`;
+    `<span class="pill">${esc(packName)} · ${pts() ? t('Song <strong>{n}</strong> of <strong>{total}</strong>', { n: c?.round || 1, total: target }) : t('Round <strong>{n}</strong> · First to <strong>{total}</strong>', { n: c?.round || 1, total: target })}</span>${S.phase === 'over' ? '' : `<button class="btn ghost" onclick="api('pause',{paused:true})">☰ ${t('Menu')}</button>`}`;
   $('header .logo').style.visibility = S.phase === 'lobby' ? 'hidden' : '';
 
   if (S.phase === 'lobby') {
     // Kids switch, round types, cards to win and Start: on the main screen and on the Pick 'n' Mix pack screen.
-    const kidsSw = S.packs.some(p => p.kids) ? `<label class="sw"><input type="checkbox" role="switch" ${S.settings.kids ? 'checked' : ''} onchange="api('settings', { kids: this.checked })"><b>Kids songs</b><em>${Math.max(...S.packs.map(p => p.kids || 0))}</em></label>` : '';
+    const kidsSw = S.packs.some(p => p.kids) ? `<label class="sw"><input type="checkbox" role="switch" ${S.settings.kids ? 'checked' : ''} onchange="api('settings', { kids: this.checked })"><b>${t('Kids songs')}</b><em>${Math.max(...S.packs.map(p => p.kids || 0))}</em></label>` : '';
     const kidsHTML = kidsSw && `<div class="sliders" style="margin-top:1vh">${kidsSw}</div>`;
     const optsHTML = `<div class="two">
-          <div class="set"><h5>Game mode</h5>${seg('mix', [['classic', 'Classic'], ['allin', 'All In'], ['party', 'Party Mix'], ['mystery', 'Mystery'], ['duo', 'Duo'], ['speed', 'Showdown']], S.settings.mix)}${pts() ? `<div style="display:flex;align-items:center;gap:1vw;margin-top:1vh"><h5 style="margin:0">Showdown: guess the</h5>${seg('guess', [['artist', 'Artist'], ['year', 'Year']], S.settings.guess || 'artist')}</div>` : ''}</div>
-          <div class="set"><h5>${pts() ? 'Songs' : 'Cards to win'}</h5>${seg('target', [[5, '5'], [7, '7'], [10, '10'], [15, '15'], [20, '20']], target, S.maxTarget)}</div>
+          <div class="set"><h5>${t('Game mode')}</h5>${seg('mix', [['classic', t('Classic')], ['allin', t('All In')], ['party', t('Party Mix')], ['mystery', t('Mystery')], ['duo', t('Duo')], ['speed', t('Showdown')]], S.settings.mix)}${pts() ? `<div style="display:flex;align-items:center;gap:1vw;margin-top:1vh"><h5 style="margin:0">${t('Showdown: guess the')}</h5>${seg('guess', [['artist', t('Artist')], ['year', t('Year')]], S.settings.guess || 'artist')}</div>` : ''}</div>
+          <div class="set"><h5>${pts() ? t('Songs') : t('Cards to win')}</h5>${seg('target', [[5, '5'], [7, '7'], [10, '10'], [15, '15'], [20, '20']], target, S.maxTarget)}</div>
         </div>
-        <p class="hint" style="color:var(--mute);font-size:clamp(12px,.9vw,15px)">${{classic: 'Classic: take turns placing songs in your own timeline.', allin: 'All In: like Classic, but everyone plays at the same time, each in their own timeline.', party: 'Party Mix: a surprise every round. Everybody Drops, Name That Tune or Mystery Mix, picked at random.', mystery: 'Mystery: every song is disguised. Underwater, sped up, slowed down or backwards. Guess the artist!', duo: 'Duo: every round in new pairs. One places the year, the other names the artist; each right answer is a card for you both. Needs an even number of players.', speed: `Showdown: everyone picks the ${S.settings.guess === 'year' ? 'year' : 'artist'} at once. Answer fast: 500 points, dropping to 0 in 10 seconds. Most points after all songs wins.`}[S.settings.mix]}</p>`;
+        <p class="hint" style="color:var(--mute);font-size:clamp(12px,.9vw,15px)">${{classic: t('Classic: take turns placing songs in your own timeline.'), allin: t('All In: like Classic, but everyone plays at the same time, each in their own timeline.'), party: t('Party Mix: a surprise every round. Everybody Drops, Name That Tune or Mystery Mix, picked at random.'), mystery: t('Mystery: every song is disguised. Underwater, sped up, slowed down or backwards. Guess the artist!'), duo: t('Duo: every round in new pairs. One places the year, the other names the artist; each right answer is a card for you both. Needs an even number of players.'), speed: S.settings.guess === 'year' ? t('Showdown: everyone picks the year at once. Answer fast: 500 points, dropping to 0 in 10 seconds. Most points after all songs wins.') : t('Showdown: everyone picks the artist at once. Answer fast: 500 points, dropping to 0 in 10 seconds. Most points after all songs wins.')}[S.settings.mix]}</p>`;
     const odd = S.settings.mix === 'duo' && S.players.length % 2, few = allMode && S.picking && S.packs[0].count < 50;
-    const startHTML = `<button class="btn" onclick="api('start')" ${S.players.length && !odd && !few ? '' : 'disabled style="opacity:.4"'}>${odd ? `Duo needs an even number · ${S.players.length} players` : few ? 'Switch on at least one pack' : allMode && S.picking ? `Start game · ${S.packs[0].count} songs` : `Start game · ${S.players.length} player${S.players.length === 1 ? '' : 's'}`}</button>`;
+    const startHTML = `<button class="btn" onclick="api('start')" ${S.players.length && !odd && !few ? '' : 'disabled style="opacity:.4"'}>${odd ? `${t('Duo needs an even number of players')} · ${S.players.length}` : few ? t('Switch on at least one pack') : allMode && S.picking ? `${t('Start game')} · ${tn('{n} song', '{n} songs', S.packs[0].count)}` : `${t('Start game')} · ${tn('{n} player', '{n} players', S.players.length)}`}</button>`;
     const intl = S.packs.filter(p => p.id !== 'mix' && !p.custom && !p.region);
     $('#main').innerHTML = `<section class="lobby">
       <div>
         <div class="logo stack"><span>SONG<br><b>DROP</b></span></div>
-        <p class="tag">Hear the hook. Guess the era. Build the longest timeline of hits.</p>
-        <div class="join"><small>Join on your phone</small><div class="joinrow">${qrHTML()}<div class="url">${esc(joinUrl.replace(/^https?:\/\//, ''))}</div></div></div>
-        <div class="roster">${S.players.map(p => `<div class="chip">${av(p)}${esc(p.name)}<button class="x" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}" onclick="api('leave', { pid: '${p.id}' })">✕</button></div>`).join('') || '<div class="empty">Waiting for players to join…</div>'}</div>
-        <div class="tools"><button class="btn ghost" onclick="showSettings(true)">⚙ Settings</button><button class="btn ghost" onclick="showHelp(true)">❔ How to play</button><button class="btn ghost" onclick="exitGame(this)">⏻ Exit</button><i class="brk"></i></div>
-        <p class="madeby">Created by Tavrin09</p>
+        <p class="tag">${t('Hear the hook. Guess the era. Build the longest timeline of hits.')}</p>
+        <div class="join"><small>${t('Join on your phone')}</small><div class="joinrow">${qrHTML()}<div class="url">${esc(joinUrl.replace(/^https?:\/\//, ''))}</div></div></div>
+        <div class="roster">${S.players.map(p => `<div class="chip">${av(p)}${esc(p.name)}<button class="x" title="${t('Remove {name}', { name: esc(p.name) })}" aria-label="${t('Remove {name}', { name: esc(p.name) })}" onclick="api('leave', { pid: '${p.id}' })">✕</button></div>`).join('') || `<div class="empty">${t('Waiting for players to join…')}</div>`}</div>
+        <div class="tools"><button class="btn ghost" onclick="showSettings(true)">⚙ ${t('Settings')}</button><button class="btn ghost" onclick="showHelp(true)">❔ ${t('How to play')}</button><button class="btn ghost" onclick="exitGame(this)">⏻ ${t('Exit')}</button><i class="brk"></i></div>
+        <p class="madeby">${t('Created by {name}', { name: 'Tavrin09' })}</p>
       </div>
       ${allMode && S.picking ? `<div class="panel">
-        <div class="set"><h5>Pick 'n' Mix · choose your packs</h5><div class="sliders pick"><label class="sw all"><input type="checkbox" role="switch" ${intl.every(p => !S.settings.skip.includes(p.id)) ? 'checked' : ''} onchange="api('settings', { all: this.checked })"><b>All packs</b><em>on / off</em></label>${S.packs.filter(p => p.id !== 'mix' && !p.custom).map(p => { const on = p.region ? (S.settings.add || []).includes(p.id) : !S.settings.skip.includes(p.id); return `<label class="sw"><input type="checkbox" role="switch" ${on ? 'checked' : ''} onchange="skipPack(this,'${p.id}',${!!p.region})"><b>${esc(p.name)}</b><em>${p.count}</em></label>`; }).join('')}${kidsSw}</div>
-        <p class="packnote" id="packnote">Switch a pack off to leave its songs out. Songs in several packs leave with any of them. Local packs are off until you switch them on.</p></div>
+        <div class="set"><h5>${t("Pick 'n' Mix")} · ${t('choose your packs')}</h5><div class="sliders pick"><label class="sw all"><input type="checkbox" role="switch" ${intl.every(p => !S.settings.skip.includes(p.id)) ? 'checked' : ''} onchange="api('settings', { all: this.checked })"><b>${t('All packs')}</b><em>${t('on / off')}</em></label>${S.packs.filter(p => p.id !== 'mix' && !p.custom).map(p => { const on = p.region ? (S.settings.add || []).includes(p.id) : !S.settings.skip.includes(p.id); return `<label class="sw"><input type="checkbox" role="switch" ${on ? 'checked' : ''} onchange="skipPack(this,'${p.id}',${!!p.region})"><b>${esc(pn(p))}</b><em>${p.count}</em></label>`; }).join('')}${kidsSw}</div>
+        <p class="packnote" id="packnote">${t('Switch a pack off to leave its songs out. Songs in several packs leave with any of them. Local packs are off until you switch them on.')}</p></div>
         ${optsHTML}
         ${startHTML}
-        <button class="btn ghost" style="margin-top:1.4vh" onclick="api('unpick')">← Back</button>
+        <button class="btn ghost" style="margin-top:1.4vh" onclick="api('unpick')">← ${t('Back')}</button>
       </div>` : `<div class="panel">
-        <div class="set"><h5>Song pack</h5><div class="packs">${S.packs.map(p => `<button class="pack ${p.id === S.settings.pack ? 'on' : ''} ${p.region || p.custom ? 'local' : ''}" onclick='api("settings",{pack:"${p.id}"})'><b><span>${esc(p.name)}${p.custom ? '<i>YOUR PLAYLIST</i>' : p.region ? `<i>LOCAL · ${esc(p.regions.length > 1 ? p.regions.join(' & ') : regionName.of(p.region).toUpperCase())}</i>` : ''}</span> <em>${p.count}</em></b><span>${esc(p.desc)}</span></button>`).join('')}</div>
+        <div class="set"><h5>${t('Song pack')}</h5><div class="packs">${S.packs.map(p => `<button class="pack ${p.id === S.settings.pack ? 'on' : ''} ${p.region || p.custom ? 'local' : ''}" onclick='api("settings",{pack:"${p.id}"})'><b><span>${esc(pn(p))}${p.custom ? `<i>${t('Your playlist').toUpperCase()}</i>` : p.region ? `<i>${t('Local').toUpperCase()} · ${esc(p.regions.length > 1 ? p.regions.join(' & ') : regionName.of(p.region).toUpperCase())}</i>` : ''}</span> <em>${p.count}</em></b><span>${esc(pd(p))}</span></button>`).join('')}</div>
           ${kidsHTML}</div>
         ${optsHTML}
         ${startHTML}
@@ -427,28 +431,28 @@ function render(force) {
     const top = ranking().filter(x => x.place === 1).map(x => x.p); // more than one: a tie
     document.body.style.setProperty('--pc', w?.color || '#ffc83d');
     $('#main').innerHTML = `<section class="over">
-      <div class="crown">${w ? '👑' : S.team ? '👯' : '🤝'}</div><h1>${w ? `${esc(w.name)} wins!` : S.team ? `Team ${esc(S.team.name)}<br>${top.map(p => esc(p.name)).join(' & ')} win!` : "It's a tie!"}</h1>
-      <p>${S.team ? `${unit(score(top[0]))} each. A perfect duo!` : w ? (pts() ? `${unit(w.points || 0)} after ${target} songs.` : w.timeline.length >= target ? `${target} hits in perfect order.` : `Game over. Most cards wins.`) : `${top.map(p => esc(p.name)).join(' and ')} share first place with ${unit(score(top[0] || {timeline: []}))}.`}</p>
+      <div class="crown">${w ? '👑' : S.team ? '👯' : '🤝'}</div><h1>${w ? t('{name} wins!', { name: esc(w.name) }) : S.team ? t('Team {team}<br>{names} win!', { team: esc(S.team.name), names: top.map(p => esc(p.name)).join(' & ') }) : t("It's a tie!")}</h1>
+      <p>${S.team ? t('{units} each. A perfect duo!', { units: unit(score(top[0])) }) : w ? (pts() ? t('{units} after {n} songs.', { units: unit(w.points || 0), n: target }) : w.timeline.length >= target ? t('{n} hits in perfect order.', { n: target }) : t('Game over. Most cards wins.')) : t('{names} share first place with {units}.', { names: top.map(p => esc(p.name)).join(' & '), units: unit(score(top[0] || {timeline: []})) })}</p>
       ${w && !pts() ? timelineHTML(w) : ''}
       ${S.players.length > 1 ? `<div class="ranks">${ranking().map(({ p, place }) => `<div class="rk ${place === 1 ? 'first' : ''}" style="--c:${p.color}"><span class="pl">${['🥇', '🥈', '🥉'][place - 1] || place + '.'}</span>${av(p)}${esc(p.name)} <span class="n">${unit(score(p))}</span></div>`).join('')}</div>` : ''}
-      <div class="actions" style="justify-content:center"><button class="btn" onclick="api('restart')">Play again</button></div></section>`;
+      <div class="actions" style="justify-content:center"><button class="btn" onclick="api('restart')">${t('Play again')}</button></div></section>`;
     if (lastFx !== 'over') { lastFx = 'over'; confetti(260); }
   } else {
     const reveal = S.phase === 'reveal', song = c.song, r = S.result;
     const art = c.preview?.art;
     let verdict = '', sub = '', good = false;
     if (reveal) {
-      if (type === 'classic') { good = r.ok; verdict = r.ok ? 'Nailed it!' : r.timeUp ? "Time's up!" : 'Not quite!'; sub = r.ok ? `${esc(me.name)} keeps the card.` : `It was ${song.year}. The card is gone.`; }
-      if (type === 'all') { const n = Object.values(r.per).filter(x => x.ok).length; good = n > 0; verdict = n === S.players.length ? 'Everyone got it!' : n ? `${n} of ${S.players.length} got it!` : 'Nobody got it!'; sub = `${esc(song.title)} came out in ${song.year}.`; }
+      if (type === 'classic') { good = r.ok; verdict = r.ok ? t('Nailed it!') : r.timeUp ? t("Time's up!") : t('Not quite!'); sub = r.ok ? t('{name} keeps the card.', { name: esc(me.name) }) : t('It was {x}. The card is gone.', { x: song.year }); }
+      if (type === 'all') { const n = Object.values(r.per).filter(x => x.ok).length; good = n > 0; verdict = n === S.players.length ? t('Everyone got it!') : n ? t('{n} of {total} got it!', { n, total: S.players.length }) : t('Nobody got it!'); sub = t('{title} came out in {year}.', { title: esc(song.title), year: song.year }); }
       if (type === 'speed') { const best = S.players.filter(p => r.per[p.id]?.pts > 0).sort((a, b) => r.per[b.id].pts - r.per[a.id].pts)[0];
-        good = !!best; verdict = best ? `${esc(best.name)} +${r.per[best.id].pts}!` : 'Nobody scored!'; sub = c.ask === 'year' ? `It was ${song.year}. ${esc(song.title)} · ${esc(song.artist)}` : `It was ${esc(song[c.ask])}. ${esc(song.title)} · ${song.year}`; }
-      if (type === 'duo') { const n = r.teams.filter(t => t.placed || t.bonus).length; good = n > 0; verdict = n === r.teams.length ? 'Every duo scored!' : n ? `${n} of ${r.teams.length} duos scored!` : 'No duo scored!'; sub = `${esc(song.title)} · ${esc(song.artist)} · ${song.year}`; }
-      if (type === 'tune' || type === 'mystery') { const w = S.players.find(p => p.id === r.pid); good = !!w; verdict = w ? `${esc(w.name)} got it!` : 'Nobody knew it!'; sub = w ? `The card goes straight into their timeline.` : `It was ${esc(song[c.ask])}.`; }
+        good = !!best; verdict = best ? `${esc(best.name)} +${r.per[best.id].pts}!` : t('Nobody scored!'); sub = c.ask === 'year' ? `${t('It was {x}.', { x: song.year })} ${esc(song.title)} · ${esc(song.artist)}` : `${t('It was {x}.', { x: esc(song[c.ask]) })} ${esc(song.title)} · ${song.year}`; }
+      if (type === 'duo') { const n = r.teams.filter(t => t.placed || t.bonus).length; good = n > 0; verdict = n === r.teams.length ? t('Every duo scored!') : n ? t('{n} of {total} duos scored!', { n, total: r.teams.length }) : t('No duo scored!'); sub = `${esc(song.title)} · ${esc(song.artist)} · ${song.year}`; }
+      if (type === 'tune' || type === 'mystery') { const w = S.players.find(p => p.id === r.pid); good = !!w; verdict = w ? t('{name} got it!', { name: esc(w.name) }) : t('Nobody knew it!'); sub = w ? t('The card goes straight into their timeline.') : t('It was {x}.', { x: esc(song[c.ask]) }); }
     }
-    const status = spState === 'on' && spRound === c.round ? 'Now playing · Spotify' : c.preview === undefined ? 'Loading track' : c.preview ? (type === 'mystery' ? esc(S.effects[c.effect]) : 'Now playing') : 'No preview — hum it!';
-    const title = type === 'classic' ? `<em>${esc(me.name)}</em>,<br>when was this hit?` : type === 'all' ? `<em>Everybody</em>,<br>when was this hit?` : type === 'speed' ? (c.choices ? `Stop the<br><em>clock!</em>` : `Get<br><em>ready…</em>`) : type === 'duo' ? `<em>Duo</em> time!<br>Year & ${c.ask === 'film' ? 'film' : 'artist'}` : type === 'mystery' ? `Who's behind<br><em>the disguise?</em>` : c.ask === 'film' ? `Name that<br><em>movie or show!</em>` : `Name that<br><em>artist!</em>`;
+    const status = spState === 'on' && spRound === c.round ? `${t('Now playing')} · Spotify` : c.preview === undefined ? t('Loading track') : c.preview ? (type === 'mystery' ? esc(t(S.effects[c.effect])) : t('Now playing')) : t('No preview — hum it!');
+    const title = type === 'classic' ? t('<em>{name}</em>,<br>when was this hit?', { name: esc(me.name) }) : type === 'all' ? t('<em>Everybody</em>,<br>when was this hit?') : type === 'speed' ? (c.choices ? t('Stop the<br><em>clock!</em>') : t('Get<br><em>ready…</em>')) : type === 'duo' ? (c.ask === 'film' ? t('<em>Duo</em> time!<br>Year & film') : t('<em>Duo</em> time!<br>Year & artist')) : type === 'mystery' ? t("Who's behind<br><em>the disguise?</em>") : c.ask === 'film' ? t('Name that<br><em>movie or show!</em>') : t('Name that<br><em>artist!</em>');
     // Clip credit: Apple and Deezer ask for a link back to the song when their previews are used.
-    const credit = spState === 'on' && spRound === c.round ? '<p class="credit">Played on Spotify</p>' : c.preview ? `<p class="credit">Clip: <a href="${esc(c.preview.link || '')}" target="_blank" rel="noopener">${c.preview.source === 'apple' ? 'Apple Music' : 'Deezer'}</a></p>` : '';
+    const credit = spState === 'on' && spRound === c.round ? `<p class="credit">${t('Played on Spotify')}</p>` : c.preview ? `<p class="credit">${t('Clip:')} <a href="${esc(c.preview.link || '')}" target="_blank" rel="noopener">${c.preview.source === 'apple' ? 'Apple Music' : 'Deezer'}</a></p>` : '';
     const opts = c.choices ? `<div class="opts">${c.choices.map((a, i) => `<div class="opt ${reveal ? (i === r.correct ? 'win' : 'dim') : ''}" style="--oc:${OPT[i][0]}"><i>${i + 1}</i>${esc(a)}</div>`).join('')}</div>` : '';
     $('#main').innerHTML = `<section class="game">
       <div class="stage">
@@ -458,23 +462,23 @@ function render(force) {
             <div class="year">${song.year}</div><div class="t">${esc(song.title)}</div><div class="a">${esc(song.artist)}${song.film ? ` · ${esc(song.film)}` : ''}</div></div></div>` : ''}
         </div>
         <div class="info">
-          <span class="badge ${type}">${esc(info.name)}</span>
+          <span class="badge ${type}">${esc(t(info.name))}</span>
           ${reveal
             ? `<div class="verdict ${good ? 'ok' : 'no'}">${verdict}</div><p style="margin-top:2vh">${sub}</p>${opts}
-               <div class="actions"><button class="btn" onclick="api('next')">Next song →</button><button class="btn ghost" id="wrongBtn" onclick="showWrong()">⚑ Something wrong?</button></div><div class="wrong" id="wrong" hidden></div>${credit}`
+               <div class="actions"><button class="btn" onclick="api('next')">${t('Next song')} →</button><button class="btn ghost" id="wrongBtn" onclick="showWrong()">⚑ ${t('Something wrong?')}</button></div><div class="wrong" id="wrong" hidden></div>${credit}`
             : `<div class="eyebrow"><span class="eq"><span></span><span></span><span></span><span></span></span>${status}<span class="clock" id="clock"></span></div>
                <h1>${title}</h1>
-               <p>${esc(c.ask === 'year' ? 'Pick the year. Points run from 500 down to 0 in 10 seconds.' : info.desc)}${c.choices && type !== 'duo' ? ' One guess each!' : ''}</p>${opts}
-               <div class="actions"><button class="btn ghost" onclick="replay()">↺ Replay</button><button class="btn ghost" onclick="api('skip')">Skip song</button><button class="btn ghost" id="silentBtn" onclick="noSound()" ${silentRound === c.round ? 'disabled>Noted · trying another clip' : '>⚑ No sound?'}</button></div>`}
+               <p>${esc(c.ask === 'year' ? t('Pick the year. Points run from 500 down to 0 in 10 seconds.') : t(info.desc))}${c.choices && type !== 'duo' ? ' ' + t('One guess each!') : ''}</p>${opts}
+               <div class="actions"><button class="btn ghost" onclick="replay()">↺ ${t('Replay')}</button><button class="btn ghost" onclick="api('skip')">${t('Skip song')}</button><button class="btn ghost" id="silentBtn" onclick="noSound()" ${silentRound === c.round ? `disabled>${t('Noted · trying another clip')}` : `>⚑ ${t('No sound?')}`}</button></div>`}
         </div>
       </div>
       <aside class="board panel ${S.players.length > 8 ? 'many' : ''}">
-        <h3><span>${pts() ? 'Points' : 'Scores'}</span><span>${pts() ? '' : '/' + target}</span></h3>
+        <h3><span>${pts() ? t('Points') : t('Scores')}</span><span>${pts() ? '' : '/' + target}</span></h3>
         ${(pts() ? [...S.players].sort((a, b) => score(b) - score(a)) : S.players).map(p => `<div class="row ${p.id === me?.id ? 'on' : ''} ${p.away ? 'away' : ''}" style="--c:${p.color}">
-          ${av(p)}<span class="n">${esc(p.name)}${p.away ? ' <em class="aw">away</em>' : ''}</span><span class="s">${score(p)}</span>
+          ${av(p)}<span class="n">${esc(p.name)}${p.away ? ` <em class="aw">${t('away')}</em>` : ''}</span><span class="s">${score(p)}</span>
           <div class="bar"><b style="width:${Math.min(1, score(p) / (pts() ? Math.max(1, ...S.players.map(score)) : target)) * 100}%"></b></div></div>`).join('')}
       </aside>
-      <div class="timeline">${me ? `<h4>${esc(me.name)}'s timeline</h4>${timelineHTML(me, true)}` : `<h4>${reveal ? 'Results' : type === 'duo' ? 'Duos' : 'Locked in'}</h4>${locksHTML()}`}</div>
+      <div class="timeline">${me ? `<h4>${t("{name}'s timeline", { name: esc(me.name) })}</h4>${timelineHTML(me, true)}` : `<h4>${reveal ? t('Results') : type === 'duo' ? t('Duos') : t('Locked in')}</h4>${locksHTML()}`}</div>
     </section>`;
     if (reveal && good && lastFx !== 'r' + c.round) { lastFx = 'r' + c.round; confetti(120); }
   }
@@ -485,25 +489,25 @@ function render(force) {
 function qrHTML() {
   if (typeof qrcode !== 'function') return ''; // library missing: the address is still shown
   const q = qrcode(0, 'M'); q.addData(joinUrl); q.make();
-  return `<div class="qr" title="Scan to join">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true, alt: 'QR code to join the game' })}</div>`;
+  return `<div class="qr" title="${t('Scan to join')}">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true, alt: t('QR code to join the game') })}</div>`;
 }
 
 function renderMenu() {
   const m = $('#menu');
   document.body.classList.toggle('is-paused', !!S.paused);
   if (!S.paused) { armed = null; m.hidden = true; return; }
-  const item = (act, label) => `<button class="btn ghost warn ${armed === act ? 'armed' : ''}" data-confirm="Click again to confirm" onclick="menuAct('${act}', this)">${armed === act ? 'Click again to confirm' : label}</button>`;
+  const item = (act, label) => `<button class="btn ghost warn ${armed === act ? 'armed' : ''}" data-confirm="${t('Click again to confirm')}" onclick="menuAct('${act}', this)">${armed === act ? t('Click again to confirm') : label}</button>`;
   m.hidden = false;
   m.innerHTML = `<div class="panel">
-    <h2>Paused</h2><p>Phones are on hold. Press <kbd>Esc</kbd> to resume.</p>
-    <button class="btn" onclick="api('pause',{paused:false})">▶ Resume</button>
-    <button class="btn ghost" onclick="api('skip')">⏭ Skip this song</button>
-    ${S.players.length > 1 ? `<p style="margin:1vh 0 0">Someone left? Remove them from the game:</p><div class="kicks">${S.players.map(p => { const a = 'kick:' + p.id; return `<button class="btn ghost warn ${armed === a ? 'armed' : ''}" data-confirm="Click again to remove ${esc(p.name)}" onclick="menuAct('${a}', this)">${armed === a ? `Click again to remove ${esc(p.name)}` : `${av(p)}${esc(p.name)} ✕`}</button>`; }).join('')}</div>` : ''}
-    <button class="btn ghost" onclick="showSettings(true)">⚙ Settings</button>
-    <button class="btn ghost" onclick="showHelp(true)">❔ How to play</button>
-    ${item('end', '🏁 End game, show winner')}
-    ${item('restart', '⌂ Back to main menu')}
-    <p style="margin-top:2vh">New player? Scan to join:</p>${qrHTML()}
+    <h2>${t('Paused')}</h2><p>${t('Phones are on hold. Press <kbd>Esc</kbd> to resume.')}</p>
+    <button class="btn" onclick="api('pause',{paused:false})">▶ ${t('Resume')}</button>
+    <button class="btn ghost" onclick="api('skip')">⏭ ${t('Skip this song')}</button>
+    ${S.players.length > 1 ? `<p style="margin:1vh 0 0">${t('Someone left? Remove them from the game:')}</p><div class="kicks">${S.players.map(p => { const a = 'kick:' + p.id; return `<button class="btn ghost warn ${armed === a ? 'armed' : ''}" data-confirm="${t('Click again to remove {name}', { name: esc(p.name) })}" onclick="menuAct('${a}', this)">${armed === a ? t('Click again to remove {name}', { name: esc(p.name) }) : `${av(p)}${esc(p.name)} ✕`}</button>`; }).join('')}</div>` : ''}
+    <button class="btn ghost" onclick="showSettings(true)">⚙ ${t('Settings')}</button>
+    <button class="btn ghost" onclick="showHelp(true)">❔ ${t('How to play')}</button>
+    ${item('end', '🏁 ' + t('End game, show winner'))}
+    ${item('restart', '⌂ ' + t('Back to main menu'))}
+    <p style="margin-top:2vh">${t('New player? Scan to join:')}</p>${qrHTML()}
   </div>`;
 }
 function menuAct(act, btn) {
@@ -524,37 +528,22 @@ function showHelp(on) {
   h.hidden = !on;
   if (!on) return;
   const url = esc(joinUrl.replace(/^https?:\/\//, ''));
-  h.innerHTML = `<div class="panel"><h2>How to play</h2><div class="cols">
-    <div><h4>Join</h4><ul>
-      <li>Phones on the <b>same Wi-Fi</b> as this computer</li>
-      <li>Open <b>${url}</b> and enter a name</li>
-      <li>1 to 12 players · no app needed</li></ul>
-    <h4 style="margin-top:2.4vh">Goal</h4><ul>
-      <li>Listen to the clip and guess <b>when</b> the song came out</li>
-      <li>Build a timeline of cards in the right order</li>
-      <li>First to reach the card goal wins</li></ul></div>
-    <div><h4>Game modes · pick one in the main menu</h4><ul>
-      <li><b>Classic</b>: take turns placing a song on your timeline. Get it right to keep the card</li>
-      <li><b>All In</b>: like Classic, but everyone plays at the same time. Everyone who's right gets the card</li>
-      <li><b>Party Mix</b>: each song brings one of three challenges: All In, Name That Tune or Mystery</li>
-      <li><b>Mystery</b>: hear a disguised clip and pick the artist from four choices. The first correct answer wins the card</li>
-      <li><b>Duo</b>: play in pairs, with new pairs every song. One player places the song while the other picks the artist. Each right answer earns a card for you both</li>
-      <li><b>Showdown</b>: pick the artist (or, if you choose Year, the year) within 10 seconds. A correct answer earns up to 500 points; a faster answer earns more. Wrong answers score zero. Highest total wins</li></ul></div>
-    <div><h4>Controls</h4><ul>
-      <li><b>Esc</b> or <b>☰ Menu</b>: pause, skip, end game, main menu</li>
-      <li>Players can pause from their phone too</li></ul>
-    <h4 style="margin-top:2.4vh">Requirements</h4><ul>
-      <li>Computer with <b>Node.js 18+</b> connected to the TV</li>
-      <li>Recent Chrome, Edge, Firefox or Safari</li>
-      <li><b>Internet</b> for the music: free clips from Apple, with Deezer as backup</li>
-      <li>Optional: <b>Spotify Premium</b> for full songs (⚙ Settings → Music)</li>
-      <li>TV or speaker for the sound</li></ul>
-    <h4 style="margin-top:2.4vh">Problems?</h4><ul>
-      <li>Phones can't connect: same Wi-Fi? Allow Node.js in the firewall. Guest Wi-Fi often blocks it, so try a hotspot</li>
-      <li>No sound: click this page once and check the audio output</li>
-      <li>"No preview": press <b>Skip song</b></li></ul></div>
-  </div><div class="foot"><button class="btn" onclick="showHelp(false)">Got it</button>
-    <p class="credit">Created by Tavrin09. SongDrop is a free fan-made game, not affiliated with Apple, Deezer or Spotify. Clips stream from their services; nothing is stored or sold. All songs belong to their artists and labels.</p></div></div>`;
+  const li = (...keys) => keys.map(k => `<li>${t(k, { url })}</li>`).join('');
+  h.innerHTML = `<div class="panel"><h2>${t('How to play')}</h2><div class="cols">
+    <div><h4>${t('Join')}</h4><ul>${li('Phones on the <b>same Wi-Fi</b> as this computer', 'Open <b>{url}</b> and enter a name', '1 to 12 players · no app needed')}</ul>
+    <h4 style="margin-top:2.4vh">${t('Goal')}</h4><ul>${li('Listen to the clip and guess <b>when</b> the song came out', 'Build a timeline of cards in the right order', 'First to reach the card goal wins')}</ul></div>
+    <div><h4>${t('Game modes · pick one in the main menu')}</h4><ul>${li(
+      '<b>Classic</b>: take turns placing a song on your timeline. Get it right to keep the card',
+      "<b>All In</b>: like Classic, but everyone plays at the same time. Everyone who's right gets the card",
+      '<b>Party Mix</b>: each song brings one of three challenges: All In, Name That Tune or Mystery',
+      '<b>Mystery</b>: hear a disguised clip and pick the artist from four choices. The first correct answer wins the card',
+      '<b>Duo</b>: play in pairs, with new pairs every song. One player places the song while the other picks the artist. Each right answer earns a card for you both',
+      '<b>Showdown</b>: pick the artist (or, if you choose Year, the year) within 10 seconds. A correct answer earns up to 500 points; a faster answer earns more. Wrong answers score zero. Highest total wins')}</ul></div>
+    <div><h4>${t('Controls')}</h4><ul>${li('<b>Esc</b> or <b>☰ Menu</b>: pause, skip, end game, main menu', 'Players can pause from their phone too')}</ul>
+    <h4 style="margin-top:2.4vh">${t('Requirements')}</h4><ul>${li('Computer with <b>Node.js 18+</b> connected to the TV', 'Recent Chrome, Edge, Firefox or Safari', '<b>Internet</b> for the music: free clips from Apple, with Deezer as backup', 'Optional: <b>Spotify Premium</b> for full songs (⚙ Settings → Music)', 'TV or speaker for the sound')}</ul>
+    <h4 style="margin-top:2.4vh">${t('Problems?')}</h4><ul>${li("Phones can't connect: same Wi-Fi? Allow Node.js in the firewall. Guest Wi-Fi often blocks it, so try a hotspot", 'No sound: click this page once and check the audio output', '“No preview”: press <b>Skip song</b>')}</ul></div>
+  </div><div class="foot"><button class="btn" onclick="showHelp(false)">${t('Got it')}</button>
+    <p class="credit">${t('Created by {name}', { name: 'Tavrin09' })}${/^(zh|ja)/.test(LANG) ? '。' : '. '}${t('SongDrop is a free fan-made game, not affiliated with Apple, Deezer or Spotify.')} ${t('Clips stream from their services; nothing is stored or sold.')} ${t('All songs belong to their artists and labels.')}</p></div></div>`;
 }
 
 addEventListener('keydown', e => {
@@ -573,7 +562,7 @@ let music = localStorage.getItem('sd-music') || 'free';
 let clipLen = Number(localStorage.getItem('sd-clip') ?? 30); // seconds; 0 = full song
 { // menu music: mute button and volume, remembered on this TV
   const m = $('#menuMusic'), mute = $('#tuneMute'), vol = $('#tuneVol');
-  const show = () => { const off = m.muted || !m.volume; mute.textContent = off ? '🔇' : '🔊'; mute.setAttribute('aria-label', off ? 'Unmute menu music' : 'Mute menu music'); };
+  const show = () => { const off = m.muted || !m.volume; mute.textContent = off ? '🔇' : '🔊'; mute.setAttribute('aria-label', off ? t('Unmute menu music') : t('Mute menu music')); };
   m.volume = vol.value = Number(localStorage.getItem('sd-menu-vol') ?? 0.7);
   m.muted = localStorage.getItem('sd-menu-mute') === '1';
   mute.onclick = () => { if (!m.volume) m.volume = vol.value = 0.7; else m.muted = !m.muted; localStorage.setItem('sd-menu-mute', m.muted ? '1' : '0'); localStorage.setItem('sd-menu-vol', m.volume); show(); };
@@ -596,22 +585,24 @@ function showSettings(on) {
   const el = $('#settings');
   el.hidden = !on;
   if (!on) return;
-  el.innerHTML = `<div class="panel" style="width:min(1040px,94vw)"><h2>Settings</h2><div class="sgrid">
-    <div class="set"><h5>Music</h5><div class="seg"><button class="${music === 'free' ? 'on' : ''}" onclick="setMusic('free')">Free clips (Apple / Deezer)</button><button class="${music === 'spotify' ? 'on' : ''}" onclick="setMusic('spotify')">Spotify Premium</button></div>
+  el.innerHTML = `<div class="panel" style="width:min(1040px,94vw)"><h2>${t('Settings')}</h2><div class="sgrid">
+    <div class="set"><h5>${t('Language')}${LANG === 'en' ? '' : ' · Language'}</h5><select onchange="setLanguage(this.value)" aria-label="Language">${LANGS.map(([id, n]) => `<option value="${id}" ${id === LANG ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <p class="spst">${t('The language of the TV and every phone.')}</p></div>
+    <div class="set"><h5>${t('Music')}</h5><div class="seg"><button class="${music === 'free' ? 'on' : ''}" onclick="setMusic('free')">${t('Free clips (Apple / Deezer)')}</button><button class="${music === 'spotify' ? 'on' : ''}" onclick="setMusic('spotify')">Spotify Premium</button></div>
       <p class="spst">${spLine()}</p></div>
-    <div class="set"><h5>Region</h5><select onchange="setRegion(this.value)">${regionOptions()}</select>
-      <p class="spst">Where you're playing from. Songs are looked up in this country's music store, so more clips are found.</p></div>
-    <div class="set"><h5>Network</h5><select onchange="setLan(this.value)">${lans.map(l => `<option value="${esc(l.name)}" ${l.name === lanName ? 'selected' : ''}>${esc(l.name)} · ${l.address}${l.virtual ? ' (virtual)' : ''}</option>`).join('') || '<option>No network found</option>'}</select>
-      <p class="spst">The address phones join on (on the TV and in the QR code). Phones can't connect? Pick the network they're on.</p></div>
-    <div class="set"><h5>Clip length</h5><div class="seg">${[[15, '15 sec'], [30, '30 sec'], [60, '60 sec'], [0, 'Full song']].map(([v, l]) => `<button class="${clipLen === v ? 'on' : ''}" onclick="setClip(${v})">${l}</button>`).join('')}</div>
-      <p class="spst">The music loops back to its start after this time.</p></div>
-    <div class="set"><h5>Song check</h5><button class="btn ghost" style="margin:0" onclick="showSettings(false); showCheck(true)">🔍 Check songs and fix problems</button>
-      <p class="spst">Find songs without a clip, hide songs nobody knows, fix wrong years.</p></div>
-    <div class="set" style="grid-column:1 / -1"><h5>Your playlist</h5><div class="sprow" style="justify-content:flex-start"><input id="plUrl" type="url" placeholder="https://www.deezer.com/playlist/…" aria-label="Deezer playlist link" style="flex:1;min-width:0">
-      <button class="btn" style="margin:0" onclick="importPlaylist()">Import</button>${S.packs.some(p => p.custom) ? `<button class="btn ghost warn" style="margin:0" onclick="api('removePlaylist').then(() => showSettings(true))">Remove</button>` : ''}</div>
-      <p class="spst" id="plStatus"></p><p class="spst">Paste a public Deezer playlist (up to 300 songs). It becomes the pack "Your playlist", with a 30 s clip of each song. Original years are looked up, about 3 seconds a song; years that come only from an album date go to Song check.</p></div></div>
-    <p class="credit">Created by Tavrin09. SongDrop is a free fan-made game, not affiliated with Apple, Deezer or Spotify. All songs belong to their artists and labels.</p>
-    <div class="sprow"><button class="btn" onclick="showSettings(false)">Done</button></div></div>`;
+    <div class="set"><h5>${t('Region')}</h5><select onchange="setRegion(this.value)">${regionOptions()}</select>
+      <p class="spst">${t("Where you're playing from. Songs are looked up in this country's music store, so more clips are found.")}</p></div>
+    <div class="set"><h5>${t('Network')}</h5><select onchange="setLan(this.value)">${lans.map(l => `<option value="${esc(l.name)}" ${l.name === lanName ? 'selected' : ''}>${esc(l.name)} · ${l.address}${l.virtual ? ` (${t('virtual')})` : ''}</option>`).join('') || `<option>${t('No network found')}</option>`}</select>
+      <p class="spst">${t("The address phones join on (on the TV and in the QR code). Phones can't connect? Pick the network they're on.")}</p></div>
+    <div class="set"><h5>${t('Clip length')}</h5><div class="seg">${[[15, t('{n} sec', { n: 15 })], [30, t('{n} sec', { n: 30 })], [60, t('{n} sec', { n: 60 })], [0, t('Full song')]].map(([v, l]) => `<button class="${clipLen === v ? 'on' : ''}" onclick="setClip(${v})">${l}</button>`).join('')}</div>
+      <p class="spst">${t('The music loops back to its start after this time.')}</p></div>
+    <div class="set"><h5>${t('Song check')}</h5><button class="btn ghost" style="margin:0" onclick="showSettings(false); showCheck(true)">🔍 ${t('Check songs and fix problems')}</button>
+      <p class="spst">${t('Find songs without a clip, hide songs nobody knows, fix wrong years.')}</p></div>
+    <div class="set" style="grid-column:1 / -1"><h5>${t('Your playlist')}</h5><div class="sprow" style="justify-content:flex-start"><input id="plUrl" type="url" placeholder="https://www.deezer.com/playlist/…" aria-label="${t('Deezer playlist link')}" style="flex:1;min-width:0">
+      <button class="btn" style="margin:0" onclick="importPlaylist()">${t('Import')}</button>${S.packs.some(p => p.custom) ? `<button class="btn ghost warn" style="margin:0" onclick="api('removePlaylist').then(() => showSettings(true))">${t('Remove')}</button>` : ''}</div>
+      <p class="spst" id="plStatus"></p><p class="spst">${t('Paste a public Deezer playlist (up to 300 songs). It becomes the pack “Your playlist”, with a 30 s clip of each song. Original years are looked up, about 3 seconds a song; years that come only from an album date go to Song check.')}</p></div></div>
+    <p class="credit">${t('Created by {name}', { name: 'Tavrin09' })}${/^(zh|ja)/.test(LANG) ? '。' : '. '}${t('SongDrop is a free fan-made game, not affiliated with Apple, Deezer or Spotify.')} ${t('All songs belong to their artists and labels.')}</p>
+    <div class="sprow"><button class="btn" onclick="showSettings(false)">${t('Done')}</button></div></div>`;
   playlistStatus();
 }
 
@@ -620,28 +611,28 @@ const REASONS = { noclip: 'No clip found', wrongyear: 'Wrong year', wrongsong: '
 // Reveal screen: report a song, or take a song nobody knows out of the game for good.
 function showWrong() {
   const el = $('#wrong'); el.hidden = false; $('#wrongBtn').hidden = true; api('hold');
-  el.innerHTML = `<p>What's wrong with this song? It goes on the list in Settings → Song check.</p>${[['wrongyear', 'Wrong year'], ['wrongsong', 'Wrong song or a cover'], ['nosound', "Clip didn't play"], ['remove', '✕ Remove from the game']]
-    .map(([r, l]) => `<button class="btn ghost ${r === 'remove' ? 'warn' : ''}" onclick="report('${r}')">${l}</button>`).join('')}<button class="btn ghost" onclick="$('#wrong').hidden = true; $('#wrongBtn').hidden = false">Cancel</button>`;
+  el.innerHTML = `<p>${t("What's wrong with this song? It goes on the list in Settings → Song check.")}</p>${[['wrongyear', t('Wrong year')], ['wrongsong', t('Wrong song or a cover')], ['nosound', t("Clip didn't play")], ['remove', '✕ ' + t('Remove from the game')]]
+    .map(([r, l]) => `<button class="btn ghost ${r === 'remove' ? 'warn' : ''}" onclick="report('${r}')">${l}</button>`).join('')}<button class="btn ghost" onclick="$('#wrong').hidden = true; $('#wrongBtn').hidden = false">${t('Cancel')}</button>`;
 }
 // During the song: note the silent clip (Settings → Song check) and let the server try the other clip source.
 // Main menu ⏻ Exit: click twice, then the server stops and this window closes.
 async function exitGame(btn) {
   if (!btn.classList.contains('armed')) {
-    btn.classList.add('armed'); btn.textContent = 'Click again to exit';
-    return setTimeout(() => { btn.classList.remove('armed'); btn.textContent = '⏻ Exit'; }, 4000);
+    btn.classList.add('armed'); btn.textContent = t('Click again to exit');
+    return setTimeout(() => { btn.classList.remove('armed'); btn.textContent = '⏻ ' + t('Exit'); }, 4000);
   }
   await api('quit').catch(() => {});
-  document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;font:600 3vh sans-serif;color:#fff;text-align:center">SongDrop is closed.<br>You can close this window.</div>';
+  document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;font:600 3vh sans-serif;color:#fff;text-align:center">' + t('SongDrop is closed.') + '<br>' + t('You can close this window.') + '</div>';
   window.close(); // works in SongDrop's own TV window; a normal browser tab stays open with the message
 }
 let silentRound = null;
 async function noSound() {
-  silentRound = S.current.round; const b = $('#silentBtn'); b.disabled = true; b.textContent = 'Noted · trying another clip';
+  silentRound = S.current.round; const b = $('#silentBtn'); b.disabled = true; b.textContent = t('Noted · trying another clip');
   await api('report', { round: S.current.round, reason: 'nosound' });
 }
 async function report(reason) {
   const r = await api('report', { round: S.current.round, reason });
-  $('#wrong').innerHTML = `<p>${r.ok ? (reason === 'remove' ? "Removed. This song won't come up again (undo in Settings → Song check)." : 'Thanks, noted in Settings → Song check.') : esc((await r.json()).error)}</p>`;
+  $('#wrong').innerHTML = `<p>${r.ok ? (reason === 'remove' ? t("Removed. This song won't come up again (undo in Settings → Song check).") : t('Thanks, noted in Settings → Song check.')) : esc(tErr((await r.json()).error))}</p>`;
 }
 let ckData = { problems: [], hidden: [] }, ckPack = 'mix';
 async function showCheck(on) {
@@ -656,24 +647,24 @@ function renderCheck() {
   if (el.hidden) return;
   const c = S.check, running = c && !c.finished;
   if (running) ckPack = c.pack;
-  const row = p => `<div class="row" data-key="${esc(p.key)}"><b>${esc(p.artist)} – ${esc(p.title)} (${p.year})<small>${Object.entries(p.reasons).map(([r, n]) => esc(REASONS[r] || r) + (n > 1 ? ` ×${n}` : '')).join(' · ')}</small></b>
-    <input type="number" min="1900" max="2026" value="${p.year}" aria-label="Year"><button class="btn ghost" onclick="fixSong(this, 'year')">Save year</button>
-    <button class="btn ghost warn" onclick="fixSong(this, 'hide')">Hide</button><button class="btn ghost" onclick="fixSong(this, 'ignore')">Ignore</button></div>`;
-  el.innerHTML = `<div class="panel ck" style="width:min(900px,94vw)"><h2>Song check</h2>
-    <div class="set"><h5>Check a pack</h5><div class="sprow"><select id="ckPack" onchange="ckPack = this.value">${S.packs.map(p => `<option value="${p.id}" ${p.id === ckPack ? 'selected' : ''}>${esc(p.name)} (${p.count})</option>`).join('')}</select>
-      ${running ? `<button class="btn ghost" onclick="api('checkStop')">Stop</button>` : `<button class="btn" onclick="api('checkStart', { pack: ckPack })">Check</button>`}</div>
+  const row = p => `<div class="row" data-key="${esc(p.key)}"><b>${esc(p.artist)} – ${esc(p.title)} (${p.year})<small>${Object.entries(p.reasons).map(([r, n]) => esc(REASONS[r] ? t(REASONS[r]) : r) + (n > 1 ? ` ×${n}` : '')).join(' · ')}</small></b>
+    <input type="number" min="1900" max="2026" value="${p.year}" aria-label="${t('Year')}"><button class="btn ghost" onclick="fixSong(this, 'year')">${t('Save year')}</button>
+    <button class="btn ghost warn" onclick="fixSong(this, 'hide')">${t('Hide')}</button><button class="btn ghost" onclick="fixSong(this, 'ignore')">${t('Ignore')}</button></div>`;
+  el.innerHTML = `<div class="panel ck" style="width:min(900px,94vw)"><h2>${t('Song check')}</h2>
+    <div class="set"><h5>${t('Check a pack')}</h5><div class="sprow"><select id="ckPack" onchange="ckPack = this.value">${S.packs.map(p => `<option value="${p.id}" ${p.id === ckPack ? 'selected' : ''}>${esc(pn(p))} (${p.count})</option>`).join('')}</select>
+      ${running ? `<button class="btn ghost" onclick="api('checkStop')">${t('Stop')}</button>` : `<button class="btn" onclick="api('checkStart', { pack: ckPack })">${t('Check')}</button>`}</div>
       <p class="spst" id="ckProgress"></p><div class="bar"><i id="ckBar"></i></div>
-      <p class="spst">Tests whether every song's clip plays (about 4 songs a second). Problems from games also show up here.</p>
-      <p class="spst"><a href="/songs.csv" download>⬇ Download the full song list</a> (opens in Excel: year, artist, title and the packs each song is in)</p></div>
-    <div class="set"><h5>Problems (${ckData.problems.length})</h5><div class="list">${ckData.problems.map(row).join('') || '<p class="spst">No problems found.</p>'}</div></div>
-    ${ckData.hidden.length ? `<div class="set"><h5>Hidden songs (${ckData.hidden.length})</h5><div class="list">${ckData.hidden.map(h => `<div class="row" data-key="${esc(h.key)}"><b>${esc(h.artist)} – ${esc(h.title)}</b><button class="btn ghost" onclick="fixSong(this, 'unhide')">Show again</button></div>`).join('')}</div></div>` : ''}
-    <div class="sprow"><button class="btn" onclick="showCheck(false)">Done</button></div></div>`;
+      <p class="spst">${t("Tests whether every song's clip plays (about 4 songs a second). Problems from games also show up here.")}</p>
+      <p class="spst"><a href="/songs.csv" download>⬇ ${t('Download the full song list')}</a> ${t('(opens in Excel: year, artist, title and the packs each song is in)')}</p></div>
+    <div class="set"><h5>${t('Problems ({n})', { n: ckData.problems.length })}</h5><div class="list">${ckData.problems.map(row).join('') || `<p class="spst">${t('No problems found.')}</p>`}</div></div>
+    ${ckData.hidden.length ? `<div class="set"><h5>${t('Hidden songs ({n})', { n: ckData.hidden.length })}</h5><div class="list">${ckData.hidden.map(h => `<div class="row" data-key="${esc(h.key)}"><b>${esc(h.artist)} – ${esc(h.title)}</b><button class="btn ghost" onclick="fixSong(this, 'unhide')">${t('Show again')}</button></div>`).join('')}</div></div>` : ''}
+    <div class="sprow"><button class="btn" onclick="showCheck(false)">${t('Done')}</button></div></div>`;
   checkProgress();
 }
 function checkProgress() {
   const c = S.check, p = $('#ckProgress'), bar = $('#ckBar');
   if (!p) return;
-  p.textContent = !c ? 'No check running.' : `${c.name}: ${c.done} of ${c.total} checked · ${c.bad} without a clip${c.finished ? ' · done' : ''}`;
+  p.textContent = !c ? t('No check running.') : t('{name}: {done} of {total} checked · {bad} without a clip', { name: pn(S.packs.find(x => x.id === c.pack)) || c.name, done: c.done, total: c.total, bad: c.bad }) + (c.finished ? ' · ' + t('done') : '');
   bar.style.width = c ? `${Math.round(c.done / Math.max(c.total, 1) * 100)}%` : '0';
 }
 let ckWas = null;
@@ -685,7 +676,7 @@ function checkUpdate() { // live progress; the list itself only reloads when a c
 async function fixSong(btn, act) {
   const row = btn.closest('.row'), year = row.querySelector('input')?.value;
   const r = await api('fixSong', { key: row.dataset.key, act, year });
-  if (!r.ok) { btn.textContent = (await r.json()).error; return; }
+  if (!r.ok) { btn.textContent = tErr((await r.json()).error); return; }
   showCheck(true);
 }
 // Pop-ups fit the screen: a panel that would need scrolling is shrunk (CSS zoom, down to 60%) instead.
@@ -700,20 +691,23 @@ function fitPanels() {
 }
 addEventListener('resize', fitPanels);
 new MutationObserver(fitPanels).observe(document.body, { subtree: true, childList: true, attributeFilter: ['hidden'] });
-const regionName = new Intl.DisplayNames(['en'], { type: 'region' });
-const regionOptions = () => S.regions.map(c => [c, regionName.of(c)]).sort((a, b) => a[1].localeCompare(b[1]))
+let regionName = new Intl.DisplayNames(['en'], { type: 'region' }); // follows the language: see setLanguage
+const regionOptions = () => S.regions.map(c => [c, regionName.of(c)]).sort((a, b) => a[1].localeCompare(b[1], LANG))
   .map(([c, n]) => `<option value="${c}" ${c === S.settings.region ? 'selected' : ''}>${esc(n)}</option>`).join('');
 async function importPlaylist() {
   const r = await api('playlist', { url: $('#plUrl').value });
-  if (!r.ok) $('#plStatus').textContent = (await r.json()).error;
+  if (!r.ok) $('#plStatus').textContent = tErr((await r.json()).error);
 }
 function playlistStatus() {
   const el = $('#plStatus'), i = S.importing, mine = S.packs.find(p => p.custom);
   if (!el) return;
-  el.textContent = i?.error ? i.error : i && !i.finished ? `${i.name}: ${i.done} of ${i.total} songs…`
-    : i?.finished ? `Imported "${i.name}": ${i.songs} songs${i.guessed ? `, ${i.guessed} years to check in Song check` : ''}. Pick it under Song pack.`
-    : mine ? `Now loaded: ${mine.name} (${mine.count} songs).` : '';
+  el.textContent = i?.error ? tErr(i.error) : i && !i.finished ? t('{name}: {done} of {total} songs…', { name: t(i.name), done: i.done, total: i.total })
+    : i?.finished ? `${tn('Imported “{name}”: {n} song.', 'Imported “{name}”: {n} songs.', i.songs, { name: i.name })}${i.guessed ? ' ' + tn('{n} year to check in Song check.', '{n} years to check in Song check.', i.guessed) : ''} ${t('Pick it under Song pack.')}`
+    : mine ? tn('Now loaded: {name} ({n} song).', 'Now loaded: {name} ({n} songs).', mine.count, { name: mine.name }) : '';
 }
+// Language: saved on this TV and sent to the server, so every phone shows the same language.
+function setLanguage(l) { localStorage.setItem('sd-lang', l); applyLang(l); api('lang', { lang: l }); }
+function applyLang(l) { setLang(l); regionName = new Intl.DisplayNames([LANG], { type: 'region' }); refresh(); }
 function setRegion(r) { localStorage.setItem('sd-region', r); api('region', { region: r }).then(refresh); }
 // The server forgets the region when it restarts, so the TV sends its saved (or detected) country on every connect.
 let regionSynced = false;
@@ -723,13 +717,15 @@ function syncRegion() {
   const guess = navigator.languages.map(l => { try { return new Intl.Locale(l).maximize().region; } catch { return null; } }).find(r => S.regions.includes(r));
   const want = localStorage.getItem('sd-region') || guess;
   if (S.regions.includes(want) && S.settings.region !== want) api('region', { region: want });
+  const lang = localStorage.getItem('sd-lang'); // the server forgets the language too
+  if (lang && S.settings.lang !== lang) api('lang', { lang });
 }
 function setClip(v) { clipLen = v; localStorage.setItem('sd-clip', v); refresh(); }
 function spLine() {
-  if (music !== 'spotify') return 'Free clips work for everyone, no account needed.' + (clipLen === 0 || clipLen > 30 ? ' They are 30 seconds at most.' : '');
-  if (spStatus) return `<span class="err">⚠ ${esc(spStatus)}</span> <a onclick="showSpotify(true)">Fix</a>`;
-  if (spDevice) return `<span class="on">● Connected</span>${sp.name ? ' as ' + esc(sp.name) : ''} · <a onclick="spDisconnect()">Disconnect</a>`;
-  return sp.access ? 'Connecting to Spotify…' : '<a onclick="showSpotify(true)">Set up Spotify</a>';
+  if (music !== 'spotify') return t('Free clips work for everyone, no account needed.') + (clipLen === 0 || clipLen > 30 ? ' ' + t('They are 30 seconds at most.') : '');
+  if (spStatus) return `<span class="err">⚠ ${esc(tErr(spStatus))}</span> <a onclick="showSpotify(true)">${t('Fix')}</a>`;
+  if (spDevice) return `<span class="on">● ${sp.name ? t('Connected as {name}', { name: esc(sp.name) }) : t('Connected')}</span> · <a onclick="spDisconnect()">${t('Disconnect')}</a>`;
+  return sp.access ? t('Connecting to Spotify…') : `<a onclick="showSpotify(true)">${t('Set up Spotify')}</a>`;
 }
 function spDisconnect() {
   spPlayer?.disconnect(); spPlayer = null; spDevice = null; spStatus = '';
@@ -741,20 +737,21 @@ function showSpotify(on) {
   el.hidden = !on;
   if (!on) return;
   const here = location.hostname === '127.0.0.1';
-  el.innerHTML = `<div class="panel"><h2>Use Spotify</h2>
-    <p class="note">Plays full songs from your Spotify instead of 30-second clips. You need <b>Spotify Premium</b>. You log in on Spotify's own page, so SongDrop never sees your password. One-time setup, about 3 minutes:</p>
+  const uris = [...new Set(['http://127.0.0.1:3000/', 'http://127.0.0.1:3001/', SP_REDIRECT])].map(u => `<code>${esc(u)}</code>`).join(` ${t('and')} `);
+  el.innerHTML = `<div class="panel"><h2>${t('Use Spotify')}</h2>
+    <p class="note">${t("Plays full songs from your Spotify instead of 30-second clips. You need <b>Spotify Premium</b>. You log in on Spotify's own page, so SongDrop never sees your password. One-time setup, about 3 minutes:")}</p>
     <ol>
-      <li>Go to <code>developer.spotify.com/dashboard</code>, log in and click <b>Create app</b>.</li>
-      <li>Give it any name and description. Under <b>Redirect URIs</b> add ${[...new Set(['http://127.0.0.1:3000/', 'http://127.0.0.1:3001/', SP_REDIRECT])].map(u => `<code>${esc(u)}</code>`).join(' and ')} (SongDrop moves to 3001 when 3000 is busy). Tick <b>Web API</b> and <b>Web Playback SDK</b>, then save.</li>
-      <li>Logging in with someone else's Spotify account? Add their email under <b>User Management</b> (max 5). Your own account works straight away.</li>
-      <li>Open the app's <b>Settings</b>, copy the <b>Client ID</b> and paste it here:</li>
+      <li>${t('Go to <code>developer.spotify.com/dashboard</code>, log in and click <b>Create app</b>.')}</li>
+      <li>${t('Give it any name and description. Under <b>Redirect URIs</b> add {uris} (SongDrop moves to 3001 when 3000 is busy). Tick <b>Web API</b> and <b>Web Playback SDK</b>, then save.', { uris })}</li>
+      <li>${t("Logging in with someone else's Spotify account? Add their email under <b>User Management</b> (max 5). Your own account works straight away.")}</li>
+      <li>${t("Open the app's <b>Settings</b>, copy the <b>Client ID</b> and paste it here:")}</li>
     </ol>
     ${here
-      ? `<div class="sprow"><input id="spId" placeholder="Client ID (32 characters)" value="${esc(sp.clientId || '')}" spellcheck="false" autocomplete="off"><button class="btn" onclick="spLogin()">Connect with Spotify</button></div>`
-      : `<p class="note">Spotify only allows logging in from <code>${esc(SP_REDIRECT)}</code>. Open SongDrop there and set up Spotify again. The game works the same.</p>
-         <div class="sprow"><button class="btn" onclick="location.href='${SP_REDIRECT}'">Open ${esc(SP_REDIRECT)}</button></div>`}
-    ${spStatus ? `<p class="note" style="color:#ffb3bb;margin-top:1.4vh">⚠ ${esc(spStatus)}</p>` : ''}
-    <div class="sprow"><button class="btn ghost" onclick="showSpotify(false)">Close</button></div></div>`;
+      ? `<div class="sprow"><input id="spId" placeholder="${t('Client ID (32 characters)')}" value="${esc(sp.clientId || '')}" spellcheck="false" autocomplete="off"><button class="btn" onclick="spLogin()">${t('Connect with Spotify')}</button></div>`
+      : `<p class="note">${t('Spotify only allows logging in from {url}. Open SongDrop there and set up Spotify again. The game works the same.', { url: `<code>${esc(SP_REDIRECT)}</code>` })}</p>
+         <div class="sprow"><button class="btn" onclick="location.href='${SP_REDIRECT}'">${t('Open {url}', { url: esc(SP_REDIRECT) })}</button></div>`}
+    ${spStatus ? `<p class="note" style="color:#ffb3bb;margin-top:1.4vh">⚠ ${esc(tErr(spStatus))}</p>` : ''}
+    <div class="sprow"><button class="btn ghost" onclick="showSpotify(false)">${t('Close')}</button></div></div>`;
 }
 
 async function spLogin() {
@@ -949,7 +946,7 @@ function syncAudio() {
 }
 
 const es = new EventSource('/events');
-es.onmessage = e => { S = JSON.parse(e.data); endsAt = S.current?.left != null ? Date.now() + S.current.left : 0; if (!regionSynced) syncRegion(); render(); checkUpdate(); playlistStatus(); tickClock(); };
+es.onmessage = e => { S = JSON.parse(e.data); if ((S.settings.lang || 'en') !== LANG) applyLang(S.settings.lang || 'en'); endsAt = S.current?.left != null ? Date.now() + S.current.left : 0; if (!regionSynced) syncRegion(); render(); checkUpdate(); playlistStatus(); tickClock(); };
 // Round countdown, counted locally from the time left the server sent (the TV's clock may differ from the server's).
 let endsAt = 0;
 function tickClock() {

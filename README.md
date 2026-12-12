@@ -64,6 +64,9 @@ unless you switch them on. Some countries have extras, like a combined pack for 
 (up to 300 songs). The game looks up each song's original year, which takes about 3 seconds a song. One playlist at a time;
 Spotify and Apple Music playlists aren't supported.
 
+**Language:** pick English, Nederlands, 简体中文, Español, Português (Brasil), Deutsch, Français or 日本語 in
+**⚙ Settings → Language**. The TV and every phone switch together. Song titles and artists stay as they are.
+
 ## Game modes
 
 - **Classic:** one player per turn places the song in their timeline.
@@ -97,6 +100,7 @@ No packages to install: `node server.js` starts the server (`--open` opens the T
 |---|---|
 | `server.js` | Game server |
 | `host.html` / `phone.html` | TV screen / phone controller |
+| `lang.js` | Interface translations (the English text is the key; `--test` checks every language is complete) |
 | `songs.js` | Packs and how songs are combined |
 | `charts.json` | Billboard Year-End hits 1959–2026 (rebuild with `python build-songs.py`) |
 | `themes.js` | Guilty Pleasures, Movies & TV, Christmas, One-Hit Wonders, extra local and international hits |
