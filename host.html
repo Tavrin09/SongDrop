@@ -551,6 +551,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#spotify').hidden) return showSpotify(false);
   if (e.key === 'Escape' && !$('#settings').hidden) return showSettings(false);
   if (e.key === 'Escape' && !$('#help').hidden) return showHelp(false);
+  if (e.key === 'Escape' && S?.phase === 'lobby' && !S.picking && !$('#gate')) return showSettings(true); // main menu: Esc opens Settings
   if (e.key === 'Escape' && S && (S.phase === 'playing' || S.phase === 'reveal')) api('pause', {paused: !S.paused});
 });
 
