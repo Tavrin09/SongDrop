@@ -65,8 +65,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:
   <div class="cap" id="s7c" style="bottom:70px"><span class="mid">Who knows their <span class="gold">hits</span> best?</span></div></div>
 
 <div class="scene" id="s8"><div style="text-align:center"><div class="logo" id="logo"><img src="mic.svg" alt=""><span>SONG<b>DROP</b></span></div>
-  <div class="sub" id="s8b" style="margin-top:50px">The free party music game · Windows · Mac · Linux</div>
-  <div class="sub" id="s8c" style="margin-top:18px;font-size:30px;opacity:0">Created by Tavrin09</div></div></div>
+  <div class="sub" id="s8b" style="margin-top:50px">The free party music game · Windows · Mac · Linux · 8 languages</div>
+  <div class="sub" id="s8c" style="margin-top:18px;font-size:30px;opacity:0">Created by Tavrin09 · github.com/Tavrin09/SongDrop</div></div></div>
 
 <div class="flash" id="flash"></div>
 </div>
@@ -90,7 +90,7 @@ const MODES = [
   ['party', 'Party Mix', 'A surprise round, every round.', '#ffc83d'],
   ['mystery', 'Mystery', 'Underwater, sped up or backwards. Who is it?', '#ff2e88', 'mystery-phone'],
   ['duo', 'Duo', 'Team up: one guesses the year, one the artist.', '#3dff9a'],
-  ['speed', 'Showdown', 'Fastest right answer scores the most.', '#ff4d5e', 'speed-phone'],
+  ['speed', 'Showdown', 'Guess the artist or the year. Fastest scores most.', '#ff4d5e', 'speed-phone'],
 ];
 const M0 = 20.4, MD = 2.4;
 $('sm').innerHTML = MODES.map(([id, name, line, col, ph], i) => `<div class="mode" id="m${i}"><img class="shot" src="shots/${id}.jpg" alt="">${ph ? `<img class="shot ph" src="shots/${ph}.jpg" alt="">` : ''}
