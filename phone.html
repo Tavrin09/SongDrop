@@ -57,6 +57,7 @@ input:focus{border-color:var(--c)}
 .result .v{font:900 40px Unbounded;letter-spacing:-.03em}
 .result .v.ok{color:var(--good)}.result .v.no{color:var(--bad)}
 .result p{color:var(--mute);margin-top:6px}
+.result .bigyear{font:900 84px Unbounded;letter-spacing:-.04em;line-height:1.1;color:var(--gold);text-shadow:0 0 40px rgba(255,200,61,.5)}
 .wait{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:22px 0}
 .eq{display:flex;gap:5px;align-items:flex-end;height:44px;color:var(--c)}
 .eq span{width:8px;border-radius:4px;background:currentColor;animation:eq .9s ease-in-out infinite alternate}
@@ -175,7 +176,7 @@ function render(force) {
       if (type === 'tune' || type === 'mystery') { ok = r.pid === me.id; const w = S.players.find(p => p.id === r.pid); msg = ok ? t('You got it!') + ' +1' : w ? t('{name} was faster', { name: esc(w.name) }) : t('Nobody knew!'); }
       if (type === 'duo') { const tm = r.teams.find(x => x.placer === me.id || x.guessers.includes(me.id)); const n = tm ? tm.placed + !!tm.bonus : 0;
         ok = n > 0; msg = !tm ? t('You sat this one out') : n === 2 ? t('Perfect duo! +2 cards') : tm.placed ? t('Year right! +1 card') : tm.bonus ? t('Artist right! +1 bonus card') : t('Missed!'); }
-      html += `<div class="result"><div class="v ${ok ? 'ok' : 'no'}">${msg}</div>
+      html += `<div class="result"><div class="v ${ok ? 'ok' : 'no'}">${msg}</div>${c.ask === 'year' ? `<div class="bigyear">${s.year}</div>` : ''}
         <p>${esc(s.title)} · ${esc(s.artist)} · <b>${s.year}</b></p></div>
         ${type === 'speed' ? '' : myTl}`;
     } else if (type === 'duo') {

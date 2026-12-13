@@ -71,7 +71,7 @@ if (process.argv.includes('--test')) {
   assert(isCorrect(tl, 3, 2010) && !isCorrect(tl, 3, 1999));
   assert(isCorrect(tl, 1, 1990) && isCorrect(tl, 2, 1990)); // ties fit either side
   assert(isCorrect([], 0, 1960));
-  for (const year of [1957, 1990, new Date().getFullYear()]) { const ys = yearChoices({ year }); assert(ys.length === 4 && ys.includes(year) && new Set(ys).size === 4 && ys.every(y => Math.abs(y - year) <= 5 && y <= new Date().getFullYear()) && ys.join() === [...ys].sort().join(), String(ys)); }
+  for (const year of [1957, 1990, new Date().getFullYear()]) { const ys = yearChoices({ year }); assert(ys.length === 4 && ys.includes(year) && new Set(ys).size === 4 && ys.every(y => Math.abs(y - year) <= 12 && y <= new Date().getFullYear()) && ys.slice(1).every((y, i) => y - ys[i] >= 2) && ys.join() === [...ys].sort().join(), String(ys)); }
   for (const y of [1970, 1980, 1985, 2000, 2020]) assert(isCorrect(tl, sortedPos(tl, y), y));
   for (const p of PACKS) assert(p.songs.length >= 20, `${p.name} too small: ${p.songs.length}`);
   assert(SONGS.filter(s => s.title.startsWith('Old Town Road')).length === 1, 'duplicate song');
@@ -281,9 +281,15 @@ function artistChoices(song) {
 }
 
 // Showdown · Year: the real year and 3 wrong ones close to it (within 5 years, never in the future), oldest first.
+// The real year plus 3 others, 2 to 4 years apart (never whole decades off); the real year can be in any of the 4 spots.
 function yearChoices(song) {
-  const near = shuffle([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].map(d => song.year + d).filter(y => y >= 1950 && y <= new Date().getFullYear()));
-  return [song.year, ...near.slice(0, 3)].sort((a, b) => a - b);
+  const gap = () => 2 + Math.floor(Math.random() * 3), max = new Date().getFullYear();
+  for (;;) {
+    const k = Math.floor(Math.random() * 4), ys = [song.year];
+    for (let i = 0; i < k; i++) ys.unshift(ys[0] - gap());
+    for (let i = k; i < 3; i++) ys.push(ys[ys.length - 1] + gap());
+    if (ys[0] >= Math.min(1950, song.year) && ys[3] <= max) return ys;
+  }
 }
 
 function newRound() {

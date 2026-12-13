@@ -209,7 +209,8 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:10}
 .opt{display:flex;align-items:center;gap:.9em;padding:1.7vh 1.2vw;border-radius:18px;font:700 clamp(15px,1.3vw,22px) 'Bricolage Grotesque';color:#120a20;background:linear-gradient(180deg,color-mix(in srgb,var(--oc) 75%,#fff),var(--oc) 60%);box-shadow:0 5px 0 color-mix(in srgb,var(--oc) 55%,#000);transition:.4s}
 .opt i{font:900 1.25em Unbounded;font-style:normal;opacity:.65}
 .opt.dim{opacity:.2;filter:grayscale(.7)}
-.opt.win{transform:scale(1.06);outline:4px solid #fff}
+.opt.win{transform:scale(1.06);outline:4px solid #fff;box-shadow:0 0 40px rgba(255,255,255,.45)}
+.bigyear{font:900 clamp(72px,10vw,190px) Unbounded;letter-spacing:-.04em;line-height:1;margin-top:1.2vh;color:var(--gold);text-shadow:0 0 60px rgba(255,200,61,.55);animation:pop .7s .15s cubic-bezier(.3,1.6,.5,1) both}
 .locks{display:flex;flex-wrap:wrap;gap:1vh .8vw}
 .lock{display:flex;align-items:center;gap:.6em;padding:.5em 1.1em .5em .5em;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-weight:700;font-size:clamp(13px,1vw,17px);opacity:.4;transition:.3s}
 .lock .av{width:1.9em;height:1.9em}
@@ -445,7 +446,7 @@ function render(force) {
       if (type === 'classic') { good = r.ok; verdict = r.ok ? t('Nailed it!') : r.timeUp ? t("Time's up!") : t('Not quite!'); sub = r.ok ? t('{name} keeps the card.', { name: esc(me.name) }) : t('It was {x}. The card is gone.', { x: song.year }); }
       if (type === 'all') { const n = Object.values(r.per).filter(x => x.ok).length; good = n > 0; verdict = n === S.players.length ? t('Everyone got it!') : n ? t('{n} of {total} got it!', { n, total: S.players.length }) : t('Nobody got it!'); sub = t('{title} came out in {year}.', { title: esc(song.title), year: song.year }); }
       if (type === 'speed') { const best = S.players.filter(p => r.per[p.id]?.pts > 0).sort((a, b) => r.per[b.id].pts - r.per[a.id].pts)[0];
-        good = !!best; verdict = best ? `${esc(best.name)} +${r.per[best.id].pts}!` : t('Nobody scored!'); sub = c.ask === 'year' ? `${t('It was {x}.', { x: song.year })} ${esc(song.title)} · ${esc(song.artist)}` : `${t('It was {x}.', { x: esc(song[c.ask]) })} ${esc(song.title)} · ${song.year}`; }
+        good = !!best; verdict = best ? `${esc(best.name)} +${r.per[best.id].pts}!` : t('Nobody scored!'); sub = c.ask === 'year' ? `${esc(song.title)} · ${esc(song.artist)}` : `${t('It was {x}.', { x: esc(song[c.ask]) })} ${esc(song.title)} · ${song.year}`; }
       if (type === 'duo') { const n = r.teams.filter(t => t.placed || t.bonus).length; good = n > 0; verdict = n === r.teams.length ? t('Every duo scored!') : n ? t('{n} of {total} duos scored!', { n, total: r.teams.length }) : t('No duo scored!'); sub = `${esc(song.title)} · ${esc(song.artist)} · ${song.year}`; }
       if (type === 'tune' || type === 'mystery') { const w = S.players.find(p => p.id === r.pid); good = !!w; verdict = w ? t('{name} got it!', { name: esc(w.name) }) : t('Nobody knew it!'); sub = w ? t('The card goes straight into their timeline.') : t('It was {x}.', { x: esc(song[c.ask]) }); }
     }
@@ -453,7 +454,7 @@ function render(force) {
     const title = type === 'classic' ? t('<em>{name}</em>,<br>when was this hit?', { name: esc(me.name) }) : type === 'all' ? t('<em>Everybody</em>,<br>when was this hit?') : type === 'speed' ? (c.choices ? t('Stop the<br><em>clock!</em>') : t('Get<br><em>ready…</em>')) : type === 'duo' ? (c.ask === 'film' ? t('<em>Duo</em> time!<br>Year & film') : t('<em>Duo</em> time!<br>Year & artist')) : type === 'mystery' ? t("Who's behind<br><em>the disguise?</em>") : c.ask === 'film' ? t('Name that<br><em>movie or show!</em>') : t('Name that<br><em>artist!</em>');
     // Clip credit: Apple and Deezer ask for a link back to the song when their previews are used.
     const credit = spState === 'on' && spRound === c.round ? `<p class="credit">${t('Played on Spotify')}</p>` : c.preview ? `<p class="credit">${t('Clip:')} <a href="${esc(c.preview.link || '')}" target="_blank" rel="noopener">${c.preview.source === 'apple' ? 'Apple Music' : 'Deezer'}</a></p>` : '';
-    const opts = c.choices ? `<div class="opts">${c.choices.map((a, i) => `<div class="opt ${reveal ? (i === r.correct ? 'win' : 'dim') : ''}" style="--oc:${OPT[i][0]}"><i>${i + 1}</i>${esc(a)}</div>`).join('')}</div>` : '';
+    const opts = c.choices ? `<div class="opts">${c.choices.map((a, i) => `<div class="opt ${reveal ? (i === r.correct ? 'win' : 'dim') : ''}" style="--oc:${OPT[i][0]}"><i>${i + 1}</i>${esc(a)}${reveal && i === r.correct ? ' ✓' : ''}</div>`).join('')}</div>` : '';
     $('#main').innerHTML = `<section class="game">
       <div class="stage">
         <div class="deck ${reveal ? 'paused' : ''}">
@@ -464,7 +465,7 @@ function render(force) {
         <div class="info">
           <span class="badge ${type}">${esc(t(info.name))}</span>
           ${reveal
-            ? `<div class="verdict ${good ? 'ok' : 'no'}">${verdict}</div><p style="margin-top:2vh">${sub}</p>${opts}
+            ? `<div class="verdict ${good ? 'ok' : 'no'}">${verdict}</div>${c.ask === 'year' ? `<div class="bigyear">${song.year}</div>` : ''}<p style="margin-top:2vh">${sub}</p>${opts}
                <div class="actions"><button class="btn" onclick="api('next')">${t('Next song')} →</button><button class="btn ghost" id="wrongBtn" onclick="showWrong()">⚑ ${t('Something wrong?')}</button></div><div class="wrong" id="wrong" hidden></div>${credit}`
             : `<div class="eyebrow"><span class="eq"><span></span><span></span><span></span><span></span></span>${status}<span class="clock" id="clock"></span></div>
                <h1>${title}</h1>
