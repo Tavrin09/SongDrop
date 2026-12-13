@@ -411,7 +411,7 @@ function render(force) {
         <p class="tag">${t('Hear the hook. Guess the era. Build the longest timeline of hits.')}</p>
         <div class="join"><small>${t('Join on your phone')}</small><div class="joinrow">${qrHTML()}<div class="url">${esc(joinUrl.replace(/^https?:\/\//, ''))}</div></div></div>
         <div class="roster">${S.players.map(p => `<div class="chip">${av(p)}${esc(p.name)}<button class="x" title="${t('Remove {name}', { name: esc(p.name) })}" aria-label="${t('Remove {name}', { name: esc(p.name) })}" onclick="api('leave', { pid: '${p.id}' })">✕</button></div>`).join('') || `<div class="empty">${t('Waiting for players to join…')}</div>`}</div>
-        <div class="tools"><button class="btn ghost" onclick="showSettings(true)">⚙ ${t('Settings')}</button><button class="btn ghost" onclick="showHelp(true)">❔ ${t('How to play')}</button><button class="btn ghost" onclick="exitGame(this)">⏻ ${t('Exit')}</button><i class="brk"></i></div>
+        <div class="tools"><i class="brk"></i><button class="btn ghost" onclick="showSettings(true)">⚙ ${t('Settings')}</button><button class="btn ghost" onclick="showHelp(true)">❔ ${t('How to play')}</button><button class="btn ghost" onclick="exitGame(this)">⏻ ${t('Exit')}</button></div>
         <p class="madeby">${t('Created by {name}', { name: 'Tavrin09' })}</p>
       </div>
       ${allMode && S.picking ? `<div class="panel">
@@ -426,7 +426,7 @@ function render(force) {
         ${optsHTML}
         ${startHTML}
       </div>`}</section>`;
-    $('.lobby .tools').append(tuneEl);
+    $('.lobby .tools').prepend(tuneEl); // music control on its own line above the buttons
   } else if (S.phase === 'over') {
     const w = S.players.find(p => p.id === S.winner);
     const top = ranking().filter(x => x.place === 1).map(x => x.p); // more than one: a tie
