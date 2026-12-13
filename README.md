@@ -3,7 +3,7 @@
 A party music game for the TV. Hear a 30-second clip, guess the year, and build the longest timeline of hits.
 Everyone plays on their own phone, with no app or account needed. Over 14,000 hits, from the 1950s to now.
 
-**[⬇ Download SongDrop (zip)](https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip)** · Windows, Mac and Linux · [all versions](https://github.com/Tavrin09/SongDrop/releases)
+**[⬇ Download SongDrop (zip)](https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip)** · Windows, Mac and Linux · [all versions](https://github.com/Tavrin09/SongDrop/releases) · **[FAQ](FAQ.md)**
 
 ![SongDrop lobby on the TV](docs/screenshots/tv-lobby.png)
 
@@ -88,6 +88,9 @@ Each round has 60 seconds. After the answer the next song starts by itself after
   (redirect URIs `http://127.0.0.1:3000/` and `http://127.0.0.1:3001/`).
 
 ## Problems?
+
+See the **[FAQ](FAQ.md)** for how to run SongDrop and what to do when you hear no sound.
+
 
 - **Phones can't connect:** same Wi-Fi? (Guest/office Wi-Fi often blocks it; a phone hotspot works.) Allow Node.js through the firewall.
   Wrong address on the TV (a VPN or virtual network)? Pick the right one in **⚙ Settings → Network**.
