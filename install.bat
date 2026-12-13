@@ -33,10 +33,14 @@ if errorlevel 8 (
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$s = New-Object -ComObject WScript.Shell; foreach ($d in [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs')) {" ^
   "$l = $s.CreateShortcut((Join-Path $d 'SongDrop.lnk')); $l.TargetPath = '%DEST%\start.bat'; $l.WorkingDirectory = '%DEST%';" ^
-  "$l.WindowStyle = 7; $l.IconLocation = '%DEST%\songdrop.ico'; $l.Description = 'SongDrop party music game'; $l.Save() }"
+  "$l.WindowStyle = 7; $l.IconLocation = '%DEST%\songdrop.ico'; $l.Description = 'SongDrop party music game'; $l.Save() }" ^
+  "$u = $s.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Uninstall SongDrop.lnk')); $u.TargetPath = '%DEST%\uninstall.bat';" ^
+  "$u.WorkingDirectory = '%DEST%'; $u.Description = 'Remove SongDrop'; $u.Save()"
 
 echo.
 echo   Done. Start SongDrop from the desktop or the Start menu.
+echo   SongDrop is installed in %DEST%
+echo   To remove it: Start menu, "Uninstall SongDrop" (or uninstall.bat in that folder).
 echo   The first time, Windows may ask to allow network access: click Allow (private networks), so phones can join.
 echo.
 choice /m "  Start SongDrop now"

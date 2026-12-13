@@ -2,6 +2,7 @@
 
 - [How do I run this app?](#how-do-i-run-this-app)
 - [It shows a song is playing but I don't hear anything, what do I do?](#it-shows-a-song-is-playing-but-i-dont-hear-anything-what-do-i-do)
+- [How do I remove SongDrop again?](#how-do-i-remove-songdrop-again)
 
 ## How do I run this app?
 
@@ -42,3 +43,26 @@ Go through these in order; most of the time it's one of the first three.
 6. **No menu music either?** The 🔊 button in the main menu mutes only the menu music, not the songs in the game. If you hear neither, it's the volume or output (step 2).
 
 Still nothing? Close the TV window, start SongDrop again and click the TV screen once before you start a game.
+
+## How do I remove SongDrop again?
+
+**Windows, installed with `install.bat`:** open the Start menu and click **Uninstall SongDrop**
+(or double-click `uninstall.bat` in the install folder). It asks first, then removes:
+
+| What | Where |
+|---|---|
+| The game, your song fixes and imported playlist | `%LOCALAPPDATA%\Programs\SongDrop` |
+| The TV window's settings (Spotify login, region, language) | `%LOCALAPPDATA%\SongDrop` |
+| The shortcuts | Desktop and Start menu |
+
+To look at the install folder yourself: press **Windows key + R**, paste `%LOCALAPPDATA%\Programs\SongDrop` and press Enter.
+
+**Windows without installing (`start.bat`), Mac and Linux:** nothing is installed. Delete the unzipped SongDrop folder.
+To also remove the TV window's settings, delete this folder:
+
+- Windows: `%LOCALAPPDATA%\SongDrop`
+- Mac: `~/Library/Application Support/SongDrop`
+- Linux: `~/.local/share/SongDrop`
+
+**Node.js** stays installed, because other programs may use it. Remove it like any other app if you don't need it
+(Windows: **Settings → Apps → Installed apps → Node.js → Uninstall**).

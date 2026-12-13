@@ -8,7 +8,7 @@ echo   including your song fixes and imported playlist. This can't be undone.
 echo.
 choice /m "  Uninstall SongDrop"
 if errorlevel 2 exit /b 0
-del "%USERPROFILE%\Desktop\SongDrop.lnk" "%APPDATA%\Microsoft\Windows\Start Menu\Programs\SongDrop.lnk" 2>nul
+del "%USERPROFILE%\Desktop\SongDrop.lnk" "%APPDATA%\Microsoft\Windows\Start Menu\Programs\SongDrop.lnk" "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Uninstall SongDrop.lnk" 2>nul
 powershell -NoProfile -Command "Remove-Item -LiteralPath ([Environment]::GetFolderPath('Desktop') + '\SongDrop.lnk') -ErrorAction SilentlyContinue"
 rmdir /s /q "%LOCALAPPDATA%\SongDrop" 2>nul
 echo   SongDrop removed.
