@@ -3,7 +3,7 @@
 A party music game for the TV. Hear a 30-second clip, guess the year, and build the longest timeline of hits.
 Everyone plays on their own phone, with no app or account needed. Over 14,000 hits, from the 1950s to now.
 
-**[⬇ Download SongDrop (zip)](https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip)** · Windows, Mac and Linux · [all versions](https://github.com/Tavrin09/SongDrop/releases) · **[FAQ](FAQ.md)**
+**[⬇ Download SongDrop (zip)](https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip)** · Windows, Mac and Linux · [all versions](https://github.com/Tavrin09/SongDrop/releases) · **[FAQ](FAQ.md)** · **[Website](https://tavrin09.github.io/SongDrop/)**
 
 ![SongDrop lobby on the TV](docs/screenshots/tv-lobby.png)
 
