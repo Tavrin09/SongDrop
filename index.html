@@ -17,7 +17,7 @@
 html{scroll-behavior:smooth}
 body{background:var(--night);color:var(--ink);font:400 18px/1.6 'Bricolage Grotesque',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--cyan)}
-img,video{display:block;max-width:100%}
+img,video{display:block;max-width:100%;height:auto}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
 .wrap{width:min(1180px,100% - 48px);margin-inline:auto}
 h1,h2,h3{font-family:Unbounded,sans-serif;line-height:1.05;letter-spacing:-.03em}
@@ -71,6 +71,7 @@ p.lead{color:var(--mute);font-size:clamp(18px,1.6vw,21px);max-width:58ch;margin-
 /* screens */
 .screens{background:var(--plum)}
 .shots{display:grid;grid-template-columns:2.6fr 1fr;gap:clamp(16px,2.4vw,28px);margin-top:48px;align-items:end}
+.shots figure{min-width:0}
 .shots figure img{border-radius:18px;border:1px solid var(--line)}
 .shots figcaption{color:var(--mute);font-size:15px;margin-top:10px}
 .shots .tall img{border-radius:26px}
