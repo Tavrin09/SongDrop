@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SongDrop, the free party music game for your TV</title>
+<meta name="description" content="Hear a clip, guess the year, build the longest timeline of hits. Everyone plays on their own phone. Free for Windows, Mac and Linux.">
+<meta property="og:title" content="SongDrop, the free party music game for your TV">
+<meta property="og:description" content="Hear a clip, guess the year, build the longest timeline of hits. Everyone plays on their own phone.">
+<meta property="og:image" content="https://tavrin09.github.io/SongDrop/img/tv-lobby.jpg">
+<link rel="icon" href="img/mic.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--night:#07040f;--plum:#1a0f33;--ink:#f4efff;--mute:#a69cc2;--pink:#ff2e88;--cyan:#21e6ff;--gold:#ffc83d;--line:rgba(244,239,255,.12)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--night);color:var(--ink);font:400 18px/1.6 'Bricolage Grotesque',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--cyan)}
+img,video{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1180px,100% - 48px);margin-inline:auto}
+h1,h2,h3{font-family:Unbounded,sans-serif;line-height:1.05;letter-spacing:-.03em}
+h2{font-size:clamp(30px,4.4vw,54px);font-weight:900;max-width:16ch}
+section{padding:clamp(72px,10vw,128px) 0}
+p.lead{color:var(--mute);font-size:clamp(18px,1.6vw,21px);max-width:58ch;margin-top:18px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:clamp(28px,4vw,44px) 0 clamp(64px,9vw,110px);
+  background:radial-gradient(900px 600px at 8% -10%,#4a1c99 0,transparent 60%),radial-gradient(800px 600px at 105% 110%,#8a1450 0,transparent 55%),var(--night)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font:900 22px Unbounded;text-decoration:none;color:var(--ink);letter-spacing:-.03em}
+.brand img{width:30px}.brand b{color:var(--gold)}
+.nav nav{display:flex;gap:26px;font-weight:600}
+.nav nav a{color:var(--ink);text-decoration:none;opacity:.8}.nav nav a:hover{opacity:1}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,5vw,72px);align-items:center;margin-top:clamp(48px,8vw,96px)}
+.hero h1{font-size:clamp(46px,7.4vw,104px);font-weight:900}
+.hero h1 span{display:block}
+.hero h1 .y{color:var(--gold)}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:999px;font:800 17px 'Bricolage Grotesque';text-decoration:none;color:var(--night);background:var(--gold);box-shadow:0 5px 0 #b8861a}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b8861a}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.ghost:active{box-shadow:inset 0 0 0 2px var(--line);transform:none}
+.small{color:var(--mute);font-size:15px;margin-top:16px}
+
+/* the timeline: the signature element */
+.timeline{position:relative;display:grid;gap:14px;padding-left:34px}
+.timeline::before{content:"";position:absolute;left:10px;top:8px;bottom:8px;width:3px;border-radius:3px;background:linear-gradient(var(--cyan),var(--pink))}
+.card{position:relative;display:flex;align-items:center;gap:22px;padding:16px 22px;border-radius:18px;background:rgba(26,15,51,.85);border:1px solid var(--line)}
+.card::before{content:"";position:absolute;left:-30px;top:50%;width:13px;height:13px;margin-top:-6.5px;border-radius:50%;background:var(--night);border:3px solid var(--cyan)}
+.card .yr{font:900 34px Unbounded;letter-spacing:-.04em;min-width:3.3ch}
+.card .t{font-weight:800;line-height:1.25}.card .a{color:var(--mute);font-size:15px}
+.card.drop{background:linear-gradient(135deg,#ff2e88,#ff6a3d);border-color:transparent;box-shadow:0 18px 50px rgba(255,46,136,.35);animation:drop 1s .5s cubic-bezier(.3,1.5,.5,1) both}
+.card.drop::before{border-color:var(--gold);background:var(--gold)}
+.card.drop .a{color:rgba(255,255,255,.85)}
+@keyframes drop{from{opacity:0;transform:translate(60px,-70px) rotate(6deg)}to{opacity:1;transform:none}}
+
+/* trailer */
+.trailer{padding-top:0}
+.trailer video{width:100%;border-radius:22px;border:1px solid var(--line);background:#000;aspect-ratio:16/9}
+
+/* how a round works: a real sequence */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,40px);margin-top:48px;counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;border-top:3px solid var(--pink);padding-top:22px}
+.steps li:nth-child(2){border-color:var(--cyan)}.steps li:nth-child(3){border-color:var(--gold)}
+.steps li::before{content:counter(s);font:900 54px Unbounded;line-height:1;display:block;margin-bottom:14px;color:var(--ink);opacity:.9}
+.steps h3{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-bottom:8px}
+.steps p{color:var(--mute)}
+
+/* screens */
+.screens{background:var(--plum)}
+.shots{display:grid;grid-template-columns:2.6fr 1fr;gap:clamp(16px,2.4vw,28px);margin-top:48px;align-items:end}
+.shots figure img{border-radius:18px;border:1px solid var(--line)}
+.shots figcaption{color:var(--mute);font-size:15px;margin-top:10px}
+.shots .tall img{border-radius:26px}
+
+/* modes */
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:0 clamp(28px,5vw,72px);margin-top:44px}
+.mode{padding:22px 0;border-bottom:1px solid var(--line)}
+.mode h3{font-size:21px;font-weight:600;letter-spacing:-.02em}
+.mode p{color:var(--mute);margin-top:4px}
+.extras{margin-top:40px;color:var(--mute);max-width:70ch}
+.extras strong{color:var(--ink)}
+
+/* music note */
+.note{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start;padding:clamp(28px,4vw,44px);border-radius:24px;background:linear-gradient(135deg,rgba(33,230,255,.1),rgba(255,46,136,.1));border:1px solid var(--line)}
+.note .icon{font-size:44px;line-height:1}
+.note h2{font-size:clamp(26px,3vw,36px);max-width:none}
+.note p{color:var(--mute);margin-top:12px;max-width:72ch}
+.music{padding-top:0}
+
+/* download */
+.download{background:var(--plum)}
+.sys{width:100%;border-collapse:collapse;margin-top:40px;font-size:17px}
+.sys th,.sys td{text-align:left;padding:16px 18px 16px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.sys th{font-weight:800;white-space:nowrap}
+.sys thead th{color:var(--mute);font-weight:600}
+code{font:600 .92em ui-monospace,Consolas,monospace;background:rgba(244,239,255,.08);padding:2px 7px;border-radius:6px}
+.download .cta{margin-top:30px}
+
+/* faq */
+details{border-bottom:1px solid var(--line);padding:20px 0}
+summary{cursor:pointer;font-weight:800;font-size:19px;list-style:none;display:flex;justify-content:space-between;gap:20px}
+summary::after{content:"+";font:600 26px Unbounded;line-height:1;color:var(--gold);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p,details ol{color:var(--mute);margin-top:12px;max-width:72ch}
+details ol{padding-left:22px}details li{margin:6px 0}
+.faq-list{margin-top:36px;max-width:860px}
+
+footer{padding:48px 0 60px;color:var(--mute);font-size:15px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+
+@media (max-width:900px){
+  .hero-grid,.shots{grid-template-columns:1fr}
+  .shots .tall{max-width:300px}
+  .steps,.modes{grid-template-columns:1fr}
+  .nav nav{display:none}
+  .sys thead{display:none}.sys tr{display:block;border-bottom:1px solid var(--line);padding:12px 0}
+  .sys th,.sys td{display:block;border:0;padding:4px 0}
+  .note{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="nav">
+      <a class="brand" href="#"><img src="img/mic.svg" alt=""><span>SONG<b>DROP</b></span></a>
+      <nav aria-label="Sections"><a href="#how">How it works</a><a href="#modes">Game modes</a><a href="#faq">FAQ</a><a href="https://github.com/Tavrin09/SongDrop">GitHub</a></nav>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <h1><span>Hear the hook.</span><span>Guess the</span><span class="y">year.</span></h1>
+        <p class="lead">SongDrop is a free party music game for your TV. A clip plays, everyone guesses on their own phone, and the best ear builds the longest timeline of hits.</p>
+        <div class="cta">
+          <a class="btn" href="https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip">⬇ Download SongDrop</a>
+          <a class="btn ghost" href="#trailer">▶ Watch the trailer</a>
+        </div>
+        <p class="small">Free for Windows, Mac and Linux. Phones join with a QR code, no app needed.</p>
+      </div>
+      <div class="timeline" aria-label="Example timeline">
+        <div class="card"><span class="yr">1966</span><div><div class="t">Good Vibrations</div><div class="a">The Beach Boys</div></div></div>
+        <div class="card"><span class="yr">1983</span><div><div class="t">Billie Jean</div><div class="a">Michael Jackson</div></div></div>
+        <div class="card drop"><span class="yr">1997</span><div><div class="t">Bitter Sweet Symphony</div><div class="a">The Verve</div></div></div>
+        <div class="card"><span class="yr">2011</span><div><div class="t">Rolling in the Deep</div><div class="a">Adele</div></div></div>
+        <div class="card"><span class="yr">2023</span><div><div class="t">Flowers</div><div class="a">Miley Cyrus</div></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="trailer" id="trailer" aria-label="Trailer">
+    <div class="wrap">
+      <video controls preload="none" poster="img/trailer-poster.jpg" playsinline>
+        <source src="img/trailer.mp4" type="video/mp4">
+        Your browser can't play this video. <a href="img/trailer.mp4">Download the trailer</a>.
+      </video>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>One TV, everyone's phone</h2>
+      <p class="lead">Run SongDrop on the computer connected to the TV. Everyone else just needs a phone on the same Wi-Fi.</p>
+      <ol class="steps">
+        <li><h3>Scan and join</h3><p>Players scan the QR code on the TV and type a name. Up to 12 players, no account.</p></li>
+        <li><h3>Listen</h3><p>A 30-second clip plays on the TV. When did it come out? Earlier or later than the songs you already have?</p></li>
+        <li><h3>Drop it in</h3><p>Tap the spot in your timeline on your phone. Right? You keep the card. First to the card goal wins.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="screens" aria-label="Screenshots">
+    <div class="wrap">
+      <h2>What it looks like</h2>
+      <div class="shots">
+        <figure><img src="img/tv-round.jpg" alt="A round on the TV: the record spins while a player places the song" loading="lazy" width="1920" height="1080"><figcaption>The TV during a round</figcaption></figure>
+        <figure class="tall"><img src="img/phone.jpg" alt="The phone controller with a timeline of song cards" loading="lazy"><figcaption>Your phone is the controller</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="modes">
+    <div class="wrap">
+      <h2>Six ways to play</h2>
+      <div class="modes">
+        <div class="mode"><h3>Classic</h3><p>Take turns placing a song in your own timeline. Get it right to keep the card.</p></div>
+        <div class="mode"><h3>All In</h3><p>Like Classic, but everyone plays at the same time.</p></div>
+        <div class="mode"><h3>Party Mix</h3><p>A surprise every round: All In, Name That Tune or Mystery.</p></div>
+        <div class="mode"><h3>Mystery</h3><p>The song is disguised: underwater, sped up, slowed down or backwards. Who is it?</p></div>
+        <div class="mode"><h3>Duo</h3><p>Play in pairs. One places the year, the other names the artist.</p></div>
+        <div class="mode"><h3>Showdown</h3><p>Guess the artist or the year. The faster you answer, the more points.</p></div>
+      </div>
+      <p class="extras"><strong>10,000+ hits</strong> from 1957 to now, in packs like the 80s, Guilty Pleasures, Movies &amp; TV and Christmas. Plus local hits for 37 countries, your own Deezer playlist as a pack, and the whole game in 8 languages.</p>
+    </div>
+  </section>
+
+  <section class="music" aria-label="About the music">
+    <div class="wrap">
+      <div class="note">
+        <div class="icon" aria-hidden="true">🎧</div>
+        <div>
+          <h2>Where the music comes from</h2>
+          <p>SongDrop doesn't include or download any songs. It plays the official 30-second previews that Apple Music and Deezer offer publicly, streamed straight from their servers. With Spotify Premium you can play full songs from your own account instead. Nothing is stored or sold.</p>
+          <p>SongDrop is a free fan project and isn't affiliated with Apple, Deezer or Spotify. All songs belong to their artists and labels.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="download" id="download">
+    <div class="wrap">
+      <h2>Get SongDrop</h2>
+      <p class="lead">You need <a href="https://nodejs.org">Node.js</a> (free, the LTS version) and internet for the music. Download the zip, unzip it, then:</p>
+      <table class="sys">
+        <thead><tr><th>System</th><th>The first time</th><th>After that</th></tr></thead>
+        <tbody>
+          <tr><th>Windows</th><td>Double-click <code>install.bat</code>. It offers to install Node.js for you.</td><td>Open <strong>SongDrop</strong> from the desktop or Start menu</td></tr>
+          <tr><th>Mac</th><td>Install Node.js, then right-click <code>mac/start.command</code> and choose <strong>Open</strong></td><td>Double-click <code>mac/start.command</code></td></tr>
+          <tr><th>Linux</th><td>Install Node.js, then run <code>sh linux/start.sh</code></td><td>The same</td></tr>
+        </tbody>
+      </table>
+      <div class="cta">
+        <a class="btn" href="https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip">⬇ Download SongDrop</a>
+        <a class="btn ghost" href="https://github.com/Tavrin09/SongDrop">View on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <div class="faq-list">
+        <details>
+          <summary>A song is playing, but I don't hear anything</summary>
+          <ol>
+            <li>Click the TV screen once. Browsers only play sound after a click on the page.</li>
+            <li>Check the computer's volume and where the sound goes (TV over HDMI, speaker, headphones).</li>
+            <li>Check the internet connection. The music streams live.</li>
+            <li>Press <strong>⚑ No sound?</strong> on the TV to try another clip, or <strong>Skip song</strong>.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Phones can't connect</summary>
+          <p>Make sure the phones are on the same Wi-Fi as the computer, and allow Node.js through the firewall when asked. Guest and office Wi-Fi often block it; a phone hotspot works. Still the wrong address on the TV? Pick the right network in <strong>⚙ Settings → Network</strong>.</p>
+        </details>
+        <details>
+          <summary>Can I play it in the browser without downloading?</summary>
+          <p>Not yet. The game runs a small server on your own computer that keeps the score and talks to the phones over your Wi-Fi. That's why it's free and needs no account.</p>
+        </details>
+        <details>
+          <summary>How do I remove it again?</summary>
+          <p>On Windows, open the Start menu and click <strong>Uninstall SongDrop</strong>. On Mac and Linux, delete the unzipped folder. The <a href="https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md#how-do-i-remove-songdrop-again">full FAQ</a> lists every folder.</p>
+        </details>
+      </div>
+      <p class="small" style="margin-top:28px">More answers in the <a href="https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md">FAQ on GitHub</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span>Created by Tavrin09</span><a href="https://github.com/Tavrin09/SongDrop">github.com/Tavrin09/SongDrop</a></div>
+</footer>
+</body>
+</html>
