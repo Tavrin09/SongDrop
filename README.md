@@ -34,7 +34,7 @@ Phones and computer must be on the **same Wi-Fi**. **Esc** or **☰ Menu** on th
 
 ## Install
 
-▶ **[Watch how to install it on Windows](docs/videos/SongDrop-install.mp4)** (37 s video: download, unzip, double-click `install.bat`, press **Y** twice, play).
+▶ **[Watch how to install it on Windows](https://tavrin09.github.io/SongDrop/#install)** (37 s video: download, unzip, double-click `install.bat`, press **Y** twice, play) · [download the video](https://github.com/Tavrin09/SongDrop/raw/main/docs/videos/SongDrop-install.mp4)
 
 You need [Node.js](https://nodejs.org) (LTS) and internet for the music. [Download the zip](https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip), unzip it, then:
 
