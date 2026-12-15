@@ -35,6 +35,9 @@ p.lead{color:var(--mute);font-size:clamp(18px,1.6vw,21px);max-width:58ch;margin-
 .nav nav a{color:var(--ink);text-decoration:none;opacity:.8}.nav nav a:hover{opacity:1}
 .nav nav{margin-left:auto}
 .star{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-weight:800;text-decoration:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.lang{font:600 15px 'Bricolage Grotesque';color:var(--ink);background:transparent;border:0;box-shadow:inset 0 0 0 2px var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}
+.lang option{background:var(--plum)}
+.nav{flex-wrap:wrap}
 .star:hover{box-shadow:inset 0 0 0 2px var(--gold)}
 [data-stars]{font-weight:600;color:var(--mute);padding-left:8px;border-left:1px solid var(--line)}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,5vw,72px);align-items:center;margin-top:clamp(48px,8vw,96px)}
@@ -134,18 +137,19 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
   <div class="wrap">
     <div class="nav">
       <a class="brand" href="#"><img src="img/mic.svg" alt=""><span>SONG<b>DROP</b></span></a>
-      <nav aria-label="Sections"><a href="#how">How it works</a><a href="#modes">Game modes</a><a href="#faq">FAQ</a></nav>
-      <a class="star" href="https://github.com/Tavrin09/SongDrop" aria-label="Star SongDrop on GitHub">★ Star<span data-stars hidden></span></a>
+      <nav aria-label="Sections"><a href="#how" data-t>How it works</a><a href="#modes" data-t>Game modes</a><a href="#faq" data-t>FAQ</a></nav>
+      <select id="lang" class="lang" aria-label="Language"></select>
+      <a class="star" href="https://github.com/Tavrin09/SongDrop" aria-label="Star SongDrop on GitHub"><span data-t>★ Star</span><span data-stars hidden></span></a>
     </div>
     <div class="hero-grid">
       <div>
-        <h1><span>Hear the hook.</span><span>Guess the</span><span class="y">year.</span></h1>
-        <p class="lead">SongDrop is a free party music game for your TV. A clip plays, everyone guesses on their own phone, and the best ear builds the longest timeline of hits.</p>
+        <h1 data-t><span>Hear the hook.</span><span>Guess the</span><span class="y">year.</span></h1>
+        <p class="lead" data-t>SongDrop is a free party music game for your TV. A clip plays, everyone guesses on their own phone, and the best ear builds the longest timeline of hits.</p>
         <div class="cta">
-          <a class="btn" href="https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip">⬇ Download SongDrop</a>
-          <a class="btn ghost" href="#trailer">▶ Watch the trailer</a>
+          <a class="btn" href="https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip" data-t>⬇ Download SongDrop</a>
+          <a class="btn ghost" href="#trailer" data-t>▶ Watch the trailer</a>
         </div>
-        <p class="small">Free for Windows, Mac and Linux. Phones join with a QR code, no app needed.</p>
+        <p class="small" data-t>Free for Windows, Mac and Linux. Phones join with a QR code, no app needed.</p>
       </div>
       <div class="timeline" aria-label="Example timeline">
         <div class="card"><span class="yr">1966</span><div><div class="t">Good Vibrations</div><div class="a">The Beach Boys</div></div></div>
@@ -170,8 +174,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 
   <section id="how">
     <div class="wrap">
-      <h2>One TV, everyone's phone</h2>
-      <p class="lead">Run SongDrop on the computer connected to the TV. Everyone else just needs a phone on the same Wi-Fi.</p>
+      <h2 data-t>One TV, everyone's phone</h2>
+      <p class="lead" data-t>Run SongDrop on the computer connected to the TV. Everyone else just needs a phone on the same Wi-Fi.</p>
       <ol class="steps">
         <li><h3>Scan and join</h3><p>Players scan the QR code on the TV and type a name. Up to 12 players, no account.</p></li>
         <li><h3>Listen</h3><p>A 30-second clip plays on the TV. When did it come out? Earlier or later than the songs you already have?</p></li>
@@ -182,26 +186,26 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 
   <section class="screens" aria-label="Screenshots">
     <div class="wrap">
-      <h2>What it looks like</h2>
+      <h2 data-t>What it looks like</h2>
       <div class="shots">
-        <figure><img src="img/tv-round.jpg" alt="A round on the TV: the record spins while a player places the song" loading="lazy" width="1920" height="1080"><figcaption>The TV during a round</figcaption></figure>
-        <figure class="tall"><img src="img/phone.jpg" alt="The phone controller with a timeline of song cards" loading="lazy"><figcaption>Your phone is the controller</figcaption></figure>
+        <figure><img src="img/tv-round.jpg" alt="A round on the TV: the record spins while a player places the song" loading="lazy" width="1920" height="1080"><figcaption data-t>The TV during a round</figcaption></figure>
+        <figure class="tall"><img src="img/phone.jpg" alt="The phone controller with a timeline of song cards" loading="lazy"><figcaption data-t>Your phone is the controller</figcaption></figure>
       </div>
     </div>
   </section>
 
   <section id="modes">
     <div class="wrap">
-      <h2>Six ways to play</h2>
+      <h2 data-t>Six ways to play</h2>
       <div class="modes">
-        <div class="mode"><h3>Classic</h3><p>Take turns placing a song in your own timeline. Get it right to keep the card.</p></div>
-        <div class="mode"><h3>All In</h3><p>Like Classic, but everyone plays at the same time.</p></div>
-        <div class="mode"><h3>Party Mix</h3><p>A surprise every round: All In, Name That Tune or Mystery.</p></div>
-        <div class="mode"><h3>Mystery</h3><p>The song is disguised: underwater, sped up, slowed down or backwards. Who is it?</p></div>
-        <div class="mode"><h3>Duo</h3><p>Play in pairs. One places the year, the other names the artist.</p></div>
-        <div class="mode"><h3>Showdown</h3><p>Guess the artist or the year. The faster you answer, the more points.</p></div>
+        <div class="mode"><h3 data-t>Classic</h3><p data-t>Take turns placing a song in your own timeline. Get it right to keep the card.</p></div>
+        <div class="mode"><h3 data-t>All In</h3><p data-t>Like Classic, but everyone plays at the same time.</p></div>
+        <div class="mode"><h3 data-t>Party Mix</h3><p data-t>A surprise every round: All In, Name That Tune or Mystery.</p></div>
+        <div class="mode"><h3 data-t>Mystery</h3><p data-t>The song is disguised: underwater, sped up, slowed down or backwards. Who is it?</p></div>
+        <div class="mode"><h3 data-t>Duo</h3><p data-t>Play in pairs. One places the year, the other names the artist.</p></div>
+        <div class="mode"><h3 data-t>Showdown</h3><p data-t>Guess the artist or the year. The faster you answer, the more points.</p></div>
       </div>
-      <p class="extras"><strong>10,000+ hits</strong> from 1957 to now, in packs like the 80s, Guilty Pleasures, Movies &amp; TV and Christmas. Plus local hits for 37 countries, your own Deezer playlist as a pack, and the whole game in 8 languages.</p>
+      <p class="extras" data-t><strong>10,000+ hits</strong> from 1957 to now, in packs like the 80s, Guilty Pleasures, Movies &amp; TV and Christmas. Plus local hits for 37 countries, your own Deezer playlist as a pack, and the whole game in 8 languages.</p>
     </div>
   </section>
 
@@ -210,9 +214,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
       <div class="note">
         <div class="icon" aria-hidden="true">🎧</div>
         <div>
-          <h2>Where the music comes from</h2>
-          <p>SongDrop doesn't include or download any songs. It plays the official 30-second previews that Apple Music and Deezer offer publicly, streamed straight from their servers. With Spotify Premium you can play full songs from your own account instead. Nothing is stored or sold.</p>
-          <p>SongDrop is a free fan project and isn't affiliated with Apple, Deezer or Spotify. All songs belong to their artists and labels.</p>
+          <h2 data-t>Where the music comes from</h2>
+          <p data-t>SongDrop doesn't include or download any songs. It plays the official 30-second previews that Apple Music and Deezer offer publicly, streamed straight from their servers. With Spotify Premium you can play full songs from your own account instead. Nothing is stored or sold.</p>
+          <p data-t>SongDrop is a free fan project and isn't affiliated with Apple, Deezer or Spotify. All songs belong to their artists and labels.</p>
         </div>
       </div>
     </div>
@@ -220,51 +224,51 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 
   <section class="download" id="download">
     <div class="wrap">
-      <h2>Get SongDrop</h2>
-      <p class="lead">You need <a href="https://nodejs.org">Node.js</a> (free, the LTS version) and internet for the music. Download the zip, unzip it, then:</p>
+      <h2 data-t>Get SongDrop</h2>
+      <p class="lead" data-t>You need <a href="https://nodejs.org">Node.js</a> (free, the LTS version) and internet for the music. Download the zip, unzip it, then:</p>
       <table class="sys">
-        <thead><tr><th>System</th><th>The first time</th><th>After that</th></tr></thead>
+        <thead><tr><th data-t>System</th><th data-t>The first time</th><th data-t>After that</th></tr></thead>
         <tbody>
-          <tr><th>Windows</th><td>Double-click <code>install.bat</code>. It offers to install Node.js for you.</td><td>Open <strong>SongDrop</strong> from the desktop or Start menu</td></tr>
-          <tr><th>Mac</th><td>Install Node.js, then right-click <code>mac/start.command</code> and choose <strong>Open</strong></td><td>Double-click <code>mac/start.command</code></td></tr>
-          <tr><th>Linux</th><td>Install Node.js, then run <code>sh linux/start.sh</code></td><td>The same</td></tr>
+          <tr><th data-t>Windows</th><td data-t>Double-click <code>install.bat</code>. It offers to install Node.js for you.</td><td data-t>Open <strong>SongDrop</strong> from the desktop or Start menu</td></tr>
+          <tr><th data-t>Mac</th><td data-t>Install Node.js, then right-click <code>mac/start.command</code> and choose <strong>Open</strong></td><td data-t>Double-click <code>mac/start.command</code></td></tr>
+          <tr><th data-t>Linux</th><td data-t>Install Node.js, then run <code>sh linux/start.sh</code></td><td data-t>The same</td></tr>
         </tbody>
       </table>
       <div class="cta">
-        <a class="btn" href="https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip">⬇ Download SongDrop</a>
-        <a class="btn ghost" href="https://github.com/Tavrin09/SongDrop">★ Star on GitHub<span data-stars hidden></span></a>
+        <a class="btn" href="https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip" data-t>⬇ Download SongDrop</a>
+        <a class="btn ghost" href="https://github.com/Tavrin09/SongDrop"><span data-t>★ Star on GitHub</span><span data-stars hidden></span></a>
       </div>
-      <p class="small">Enjoying SongDrop? A star on GitHub is free and helps other people find it.</p>
+      <p class="small" data-t>Enjoying SongDrop? A star on GitHub is free and helps other people find it.</p>
     </div>
   </section>
 
   <section id="faq">
     <div class="wrap">
-      <h2>Questions</h2>
+      <h2 data-t>Questions</h2>
       <div class="faq-list">
         <details>
-          <summary>A song is playing, but I don't hear anything</summary>
+          <summary data-t>A song is playing, but I don't hear anything</summary>
           <ol>
-            <li>Click the TV screen once. Browsers only play sound after a click on the page.</li>
-            <li>Check the computer's volume and where the sound goes (TV over HDMI, speaker, headphones).</li>
-            <li>Check the internet connection. The music streams live.</li>
-            <li>Press <strong>⚑ No sound?</strong> on the TV to try another clip, or <strong>Skip song</strong>.</li>
+            <li data-t>Click the TV screen once. Browsers only play sound after a click on the page.</li>
+            <li data-t>Check the computer's volume and where the sound goes (TV over HDMI, speaker, headphones).</li>
+            <li data-t>Check the internet connection. The music streams live.</li>
+            <li data-t>Press <strong>⚑ No sound?</strong> on the TV to try another clip, or <strong>Skip song</strong>.</li>
           </ol>
         </details>
         <details>
-          <summary>Phones can't connect</summary>
-          <p>Make sure the phones are on the same Wi-Fi as the computer, and allow Node.js through the firewall when asked. Guest and office Wi-Fi often block it; a phone hotspot works. Still the wrong address on the TV? Pick the right network in <strong>⚙ Settings → Network</strong>.</p>
+          <summary data-t>Phones can't connect</summary>
+          <p data-t>Make sure the phones are on the same Wi-Fi as the computer, and allow Node.js through the firewall when asked. Guest and office Wi-Fi often block it; a phone hotspot works. Still the wrong address on the TV? Pick the right network in <strong>⚙ Settings → Network</strong>.</p>
         </details>
         <details>
-          <summary>Can I play it in the browser without downloading?</summary>
-          <p>Not yet. The game runs a small server on your own computer that keeps the score and talks to the phones over your Wi-Fi. That's why it's free and needs no account.</p>
+          <summary data-t>Can I play it in the browser without downloading?</summary>
+          <p data-t>Not yet. The game runs a small server on your own computer that keeps the score and talks to the phones over your Wi-Fi. That's why it's free and needs no account.</p>
         </details>
         <details>
-          <summary>How do I remove it again?</summary>
-          <p>On Windows, open the Start menu and click <strong>Uninstall SongDrop</strong>. On Mac and Linux, delete the unzipped folder. The <a href="https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md#how-do-i-remove-songdrop-again">full FAQ</a> lists every folder.</p>
+          <summary data-t>How do I remove it again?</summary>
+          <p data-t>On Windows, open the Start menu and click <strong>Uninstall SongDrop</strong>. On Mac and Linux, delete the unzipped folder. The <a href="https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md#how-do-i-remove-songdrop-again">full FAQ</a> lists every folder.</p>
         </details>
       </div>
-      <p class="small" style="margin-top:28px">More answers in the <a href="https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md">FAQ on GitHub</a>.</p>
+      <p class="small" style="margin-top:28px" data-t>More answers in the <a href="https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md">FAQ on GitHub</a>.</p>
     </div>
   </section>
 </main>
@@ -277,6 +281,284 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 fetch('https://api.github.com/repos/Tavrin09/SongDrop').then(r => r.ok ? r.json() : Promise.reject())
   .then(d => d.stargazers_count > 0 && document.querySelectorAll('[data-stars]').forEach(e => { e.textContent = d.stargazers_count.toLocaleString('en'); e.hidden = false; }))
   .catch(() => {});
+</script>
+<script>
+// Site language: English is the page itself; others are keyed by the English text. Picked from the browser, remembered in localStorage.
+const T = {
+ "nl": {
+  "<span>Hear the hook.</span><span>Guess the</span><span class=\"y\">year.</span>": "<span>Hoor de hook.</span><span>Raad het</span><span class=\"y\">jaar.</span>",
+  "SongDrop is a free party music game for your TV. A clip plays, everyone guesses on their own phone, and the best ear builds the longest timeline of hits.": "SongDrop is een gratis muziekspel voor op tv. Er speelt een fragment, iedereen raadt op zijn eigen telefoon, en wie het beste oor heeft, bouwt de langste tijdlijn met hits.",
+  "Free for Windows, Mac and Linux. Phones join with a QR code, no app needed.": "Gratis voor Windows, Mac en Linux. Telefoons doen mee via een QR-code, zonder app.",
+  "One TV, everyone's phone": "Eén tv, ieders telefoon",
+  "Run SongDrop on the computer connected to the TV. Everyone else just needs a phone on the same Wi-Fi.": "Start SongDrop op de computer die aan de tv hangt. De rest heeft alleen een telefoon op dezelfde wifi nodig.",
+  "What it looks like": "Zo ziet het eruit",
+  "The TV during a round": "De tv tijdens een ronde",
+  "Your phone is the controller": "Je telefoon is de controller",
+  "Six ways to play": "Zes manieren om te spelen",
+  "Classic": "Klassiek",
+  "Take turns placing a song in your own timeline. Get it right to keep the card.": "Om de beurt leg je een nummer in je eigen tijdlijn. Goed gelegd? Dan hou je de kaart.",
+  "All In": "All In",
+  "Like Classic, but everyone plays at the same time.": "Zoals Klassiek, maar iedereen speelt tegelijk.",
+  "Party Mix": "Party Mix",
+  "A surprise every round: All In, Name That Tune or Mystery.": "Elke ronde een verrassing: All In, Raad de artiest of Mysterie.",
+  "Mystery": "Mysterie",
+  "The song is disguised: underwater, sped up, slowed down or backwards. Who is it?": "Het nummer is vermomd: onder water, versneld, vertraagd of achterstevoren. Wie is het?",
+  "Duo": "Duo",
+  "Play in pairs. One places the year, the other names the artist.": "Speel in tweetallen. De een legt het jaar, de ander noemt de artiest.",
+  "Showdown": "Showdown",
+  "Guess the artist or the year. The faster you answer, the more points.": "Raad de artiest of het jaar. Hoe sneller je antwoordt, hoe meer punten.",
+  "<strong>10,000+ hits</strong> from 1957 to now, in packs like the 80s, Guilty Pleasures, Movies &amp; TV and Christmas. Plus local hits for 37 countries, your own Deezer playlist as a pack, and the whole game in 8 languages.": "<strong>Meer dan 10.000 hits</strong> van 1957 tot nu, in pakketten zoals de jaren 80, Guilty Pleasures, Film &amp; tv en Kerst. Plus lokale hits voor 37 landen, je eigen Deezer-playlist als pakket, en het hele spel in 8 talen.",
+  "Where the music comes from": "Waar de muziek vandaan komt",
+  "SongDrop doesn't include or download any songs. It plays the official 30-second previews that Apple Music and Deezer offer publicly, streamed straight from their servers. With Spotify Premium you can play full songs from your own account instead. Nothing is stored or sold.": "SongDrop bevat geen nummers en downloadt er ook geen. Het speelt de officiële fragmenten van 30 seconden die Apple Music en Deezer openbaar aanbieden, rechtstreeks vanaf hun servers. Met Spotify Premium kun je in plaats daarvan volledige nummers afspelen vanaf je eigen account. Er wordt niets opgeslagen of verkocht.",
+  "SongDrop is a free fan project and isn't affiliated with Apple, Deezer or Spotify. All songs belong to their artists and labels.": "SongDrop is een gratis fanproject en is niet verbonden aan Apple, Deezer of Spotify. Alle nummers zijn van hun artiesten en labels.",
+  "Get SongDrop": "SongDrop downloaden",
+  "You need <a href=\"https://nodejs.org\">Node.js</a> (free, the LTS version) and internet for the music. Download the zip, unzip it, then:": "Je hebt <a href=\"https://nodejs.org\">Node.js</a> nodig (gratis, de LTS-versie) en internet voor de muziek. Download de zip, pak hem uit en dan:",
+  "System": "Systeem",
+  "The first time": "De eerste keer",
+  "After that": "Daarna",
+  "Windows": "Windows",
+  "Double-click <code>install.bat</code>. It offers to install Node.js for you.": "Dubbelklik op <code>install.bat</code>. Dat biedt aan om Node.js voor je te installeren.",
+  "Open <strong>SongDrop</strong> from the desktop or Start menu": "Open <strong>SongDrop</strong> via het bureaublad of het Startmenu",
+  "Mac": "Mac",
+  "Install Node.js, then right-click <code>mac/start.command</code> and choose <strong>Open</strong>": "Installeer Node.js, klik dan met rechts op <code>mac/start.command</code> en kies <strong>Open</strong>",
+  "Double-click <code>mac/start.command</code>": "Dubbelklik op <code>mac/start.command</code>",
+  "Linux": "Linux",
+  "Install Node.js, then run <code>sh linux/start.sh</code>": "Installeer Node.js en voer dan <code>sh linux/start.sh</code> uit",
+  "The same": "Hetzelfde",
+  "Enjoying SongDrop? A star on GitHub is free and helps other people find it.": "Vind je SongDrop leuk? Een ster op GitHub is gratis en helpt anderen het te vinden.",
+  "Questions": "Vragen",
+  "A song is playing, but I don't hear anything": "Er speelt een nummer, maar ik hoor niets",
+  "Click the TV screen once. Browsers only play sound after a click on the page.": "Klik één keer op het tv-scherm. Browsers spelen pas geluid af na een klik op de pagina.",
+  "Check the computer's volume and where the sound goes (TV over HDMI, speaker, headphones).": "Controleer het volume van de computer en waar het geluid naartoe gaat (tv via HDMI, speaker, koptelefoon).",
+  "Check the internet connection. The music streams live.": "Controleer de internetverbinding. De muziek wordt live gestreamd.",
+  "Press <strong>⚑ No sound?</strong> on the TV to try another clip, or <strong>Skip song</strong>.": "Druk op <strong>⚑ Geen geluid?</strong> op de tv om een ander fragment te proberen, of op <strong>Nummer overslaan</strong>.",
+  "Phones can't connect": "Telefoons kunnen niet verbinden",
+  "Make sure the phones are on the same Wi-Fi as the computer, and allow Node.js through the firewall when asked. Guest and office Wi-Fi often block it; a phone hotspot works. Still the wrong address on the TV? Pick the right network in <strong>⚙ Settings → Network</strong>.": "Zorg dat de telefoons op dezelfde wifi zitten als de computer, en sta Node.js toe in de firewall als daarom gevraagd wordt. Gast- en kantoorwifi blokkeren het vaak; een hotspot van je telefoon werkt wel. Staat er nog steeds een verkeerd adres op de tv? Kies het juiste netwerk in <strong>⚙ Instellingen → Netwerk</strong>.",
+  "Can I play it in the browser without downloading?": "Kan ik het in de browser spelen zonder te downloaden?",
+  "Not yet. The game runs a small server on your own computer that keeps the score and talks to the phones over your Wi-Fi. That's why it's free and needs no account.": "Nog niet. Het spel draait een kleine server op je eigen computer die de score bijhoudt en via je wifi met de telefoons praat. Daarom is het gratis en heb je geen account nodig.",
+  "How do I remove it again?": "Hoe verwijder ik het weer?",
+  "On Windows, open the Start menu and click <strong>Uninstall SongDrop</strong>. On Mac and Linux, delete the unzipped folder. The <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md#how-do-i-remove-songdrop-again\">full FAQ</a> lists every folder.": "Open op Windows het Startmenu en klik op <strong>Uninstall SongDrop</strong>. Op Mac en Linux verwijder je de uitgepakte map. De <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md#how-do-i-remove-songdrop-again\">volledige FAQ</a> noemt elke map.",
+  "More answers in the <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md\">FAQ on GitHub</a>.": "Meer antwoorden in de <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md\">FAQ op GitHub</a> (Engels).",
+  "How it works": "Zo werkt het",
+  "Game modes": "Spelmodi",
+  "FAQ": "Vragen",
+  "⬇ Download SongDrop": "⬇ SongDrop downloaden",
+  "▶ Watch the trailer": "▶ Bekijk de trailer",
+  "★ Star on GitHub": "★ Ster op GitHub",
+  "SongDrop, the free party music game for your TV": "SongDrop, het gratis muziekspel voor op tv",
+  "Hear a clip, guess the year, build the longest timeline of hits. Everyone plays on their own phone. Free for Windows, Mac and Linux.": "Hoor een fragment, raad het jaar, bouw de langste tijdlijn met hits. Iedereen speelt op zijn eigen telefoon. Gratis voor Windows, Mac en Linux.",
+  "★ Star": "★ Ster"
+ },
+ "de": {
+  "<span>Hear the hook.</span><span>Guess the</span><span class=\"y\">year.</span>": "<span>Hör den Hook.</span><span>Rate das</span><span class=\"y\">Jahr.</span>",
+  "SongDrop is a free party music game for your TV. A clip plays, everyone guesses on their own phone, and the best ear builds the longest timeline of hits.": "SongDrop ist ein kostenloses Musik-Partyspiel für den Fernseher. Ein Ausschnitt läuft, alle raten auf dem eigenen Handy, und wer das beste Gehör hat, baut die längste Zeitleiste voller Hits.",
+  "Free for Windows, Mac and Linux. Phones join with a QR code, no app needed.": "Kostenlos für Windows, Mac und Linux. Handys sind per QR-Code dabei, ohne App.",
+  "One TV, everyone's phone": "Ein Fernseher, jedes Handy",
+  "Run SongDrop on the computer connected to the TV. Everyone else just needs a phone on the same Wi-Fi.": "Starte SongDrop auf dem Computer, der am Fernseher hängt. Alle anderen brauchen nur ein Handy im selben WLAN.",
+  "What it looks like": "So sieht es aus",
+  "The TV during a round": "Der Fernseher während einer Runde",
+  "Your phone is the controller": "Dein Handy ist der Controller",
+  "Six ways to play": "Sechs Arten zu spielen",
+  "Classic": "Klassisch",
+  "Take turns placing a song in your own timeline. Get it right to keep the card.": "Abwechselnd legt ihr einen Song in eure eigene Zeitleiste. Richtig gelegt? Dann behältst du die Karte.",
+  "All In": "All In",
+  "Like Classic, but everyone plays at the same time.": "Wie Klassisch, aber alle spielen gleichzeitig.",
+  "Party Mix": "Party-Mix",
+  "A surprise every round: All In, Name That Tune or Mystery.": "Jede Runde eine Überraschung: All In, Wer singt das? oder Mystery.",
+  "Mystery": "Mystery",
+  "The song is disguised: underwater, sped up, slowed down or backwards. Who is it?": "Der Song ist verfremdet: unter Wasser, schneller, langsamer oder rückwärts. Wer ist es?",
+  "Duo": "Duo",
+  "Play in pairs. One places the year, the other names the artist.": "Spielt zu zweit. Einer legt das Jahr, der andere nennt den Künstler.",
+  "Showdown": "Showdown",
+  "Guess the artist or the year. The faster you answer, the more points.": "Rate den Künstler oder das Jahr. Je schneller du antwortest, desto mehr Punkte.",
+  "<strong>10,000+ hits</strong> from 1957 to now, in packs like the 80s, Guilty Pleasures, Movies &amp; TV and Christmas. Plus local hits for 37 countries, your own Deezer playlist as a pack, and the whole game in 8 languages.": "<strong>Über 10.000 Hits</strong> von 1957 bis heute, in Paketen wie den 80ern, Guilty Pleasures, Film &amp; TV und Weihnachten. Dazu lokale Hits aus 37 Ländern, deine eigene Deezer-Playlist als Paket und das ganze Spiel in 8 Sprachen.",
+  "Where the music comes from": "Woher die Musik kommt",
+  "SongDrop doesn't include or download any songs. It plays the official 30-second previews that Apple Music and Deezer offer publicly, streamed straight from their servers. With Spotify Premium you can play full songs from your own account instead. Nothing is stored or sold.": "SongDrop enthält keine Songs und lädt auch keine herunter. Es spielt die offiziellen 30-Sekunden-Vorschauen, die Apple Music und Deezer öffentlich anbieten, direkt von deren Servern. Mit Spotify Premium kannst du stattdessen ganze Songs über dein eigenes Konto abspielen. Nichts wird gespeichert oder verkauft.",
+  "SongDrop is a free fan project and isn't affiliated with Apple, Deezer or Spotify. All songs belong to their artists and labels.": "SongDrop ist ein kostenloses Fanprojekt und steht in keiner Verbindung zu Apple, Deezer oder Spotify. Alle Songs gehören ihren Künstlern und Labels.",
+  "Get SongDrop": "SongDrop herunterladen",
+  "You need <a href=\"https://nodejs.org\">Node.js</a> (free, the LTS version) and internet for the music. Download the zip, unzip it, then:": "Du brauchst <a href=\"https://nodejs.org\">Node.js</a> (kostenlos, die LTS-Version) und Internet für die Musik. Lade die ZIP-Datei herunter, entpacke sie und dann:",
+  "System": "System",
+  "The first time": "Beim ersten Mal",
+  "After that": "Danach",
+  "Windows": "Windows",
+  "Double-click <code>install.bat</code>. It offers to install Node.js for you.": "Doppelklicke auf <code>install.bat</code>. Es bietet an, Node.js für dich zu installieren.",
+  "Open <strong>SongDrop</strong> from the desktop or Start menu": "Öffne <strong>SongDrop</strong> über den Desktop oder das Startmenü",
+  "Mac": "Mac",
+  "Install Node.js, then right-click <code>mac/start.command</code> and choose <strong>Open</strong>": "Installiere Node.js, klicke dann mit rechts auf <code>mac/start.command</code> und wähle <strong>Öffnen</strong>",
+  "Double-click <code>mac/start.command</code>": "Doppelklicke auf <code>mac/start.command</code>",
+  "Linux": "Linux",
+  "Install Node.js, then run <code>sh linux/start.sh</code>": "Installiere Node.js und führe dann <code>sh linux/start.sh</code> aus",
+  "The same": "Genauso",
+  "Enjoying SongDrop? A star on GitHub is free and helps other people find it.": "Gefällt dir SongDrop? Ein Stern auf GitHub ist kostenlos und hilft anderen, es zu finden.",
+  "Questions": "Fragen",
+  "A song is playing, but I don't hear anything": "Ein Song läuft, aber ich höre nichts",
+  "Click the TV screen once. Browsers only play sound after a click on the page.": "Klicke einmal auf den Fernsehbildschirm. Browser spielen erst nach einem Klick auf die Seite Ton ab.",
+  "Check the computer's volume and where the sound goes (TV over HDMI, speaker, headphones).": "Prüfe die Lautstärke des Computers und wohin der Ton geht (Fernseher über HDMI, Lautsprecher, Kopfhörer).",
+  "Check the internet connection. The music streams live.": "Prüfe die Internetverbindung. Die Musik wird live gestreamt.",
+  "Press <strong>⚑ No sound?</strong> on the TV to try another clip, or <strong>Skip song</strong>.": "Drücke am Fernseher auf <strong>⚑ Kein Ton?</strong>, um einen anderen Ausschnitt zu versuchen, oder auf <strong>Song überspringen</strong>.",
+  "Phones can't connect": "Handys können sich nicht verbinden",
+  "Make sure the phones are on the same Wi-Fi as the computer, and allow Node.js through the firewall when asked. Guest and office Wi-Fi often block it; a phone hotspot works. Still the wrong address on the TV? Pick the right network in <strong>⚙ Settings → Network</strong>.": "Achte darauf, dass die Handys im selben WLAN sind wie der Computer, und erlaube Node.js in der Firewall, wenn danach gefragt wird. Gäste- und Büro-WLANs blockieren das oft; ein Handy-Hotspot funktioniert. Steht immer noch die falsche Adresse auf dem Fernseher? Wähle das richtige Netzwerk unter <strong>⚙ Einstellungen → Netzwerk</strong>.",
+  "Can I play it in the browser without downloading?": "Kann ich es im Browser spielen, ohne etwas herunterzuladen?",
+  "Not yet. The game runs a small server on your own computer that keeps the score and talks to the phones over your Wi-Fi. That's why it's free and needs no account.": "Noch nicht. Das Spiel betreibt einen kleinen Server auf deinem eigenen Computer, der den Punktestand führt und über dein WLAN mit den Handys spricht. Deshalb ist es kostenlos und braucht kein Konto.",
+  "How do I remove it again?": "Wie entferne ich es wieder?",
+  "On Windows, open the Start menu and click <strong>Uninstall SongDrop</strong>. On Mac and Linux, delete the unzipped folder. The <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md#how-do-i-remove-songdrop-again\">full FAQ</a> lists every folder.": "Öffne unter Windows das Startmenü und klicke auf <strong>Uninstall SongDrop</strong>. Auf Mac und Linux löschst du den entpackten Ordner. Die <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md#how-do-i-remove-songdrop-again\">vollständige FAQ</a> nennt jeden Ordner.",
+  "More answers in the <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md\">FAQ on GitHub</a>.": "Weitere Antworten in der <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md\">FAQ auf GitHub</a> (Englisch).",
+  "How it works": "So funktioniert’s",
+  "Game modes": "Spielmodi",
+  "FAQ": "FAQ",
+  "⬇ Download SongDrop": "⬇ SongDrop herunterladen",
+  "▶ Watch the trailer": "▶ Trailer ansehen",
+  "★ Star on GitHub": "★ Stern auf GitHub",
+  "SongDrop, the free party music game for your TV": "SongDrop, das kostenlose Musik-Partyspiel für den Fernseher",
+  "Hear a clip, guess the year, build the longest timeline of hits. Everyone plays on their own phone. Free for Windows, Mac and Linux.": "Hör einen Ausschnitt, rate das Jahr, bau die längste Zeitleiste voller Hits. Alle spielen auf dem eigenen Handy. Kostenlos für Windows, Mac und Linux.",
+  "★ Star": "★ Stern"
+ },
+ "fr": {
+  "<span>Hear the hook.</span><span>Guess the</span><span class=\"y\">year.</span>": "<span>Écoute le refrain.</span><span>Devine</span><span class=\"y\">l’année.</span>",
+  "SongDrop is a free party music game for your TV. A clip plays, everyone guesses on their own phone, and the best ear builds the longest timeline of hits.": "SongDrop est un jeu musical gratuit pour ta télé. Un extrait passe, chacun devine sur son propre téléphone, et la meilleure oreille construit la plus longue frise de tubes.",
+  "Free for Windows, Mac and Linux. Phones join with a QR code, no app needed.": "Gratuit pour Windows, Mac et Linux. Les téléphones rejoignent la partie avec un QR code, sans appli.",
+  "One TV, everyone's phone": "Une télé, le téléphone de chacun",
+  "Run SongDrop on the computer connected to the TV. Everyone else just needs a phone on the same Wi-Fi.": "Lance SongDrop sur l’ordinateur branché à la télé. Les autres ont juste besoin d’un téléphone sur le même Wi-Fi.",
+  "What it looks like": "À quoi ça ressemble",
+  "The TV during a round": "La télé pendant une manche",
+  "Your phone is the controller": "Ton téléphone sert de manette",
+  "Six ways to play": "Six façons de jouer",
+  "Classic": "Classique",
+  "Take turns placing a song in your own timeline. Get it right to keep the card.": "À tour de rôle, place une chanson dans ta propre frise. Bien placée ? Tu gardes la carte.",
+  "All In": "Tous en jeu",
+  "Like Classic, but everyone plays at the same time.": "Comme Classique, mais tout le monde joue en même temps.",
+  "Party Mix": "Party Mix",
+  "A surprise every round: All In, Name That Tune or Mystery.": "Une surprise à chaque manche : Tous en jeu, Qui chante ? ou Mystère.",
+  "Mystery": "Mystère",
+  "The song is disguised: underwater, sped up, slowed down or backwards. Who is it?": "La chanson est déguisée : sous l’eau, accélérée, ralentie ou à l’envers. Qui est-ce ?",
+  "Duo": "Duo",
+  "Play in pairs. One places the year, the other names the artist.": "Jouez à deux. L’un place l’année, l’autre nomme l’artiste.",
+  "Showdown": "Duel",
+  "Guess the artist or the year. The faster you answer, the more points.": "Devine l’artiste ou l’année. Plus tu réponds vite, plus tu marques de points.",
+  "<strong>10,000+ hits</strong> from 1957 to now, in packs like the 80s, Guilty Pleasures, Movies &amp; TV and Christmas. Plus local hits for 37 countries, your own Deezer playlist as a pack, and the whole game in 8 languages.": "<strong>Plus de 10 000 tubes</strong> de 1957 à aujourd’hui, en packs comme les années 80, Plaisirs coupables, Cinéma et télé ou Noël. En plus, des tubes locaux pour 37 pays, ta propre playlist Deezer comme pack, et tout le jeu en 8 langues.",
+  "Where the music comes from": "D’où vient la musique",
+  "SongDrop doesn't include or download any songs. It plays the official 30-second previews that Apple Music and Deezer offer publicly, streamed straight from their servers. With Spotify Premium you can play full songs from your own account instead. Nothing is stored or sold.": "SongDrop ne contient ni ne télécharge aucune chanson. Il joue les extraits officiels de 30 secondes qu’Apple Music et Deezer proposent publiquement, directement depuis leurs serveurs. Avec Spotify Premium, tu peux plutôt écouter les chansons en entier depuis ton propre compte. Rien n’est stocké ni vendu.",
+  "SongDrop is a free fan project and isn't affiliated with Apple, Deezer or Spotify. All songs belong to their artists and labels.": "SongDrop est un projet de fan gratuit, sans lien avec Apple, Deezer ou Spotify. Toutes les chansons appartiennent à leurs artistes et à leurs labels.",
+  "Get SongDrop": "Télécharger SongDrop",
+  "You need <a href=\"https://nodejs.org\">Node.js</a> (free, the LTS version) and internet for the music. Download the zip, unzip it, then:": "Il te faut <a href=\"https://nodejs.org\">Node.js</a> (gratuit, la version LTS) et Internet pour la musique. Télécharge le zip, décompresse-le, puis :",
+  "System": "Système",
+  "The first time": "La première fois",
+  "After that": "Ensuite",
+  "Windows": "Windows",
+  "Double-click <code>install.bat</code>. It offers to install Node.js for you.": "Double-clique sur <code>install.bat</code>. Il propose d’installer Node.js pour toi.",
+  "Open <strong>SongDrop</strong> from the desktop or Start menu": "Ouvre <strong>SongDrop</strong> depuis le bureau ou le menu Démarrer",
+  "Mac": "Mac",
+  "Install Node.js, then right-click <code>mac/start.command</code> and choose <strong>Open</strong>": "Installe Node.js, puis fais un clic droit sur <code>mac/start.command</code> et choisis <strong>Ouvrir</strong>",
+  "Double-click <code>mac/start.command</code>": "Double-clique sur <code>mac/start.command</code>",
+  "Linux": "Linux",
+  "Install Node.js, then run <code>sh linux/start.sh</code>": "Installe Node.js, puis lance <code>sh linux/start.sh</code>",
+  "The same": "Pareil",
+  "Enjoying SongDrop? A star on GitHub is free and helps other people find it.": "Tu aimes SongDrop ? Une étoile sur GitHub, c’est gratuit et ça aide d’autres personnes à le trouver.",
+  "Questions": "Questions",
+  "A song is playing, but I don't hear anything": "Une chanson passe, mais je n’entends rien",
+  "Click the TV screen once. Browsers only play sound after a click on the page.": "Clique une fois sur l’écran de la télé. Les navigateurs ne jouent du son qu’après un clic sur la page.",
+  "Check the computer's volume and where the sound goes (TV over HDMI, speaker, headphones).": "Vérifie le volume de l’ordinateur et où part le son (télé en HDMI, enceinte, casque).",
+  "Check the internet connection. The music streams live.": "Vérifie la connexion Internet. La musique est diffusée en direct.",
+  "Press <strong>⚑ No sound?</strong> on the TV to try another clip, or <strong>Skip song</strong>.": "Appuie sur <strong>⚑ Pas de son ?</strong> sur la télé pour essayer un autre extrait, ou sur <strong>Passer la chanson</strong>.",
+  "Phones can't connect": "Les téléphones n’arrivent pas à se connecter",
+  "Make sure the phones are on the same Wi-Fi as the computer, and allow Node.js through the firewall when asked. Guest and office Wi-Fi often block it; a phone hotspot works. Still the wrong address on the TV? Pick the right network in <strong>⚙ Settings → Network</strong>.": "Vérifie que les téléphones sont sur le même Wi-Fi que l’ordinateur, et autorise Node.js dans le pare-feu si on te le demande. Les Wi-Fi invités et de bureau le bloquent souvent ; un partage de connexion depuis un téléphone fonctionne. L’adresse sur la télé est toujours fausse ? Choisis le bon réseau dans <strong>⚙ Réglages → Réseau</strong>.",
+  "Can I play it in the browser without downloading?": "Puis-je jouer dans le navigateur sans rien télécharger ?",
+  "Not yet. The game runs a small server on your own computer that keeps the score and talks to the phones over your Wi-Fi. That's why it's free and needs no account.": "Pas encore. Le jeu fait tourner un petit serveur sur ton propre ordinateur, qui compte les points et parle aux téléphones via ton Wi-Fi. C’est pour ça qu’il est gratuit et ne demande aucun compte.",
+  "How do I remove it again?": "Comment le désinstaller ?",
+  "On Windows, open the Start menu and click <strong>Uninstall SongDrop</strong>. On Mac and Linux, delete the unzipped folder. The <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md#how-do-i-remove-songdrop-again\">full FAQ</a> lists every folder.": "Sous Windows, ouvre le menu Démarrer et clique sur <strong>Uninstall SongDrop</strong>. Sur Mac et Linux, supprime le dossier décompressé. La <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md#how-do-i-remove-songdrop-again\">FAQ complète</a> liste chaque dossier.",
+  "More answers in the <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md\">FAQ on GitHub</a>.": "D’autres réponses dans la <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md\">FAQ sur GitHub</a> (en anglais).",
+  "How it works": "Comment ça marche",
+  "Game modes": "Modes de jeu",
+  "FAQ": "FAQ",
+  "⬇ Download SongDrop": "⬇ Télécharger SongDrop",
+  "▶ Watch the trailer": "▶ Voir la bande-annonce",
+  "★ Star on GitHub": "★ Étoile sur GitHub",
+  "SongDrop, the free party music game for your TV": "SongDrop, le jeu musical gratuit pour ta télé",
+  "Hear a clip, guess the year, build the longest timeline of hits. Everyone plays on their own phone. Free for Windows, Mac and Linux.": "Écoute un extrait, devine l’année, construis la plus longue frise de tubes. Chacun joue sur son propre téléphone. Gratuit pour Windows, Mac et Linux.",
+  "★ Star": "★ Étoile"
+ },
+ "es": {
+  "<span>Hear the hook.</span><span>Guess the</span><span class=\"y\">year.</span>": "<span>Escucha el estribillo.</span><span>Adivina el</span><span class=\"y\">año.</span>",
+  "SongDrop is a free party music game for your TV. A clip plays, everyone guesses on their own phone, and the best ear builds the longest timeline of hits.": "SongDrop es un juego musical gratuito para la tele. Suena un fragmento, cada uno adivina en su propio móvil, y el mejor oído construye la línea del tiempo de éxitos más larga.",
+  "Free for Windows, Mac and Linux. Phones join with a QR code, no app needed.": "Gratis para Windows, Mac y Linux. Los móviles se unen con un código QR, sin app.",
+  "One TV, everyone's phone": "Una tele, el móvil de cada uno",
+  "Run SongDrop on the computer connected to the TV. Everyone else just needs a phone on the same Wi-Fi.": "Abre SongDrop en el ordenador conectado a la tele. Los demás solo necesitan un móvil en la misma wifi.",
+  "What it looks like": "Así se ve",
+  "The TV during a round": "La tele durante una ronda",
+  "Your phone is the controller": "Tu móvil es el mando",
+  "Six ways to play": "Seis formas de jugar",
+  "Classic": "Clásico",
+  "Take turns placing a song in your own timeline. Get it right to keep the card.": "Por turnos, coloca una canción en tu propia línea del tiempo. ¿Acertaste? Te quedas la carta.",
+  "All In": "Todos a la vez",
+  "Like Classic, but everyone plays at the same time.": "Como Clásico, pero todos juegan a la vez.",
+  "Party Mix": "Party Mix",
+  "A surprise every round: All In, Name That Tune or Mystery.": "Una sorpresa cada ronda: Todos a la vez, Adivina el artista o Misterio.",
+  "Mystery": "Misterio",
+  "The song is disguised: underwater, sped up, slowed down or backwards. Who is it?": "La canción está disfrazada: bajo el agua, acelerada, ralentizada o al revés. ¿Quién es?",
+  "Duo": "Dúo",
+  "Play in pairs. One places the year, the other names the artist.": "Jugad por parejas. Uno coloca el año y el otro dice el artista.",
+  "Showdown": "Duelo final",
+  "Guess the artist or the year. The faster you answer, the more points.": "Adivina el artista o el año. Cuanto antes respondas, más puntos.",
+  "<strong>10,000+ hits</strong> from 1957 to now, in packs like the 80s, Guilty Pleasures, Movies &amp; TV and Christmas. Plus local hits for 37 countries, your own Deezer playlist as a pack, and the whole game in 8 languages.": "<strong>Más de 10.000 éxitos</strong> desde 1957 hasta hoy, en packs como los 80, Placeres culpables, Cine y TV o Navidad. Además, éxitos locales de 37 países, tu propia playlist de Deezer como pack y todo el juego en 8 idiomas.",
+  "Where the music comes from": "De dónde sale la música",
+  "SongDrop doesn't include or download any songs. It plays the official 30-second previews that Apple Music and Deezer offer publicly, streamed straight from their servers. With Spotify Premium you can play full songs from your own account instead. Nothing is stored or sold.": "SongDrop no incluye ni descarga canciones. Reproduce los fragmentos oficiales de 30 segundos que Apple Music y Deezer ofrecen públicamente, directamente desde sus servidores. Con Spotify Premium puedes escuchar las canciones completas desde tu propia cuenta. No se guarda ni se vende nada.",
+  "SongDrop is a free fan project and isn't affiliated with Apple, Deezer or Spotify. All songs belong to their artists and labels.": "SongDrop es un proyecto de fans gratuito y no está vinculado a Apple, Deezer ni Spotify. Todas las canciones pertenecen a sus artistas y sellos.",
+  "Get SongDrop": "Descarga SongDrop",
+  "You need <a href=\"https://nodejs.org\">Node.js</a> (free, the LTS version) and internet for the music. Download the zip, unzip it, then:": "Necesitas <a href=\"https://nodejs.org\">Node.js</a> (gratis, la versión LTS) e internet para la música. Descarga el zip, descomprímelo y luego:",
+  "System": "Sistema",
+  "The first time": "La primera vez",
+  "After that": "Después",
+  "Windows": "Windows",
+  "Double-click <code>install.bat</code>. It offers to install Node.js for you.": "Haz doble clic en <code>install.bat</code>. Se ofrece a instalar Node.js por ti.",
+  "Open <strong>SongDrop</strong> from the desktop or Start menu": "Abre <strong>SongDrop</strong> desde el escritorio o el menú Inicio",
+  "Mac": "Mac",
+  "Install Node.js, then right-click <code>mac/start.command</code> and choose <strong>Open</strong>": "Instala Node.js, haz clic derecho en <code>mac/start.command</code> y elige <strong>Abrir</strong>",
+  "Double-click <code>mac/start.command</code>": "Haz doble clic en <code>mac/start.command</code>",
+  "Linux": "Linux",
+  "Install Node.js, then run <code>sh linux/start.sh</code>": "Instala Node.js y ejecuta <code>sh linux/start.sh</code>",
+  "The same": "Igual",
+  "Enjoying SongDrop? A star on GitHub is free and helps other people find it.": "¿Te gusta SongDrop? Una estrella en GitHub es gratis y ayuda a que otros lo encuentren.",
+  "Questions": "Preguntas",
+  "A song is playing, but I don't hear anything": "Suena una canción, pero no oigo nada",
+  "Click the TV screen once. Browsers only play sound after a click on the page.": "Haz clic una vez en la pantalla de la tele. Los navegadores solo reproducen sonido después de un clic en la página.",
+  "Check the computer's volume and where the sound goes (TV over HDMI, speaker, headphones).": "Comprueba el volumen del ordenador y adónde va el sonido (tele por HDMI, altavoz, auriculares).",
+  "Check the internet connection. The music streams live.": "Comprueba la conexión a internet. La música se reproduce en directo.",
+  "Press <strong>⚑ No sound?</strong> on the TV to try another clip, or <strong>Skip song</strong>.": "Pulsa <strong>⚑ ¿No suena?</strong> en la tele para probar otro fragmento, o <strong>Saltar canción</strong>.",
+  "Phones can't connect": "Los móviles no se conectan",
+  "Make sure the phones are on the same Wi-Fi as the computer, and allow Node.js through the firewall when asked. Guest and office Wi-Fi often block it; a phone hotspot works. Still the wrong address on the TV? Pick the right network in <strong>⚙ Settings → Network</strong>.": "Asegúrate de que los móviles estén en la misma wifi que el ordenador y permite Node.js en el cortafuegos cuando te lo pida. Las wifis de invitados y de oficina suelen bloquearlo; la zona wifi de un móvil sí funciona. ¿Sigue saliendo una dirección incorrecta en la tele? Elige la red correcta en <strong>⚙ Ajustes → Red</strong>.",
+  "Can I play it in the browser without downloading?": "¿Puedo jugar en el navegador sin descargar nada?",
+  "Not yet. The game runs a small server on your own computer that keeps the score and talks to the phones over your Wi-Fi. That's why it's free and needs no account.": "Todavía no. El juego ejecuta un pequeño servidor en tu propio ordenador que lleva la puntuación y habla con los móviles por tu wifi. Por eso es gratis y no necesita cuenta.",
+  "How do I remove it again?": "¿Cómo lo desinstalo?",
+  "On Windows, open the Start menu and click <strong>Uninstall SongDrop</strong>. On Mac and Linux, delete the unzipped folder. The <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md#how-do-i-remove-songdrop-again\">full FAQ</a> lists every folder.": "En Windows, abre el menú Inicio y haz clic en <strong>Uninstall SongDrop</strong>. En Mac y Linux, borra la carpeta descomprimida. Las <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md#how-do-i-remove-songdrop-again\">preguntas frecuentes completas</a> indican cada carpeta.",
+  "More answers in the <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md\">FAQ on GitHub</a>.": "Más respuestas en las <a href=\"https://github.com/Tavrin09/SongDrop/blob/main/FAQ.md\">preguntas frecuentes en GitHub</a> (en inglés).",
+  "How it works": "Cómo funciona",
+  "Game modes": "Modos de juego",
+  "FAQ": "Preguntas",
+  "⬇ Download SongDrop": "⬇ Descargar SongDrop",
+  "▶ Watch the trailer": "▶ Ver el tráiler",
+  "★ Star on GitHub": "★ Estrella en GitHub",
+  "SongDrop, the free party music game for your TV": "SongDrop, el juego musical gratuito para la tele",
+  "Hear a clip, guess the year, build the longest timeline of hits. Everyone plays on their own phone. Free for Windows, Mac and Linux.": "Escucha un fragmento, adivina el año, construye la línea del tiempo de éxitos más larga. Cada uno juega en su propio móvil. Gratis para Windows, Mac y Linux.",
+  "★ Star": "★ Estrella"
+ }
+};
+const LANGS = { en: 'English', nl: 'Nederlands', de: 'Deutsch', fr: 'Français', es: 'Español' };
+const norm = s => s.replace(/\s+/g, ' ').trim();
+const texts = [...document.querySelectorAll('[data-t]')].map(el => [el, norm(el.innerHTML)]);
+const meta = document.querySelector('meta[name=description]'), en = { title: document.title, desc: meta.content };
+function setLang(l) {
+  if (!LANGS[l]) l = 'en';
+  const t = T[l] || {};
+  for (const [el, k] of texts) el.innerHTML = t[k] || k;
+  document.title = t[en.title] || en.title; meta.content = t[en.desc] || en.desc;
+  document.documentElement.lang = l; langSel.value = l;
+  try { localStorage.setItem('sd-site-lang', l); } catch {}
+}
+const langSel = document.getElementById('lang');
+langSel.innerHTML = Object.entries(LANGS).map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
+langSel.onchange = () => setLang(langSel.value);
+let saved = null; try { saved = localStorage.getItem('sd-site-lang'); } catch {}
+setLang(saved || (navigator.languages || [navigator.language]).map(x => x.slice(0, 2).toLowerCase()).find(x => LANGS[x]) || 'en');
 </script>
 </body>
 </html>
