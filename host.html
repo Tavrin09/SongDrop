@@ -307,7 +307,7 @@ body.is-paused .vinyl,body.is-paused .eq span{animation-play-state:paused}
   <main id="main"></main>
 </div>
 <audio id="audio" loop crossorigin="anonymous"></audio>
-<audio id="menuMusic" src="/menu.wav" loop preload="auto"></audio>
+<audio id="menuMusic" src="/menu.mp3" loop preload="auto"></audio>
 <div class="tune" id="tune" hidden><button id="tuneMute" aria-label="Mute menu music">🔊</button><small data-t>Menu music</small><input type="range" id="tuneVol" min="0" max="1" step="0.05" aria-label="Menu music volume" data-ta="Menu music volume"></div>
 <script src="/qrcode.js"></script>
 <script src="/lang.js"></script>
@@ -329,7 +329,7 @@ const loadInfo = () => fetch('/info?lan=' + encodeURIComponent(localStorage.getI
   .then(i => { joinUrl = i.joinUrl; lans = i.lans; lanName = i.lan; if (S) render(true); });
 loadInfo();
 function setLan(name) { localStorage.setItem('sd-lan', name); loadInfo().then(() => showSettings(true)); }
-$('#gate').onclick = () => { $('#gate').remove(); audio.play().catch(() => {}); syncAudio(); spPlayer?.activateElement(); };
+$('#gate').onclick = () => { $('#gate').remove(); audio.play().catch(() => {}); if (S) syncAudio(); /* before the first update, render() starts the music */ spPlayer?.activateElement(); };
 
 const initials = n => esc(n.trim().slice(0, 1).toUpperCase());
 // Final standings: winner first, then by cards; equal cards share a place, with no gaps after (1, 2, 2, 3).

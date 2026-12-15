@@ -829,7 +829,7 @@ function lanAddresses(ifaces = os.networkInterfaces()) {
 }
 function lanAddress(choice, list = lanAddresses()) { return (list.find(x => x.name === choice) || list[0])?.address || 'localhost'; }
 
-const pages = { '/': 'host.html', '/play': 'phone.html', '/qrcode.js': 'qrcode.js', '/lang.js': 'lang.js', '/menu.wav': 'menu.wav' }; // qrcode.js: MIT QR library (Kazuhiko Arase)
+const pages = { '/': 'host.html', '/play': 'phone.html', '/qrcode.js': 'qrcode.js', '/lang.js': 'lang.js', '/menu.mp3': 'menu.mp3' }; // qrcode.js: MIT QR library (Kazuhiko Arase)
 const httpServer = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/songs.csv') { // every song and its packs, for Excel (Song check → Download)
@@ -838,8 +838,8 @@ const httpServer = http.createServer((req, res) => {
   }
   if (pages[url.pathname]) {
     const file = pages[url.pathname];
-    if (file.endsWith('.wav')) { // menu music: cacheable, and the length lets the browser loop it
-      res.writeHead(200, { 'content-type': 'audio/wav', 'content-length': fs.statSync(path.join(__dirname, file)).size, 'cache-control': 'max-age=3600' });
+    if (file.endsWith('.mp3')) { // menu music: cacheable, and the length lets the browser loop it
+      res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': fs.statSync(path.join(__dirname, file)).size, 'cache-control': 'max-age=3600' });
       return fs.createReadStream(path.join(__dirname, file)).pipe(res);
     }
     const type = file.endsWith('.js') ? 'text/javascript' : 'text/html';
@@ -886,7 +886,8 @@ const httpServer = http.createServer((req, res) => {
   const tv = `http://127.0.0.1:${PORT}`;
   console.log(`\n  SONGDROP is live\n  TV:     ${tv}\n  Phones: http://${lanAddress()}:${PORT}/play\n`);
   if (process.argv.includes('--open')) openTv(tv);
-  checkRelease(); setInterval(checkRelease, 6 * 3600e3).unref(); // GitHub allows 60 checks an hour per address
+  // update check once the TV has loaded (its first fetch() costs startup time), then every 6 hours; GitHub allows 60 an hour
+  setTimeout(checkRelease, 20000).unref(); setInterval(checkRelease, 6 * 3600e3).unref();
 });
 
 // start.bat / linux/start.sh / mac/start.command: open the TV page in its own full-screen Edge, Chrome or Chromium window (app mode, own profile,
