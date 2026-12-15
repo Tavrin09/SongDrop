@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- SongDrop install walkthrough (Windows): 34 s at 1920x1080. Open it to watch; render.mjs steps draw(t) frame by frame for the MP4. -->
+<!-- SongDrop install walkthrough (Windows): 37 s at 1920x1080. Open it to watch; render.mjs steps draw(t) frame by frame for the MP4. -->
 <html lang="en" translate="no"><head><meta charset="utf-8"><title>Install SongDrop</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap" rel="stylesheet">
 <style>
@@ -34,7 +34,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:
 .menu{position:absolute;width:330px;border-radius:12px;background:#2b2737;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);padding:8px;font:500 24px 'Bricolage Grotesque';opacity:0}
 .menu div{padding:12px 18px;border-radius:8px;color:#d9d3ea}
 .menu .hi{background:rgba(33,230,255,.2);color:#fff}
-.con{background:#0c0a10;font:500 27px/1.55 Consolas,'Courier New',monospace;color:#e8e4f0;padding:26px 34px;white-space:pre;height:calc(100% - 52px)}
+.con{background:#0c0a10;font:500 25px/1.45 Consolas,'Courier New',monospace;color:#e8e4f0;padding:26px 34px;white-space:pre;height:calc(100% - 52px)}
 .dl{position:absolute;right:30px;top:120px;width:420px;padding:20px 24px;border-radius:12px;background:#2b2737;box-shadow:0 20px 60px rgba(0,0,0,.5);font:500 22px 'Bricolage Grotesque';opacity:0}
 .dl b{display:block;font-size:24px;color:#fff;margin-bottom:10px}
 .dl .pr{height:6px;border-radius:3px;background:#141119;overflow:hidden}.dl .pr i{display:block;height:100%;background:var(--cyan)}
@@ -119,21 +119,26 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:
 <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.4-6.8L4 20z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg>
 </div>
 <script>
-const DUR = 34, $ = id => document.getElementById(id);
+const DUR = 37, $ = id => document.getElementById(id);
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const seg = (t, a, b) => cl((t - a) / (b - a));
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 // scenes: [id, start, end]; each fades in/out over 0.4 s
-const SCENES = [['s0', 0, 3.2], ['s1', 3.2, 9], ['s2', 9, 16.5], ['s3', 16.5, 24], ['s4', 24, 29], ['s5', 29, 31.4], ['s6', 31.4, 34]];
+const SCENES = [['s0', 0, 3.2], ['s1', 3.2, 9], ['s2', 9, 16.5], ['s3', 16.5, 27], ['s4', 27, 32], ['s5', 32, 34.4], ['s6', 34.4, 37]];
 // cursor keyframes [t, x, y]; null hides it
-const CUR = [[0, null], [3.2, 1500, 900], [4.6, 430, 625], [6.2, 430, 625], [9, null], [9.6, 1300, 800], [10.6, 460, 270], [11.4, 460, 270], [12, 560, 382], [12.8, 560, 382], [13.6, 1200, 700], [14.4, 1200, 700], [15.2, 1490, 320], [16.5, null], [24.4, 1500, 950], [25.8, 1160, 512], [26.6, 1160, 512], [27.2, null]];
-const CLICKS = [5.0, 11.2, 12.6, 15.6, 15.9, 26.4]; // ring pulses (double-click = two)
-const CON = [ // [time, text] typed by install.bat
+const CUR = [[0, null], [3.2, 1500, 900], [4.6, 430, 625], [6.2, 430, 625], [9, null], [9.6, 1300, 800], [10.6, 460, 270], [11.4, 460, 270], [12, 560, 382], [12.8, 560, 382], [13.6, 1200, 700], [14.4, 1200, 700], [15.2, 1490, 320], [16.5, null], [27.4, 1500, 950], [28.8, 1160, 512], [29.6, 1160, 512], [30.2, null]];
+const CLICKS = [5.0, 11.2, 12.6, 15.6, 15.9, 29.4]; // ring pulses (double-click = two)
+const CON = [ // [time, text]: what install.bat prints, Node.js via winget included
   [17.0, '\n  Installing SongDrop in C:\\Users\\you\\AppData\\Local\\Programs\\SongDrop\n\n'],
-  [19.2, '  Done. Start SongDrop from the desktop or the Start menu.\n'],
-  [19.9, '  SongDrop is installed in C:\\Users\\you\\AppData\\Local\\Programs\\SongDrop\n'],
-  [20.6, '  To remove it: Start menu, "Uninstall SongDrop".\n\n'],
-  [21.6, '  Start SongDrop now [Y,N]?'], [22.9, ' Y']];
+  [18.2, '  SongDrop needs Node.js (free) to run.\n'],
+  [18.9, '  Install Node.js LTS now [Y,N]?'], [19.9, 'Y\n'],
+  [20.3, 'Found Node.js LTS [OpenJS.NodeJS.LTS]\n'],
+  [20.9, 'Starting package install...\n'],
+  [22.0, 'Successfully installed\n\n'],
+  [22.7, '  Done. Start SongDrop from the desktop or the Start menu.\n'],
+  [23.4, '  SongDrop is installed in C:\\Users\\you\\AppData\\Local\\Programs\\SongDrop\n'],
+  [24.1, '  To remove it: Start menu, "Uninstall SongDrop".\n\n'],
+  [24.9, '  Start SongDrop now [Y,N]?'], [26.0, 'Y']];
 function cursorAt(t) {
   let a = CUR[0];
   for (const k of CUR) { if (k[0] > t) { if (a[1] == null || k[1] == null) return a[1] == null ? null : [a[1], a[2]]; const f = ease(seg(t, a[0], k[0])); return [a[1] + (k[1] - a[1]) * f, a[2] + (k[2] - a[2]) * f]; } a = k; }
@@ -162,11 +167,11 @@ function draw(t) {
   for (const [s, line] of CON) if (t > s) txt += line.slice(0, Math.floor((t - s) * 70));
   $('con').textContent = txt + (Math.floor(t * 2) % 2 ? '▌' : ' ');
   // 4: lobby zooms in, firewall dialog, click Allow
-  $('lobby').style.transform = `scale(${.96 + .04 * ease(seg(t, 24, 29))})`;
-  $('fw').style.opacity = t > 24.6 && t < 26.7 ? 1 : 0;
-  $('allow').style.filter = t > 26.4 ? 'brightness(1.3)' : '';
+  $('lobby').style.transform = `scale(${.96 + .04 * ease(seg(t, 27, 32))})`;
+  $('fw').style.opacity = t > 27.6 && t < 29.7 ? 1 : 0;
+  $('allow').style.filter = t > 29.4 ? 'brightness(1.3)' : '';
   // 5: phone slides in
-  $('phone').style.transform = `translateY(${(1 - ease(seg(t, 29.2, 30.2))) * 700}px)`;
+  $('phone').style.transform = `translateY(${(1 - ease(seg(t, 32.2, 33.2))) * 700}px)`;
   // cursor + click ring
   const c = cursorAt(t), cur = $('cursor'), ring = $('ring');
   cur.style.opacity = c ? 1 : 0;
