@@ -5,6 +5,8 @@ Everyone plays on their own phone, with no app or account needed. Over 14,000 hi
 
 **[⬇ Download SongDrop (zip)](https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip)** · Windows, Mac and Linux · [all versions](https://github.com/Tavrin09/SongDrop/releases) · **[FAQ](FAQ.md)** · **[Website](https://tavrin09.github.io/SongDrop/)**
 
+Enjoying SongDrop? Give it a ⭐ at the top of this page; it helps other people find it.
+
 ![SongDrop lobby on the TV](docs/screenshots/tv-lobby.png)
 
 <table>
