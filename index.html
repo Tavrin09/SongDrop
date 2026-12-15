@@ -33,6 +33,10 @@ p.lead{color:var(--mute);font-size:clamp(18px,1.6vw,21px);max-width:58ch;margin-
 .brand img{width:30px}.brand b{color:var(--gold)}
 .nav nav{display:flex;gap:26px;font-weight:600}
 .nav nav a{color:var(--ink);text-decoration:none;opacity:.8}.nav nav a:hover{opacity:1}
+.nav nav{margin-left:auto}
+.star{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-weight:800;text-decoration:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.star:hover{box-shadow:inset 0 0 0 2px var(--gold)}
+[data-stars]{font-weight:600;color:var(--mute);padding-left:8px;border-left:1px solid var(--line)}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,5vw,72px);align-items:center;margin-top:clamp(48px,8vw,96px)}
 .hero h1{font-size:clamp(46px,7.4vw,104px);font-weight:900}
 .hero h1 span{display:block}
@@ -130,7 +134,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
   <div class="wrap">
     <div class="nav">
       <a class="brand" href="#"><img src="img/mic.svg" alt=""><span>SONG<b>DROP</b></span></a>
-      <nav aria-label="Sections"><a href="#how">How it works</a><a href="#modes">Game modes</a><a href="#faq">FAQ</a><a href="https://github.com/Tavrin09/SongDrop">GitHub</a></nav>
+      <nav aria-label="Sections"><a href="#how">How it works</a><a href="#modes">Game modes</a><a href="#faq">FAQ</a></nav>
+      <a class="star" href="https://github.com/Tavrin09/SongDrop" aria-label="Star SongDrop on GitHub">★ Star<span data-stars hidden></span></a>
     </div>
     <div class="hero-grid">
       <div>
@@ -227,8 +232,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
       </table>
       <div class="cta">
         <a class="btn" href="https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip">⬇ Download SongDrop</a>
-        <a class="btn ghost" href="https://github.com/Tavrin09/SongDrop">View on GitHub</a>
+        <a class="btn ghost" href="https://github.com/Tavrin09/SongDrop">★ Star on GitHub<span data-stars hidden></span></a>
       </div>
+      <p class="small">Enjoying SongDrop? A star on GitHub is free and helps other people find it.</p>
     </div>
   </section>
 
@@ -266,5 +272,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 <footer>
   <div class="wrap"><span>Created by Tavrin09</span><a href="https://github.com/Tavrin09/SongDrop">github.com/Tavrin09/SongDrop</a></div>
 </footer>
+<script>
+// live star count, shown from 1 star; stays hidden if GitHub's API is unreachable or rate-limited
+fetch('https://api.github.com/repos/Tavrin09/SongDrop').then(r => r.ok ? r.json() : Promise.reject())
+  .then(d => d.stargazers_count > 0 && document.querySelectorAll('[data-stars]').forEach(e => { e.textContent = d.stargazers_count.toLocaleString('en'); e.hidden = false; }))
+  .catch(() => {});
+</script>
 </body>
 </html>
