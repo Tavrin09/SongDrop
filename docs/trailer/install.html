@@ -1,0 +1,181 @@
+<!doctype html>
+<!-- SongDrop install walkthrough (Windows): 34 s at 1920x1080. Open it to watch; render.mjs steps draw(t) frame by frame for the MP4. -->
+<html lang="en" translate="no"><head><meta charset="utf-8"><title>Install SongDrop</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07040f;--ink:#f4efff;--mute:#9d93b8;--pink:#ff2e88;--cyan:#21e6ff;--gold:#ffc83d;--win:#1d1a26;--bar:#2a2635}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',sans-serif}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden}
+.bg{position:absolute;inset:-20%;background:radial-gradient(40% 50% at 20% 25%,#5b1fa8 0,transparent 70%),radial-gradient(40% 50% at 85% 70%,#a01a5c 0,transparent 70%),radial-gradient(35% 40% at 60% 110%,#0c3a8f 0,transparent 70%)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:64px 64px}
+.scene{position:absolute;inset:0;opacity:0}
+.center{display:grid;place-items:center}
+.big{font:900 120px/1 Unbounded;letter-spacing:-.04em;text-align:center}
+.sub{font:500 42px/1.3 'Bricolage Grotesque';color:var(--mute);text-align:center}
+.gold{color:var(--gold)}.cyan{color:var(--cyan)}.pink{color:var(--pink)}
+.chips{display:flex;gap:18px;justify-content:center;margin-top:50px}
+.chip{padding:16px 30px;border-radius:999px;font:700 30px Unbounded;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16)}
+.chip b{color:var(--gold);margin-right:12px}
+/* step caption, bottom left */
+.step{position:absolute;left:90px;bottom:70px;display:flex;align-items:center;gap:28px}
+.step .n{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font:900 52px Unbounded;color:var(--bg);background:var(--gold)}
+.step b{display:block;font:900 52px/1 Unbounded;letter-spacing:-.03em}
+.step span{display:block;font:500 30px 'Bricolage Grotesque';color:var(--mute);margin-top:8px}
+/* generic desktop windows */
+.win{position:absolute;border-radius:14px;background:var(--win);box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
+.tb{height:52px;background:var(--bar);display:flex;align-items:center;padding:0 20px;font:500 22px 'Bricolage Grotesque';color:#d9d3ea}
+.tb .ctl{margin-left:auto;display:flex;gap:30px;color:#a59fb8;font-size:22px}
+.addr{margin:16px 20px;padding:12px 20px;border-radius:10px;background:#141119;font:500 22px 'Bricolage Grotesque';color:#bdb6d1}
+.files{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;padding:10px 30px 30px}
+.file{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 8px;border-radius:12px;font:500 22px 'Bricolage Grotesque';color:#e7e2f3;text-align:center}
+.file i{font-style:normal;font-size:64px;line-height:1}
+.file.sel{background:rgba(33,230,255,.16);box-shadow:inset 0 0 0 2px rgba(33,230,255,.5)}
+.menu{position:absolute;width:330px;border-radius:12px;background:#2b2737;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);padding:8px;font:500 24px 'Bricolage Grotesque';opacity:0}
+.menu div{padding:12px 18px;border-radius:8px;color:#d9d3ea}
+.menu .hi{background:rgba(33,230,255,.2);color:#fff}
+.con{background:#0c0a10;font:500 27px/1.55 Consolas,'Courier New',monospace;color:#e8e4f0;padding:26px 34px;white-space:pre;height:calc(100% - 52px)}
+.dl{position:absolute;right:30px;top:120px;width:420px;padding:20px 24px;border-radius:12px;background:#2b2737;box-shadow:0 20px 60px rgba(0,0,0,.5);font:500 22px 'Bricolage Grotesque';opacity:0}
+.dl b{display:block;font-size:24px;color:#fff;margin-bottom:10px}
+.dl .pr{height:6px;border-radius:3px;background:#141119;overflow:hidden}.dl .pr i{display:block;height:100%;background:var(--cyan)}
+.btn{display:inline-block;padding:26px 46px;border-radius:999px;font:800 36px 'Bricolage Grotesque';color:var(--bg);background:var(--gold);box-shadow:0 6px 0 #b8861a}
+.shot{position:absolute;border-radius:18px;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.12)}
+.dlg{position:absolute;left:660px;top:330px;width:600px;border-radius:14px;background:#2b2737;box-shadow:0 30px 90px rgba(0,0,0,.6);padding:34px;font:500 26px/1.4 'Bricolage Grotesque';opacity:0}
+.dlg b{display:block;font-size:30px;margin-bottom:14px}
+.dlg .row{display:flex;justify-content:flex-end;gap:16px;margin-top:28px}
+.dlg .row span{padding:12px 30px;border-radius:8px;background:#3a3548}
+.dlg .row .ok{background:var(--cyan);color:var(--bg);font-weight:700}
+#cursor{position:absolute;left:0;top:0;width:44px;height:44px;z-index:9;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+#ring{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:4px solid var(--gold);opacity:0;z-index:8}
+</style></head><body><div id="stage">
+<div class="bg"></div><div class="grid"></div>
+
+<!-- 0: title -->
+<div class="scene center" id="s0"><div><div class="big">Install <span class="gold">SongDrop</span></div>
+  <div class="sub" style="margin-top:28px">Windows · about a minute</div>
+  <div class="chips"><span class="chip"><b>1</b>Download</span><span class="chip"><b>2</b>Unzip</span><span class="chip"><b>3</b>Install</span><span class="chip"><b>4</b>Play</span></div></div></div>
+
+<!-- 1: download from the website -->
+<div class="scene" id="s1">
+  <div class="win" style="left:160px;top:90px;width:1600px;height:800px">
+    <div class="tb">SongDrop, the free party music game<span class="ctl">—&nbsp;&nbsp;▢&nbsp;&nbsp;✕</span></div>
+    <div class="addr">🔒 tavrin09.github.io/SongDrop</div>
+    <div style="padding:90px 110px;background:radial-gradient(700px 500px at 10% 0,#4a1c99 0,transparent 60%),#07040f;height:100%">
+      <div style="font:900 96px/1.02 Unbounded;letter-spacing:-.04em">Hear the hook.<br>Guess the <span class="gold">year.</span></div>
+      <div style="margin-top:56px"><span class="btn" id="dlbtn">⬇ Download SongDrop</span></div>
+    </div>
+    <div class="dl" id="dl"><b>SongDrop.zip</b><span id="dlt">9.2 MB</span><div class="pr" style="margin-top:12px"><i id="dlp"></i></div></div>
+  </div>
+  <div class="step"><div class="n">1</div><div><b>Download the zip</b><span>From the website or GitHub</span></div></div>
+</div>
+
+<!-- 2: unzip in the file explorer -->
+<div class="scene" id="s2">
+  <div class="win" style="left:260px;top:90px;width:1400px;height:760px">
+    <div class="tb" id="s2title">Downloads<span class="ctl">—&nbsp;&nbsp;▢&nbsp;&nbsp;✕</span></div>
+    <div class="addr" id="s2addr">This PC › Downloads</div>
+    <div class="files" id="zipview"><div class="file" id="zip"><i>🗜️</i>SongDrop.zip</div></div>
+    <div class="files" id="folderview" style="display:none">
+      <div class="file"><i>📁</i>docs</div><div class="file"><i>📁</i>linux</div><div class="file"><i>📁</i>mac</div>
+      <div class="file"><i>📄</i>host.html</div><div class="file" id="inst"><i>⚙️</i>install.bat</div>
+      <div class="file"><i>📄</i>phone.html</div><div class="file"><i>📄</i>README.md</div><div class="file"><i>📄</i>server.js</div>
+      <div class="file"><i>⚙️</i>start.bat</div><div class="file"><i>⚙️</i>uninstall.bat</div>
+    </div>
+    <div class="menu" id="menu" style="left:220px;top:200px"><div>Open</div><div id="extract">Extract All…</div><div>Copy</div><div>Delete</div></div>
+  </div>
+  <div class="step" id="st2"><div class="n">2</div><div><b>Unzip it</b><span>Right-click → Extract All</span></div></div>
+</div>
+
+<!-- 3: install.bat in a console window -->
+<div class="scene" id="s3">
+  <div class="win" style="left:250px;top:90px;width:1420px;height:720px">
+    <div class="tb">Install SongDrop<span class="ctl">—&nbsp;&nbsp;▢&nbsp;&nbsp;✕</span></div>
+    <div class="con" id="con"></div>
+  </div>
+  <div class="step"><div class="n">3</div><div><b>Double-click install.bat</b><span>It offers to install Node.js if needed</span></div></div>
+</div>
+
+<!-- 4: the game opens on the TV -->
+<div class="scene" id="s4">
+  <img class="shot" id="lobby" src="../screenshots/tv-lobby.png" style="width:1340px;left:290px;top:70px">
+  <div class="dlg" id="fw"><b>Allow network access?</b>So phones on your Wi-Fi can join the game.<div class="row"><span>Cancel</span><span class="ok" id="allow">Allow</span></div></div>
+  <div class="step"><div class="n">4</div><div><b>Play!</b><span>Allow network access, then phones scan the QR code</span></div></div>
+</div>
+
+<!-- 5: phone joins -->
+<div class="scene" id="s5">
+  <img class="shot" src="../screenshots/tv-round.png" style="width:1180px;left:110px;top:150px">
+  <img class="shot" id="phone" src="../screenshots/phone.png" style="width:360px;left:1420px;top:110px">
+</div>
+
+<!-- 6: end card -->
+<div class="scene center" id="s6"><div style="text-align:center">
+  <div class="big">Have fun! 🎶</div>
+  <div class="sub" style="margin-top:34px">Next time: open <b style="color:var(--ink)">SongDrop</b> from the desktop or Start menu</div>
+  <div class="sub" style="margin-top:22px;font-size:32px">Mac: mac/start.command · Linux: sh linux/start.sh</div>
+  <div class="sub" style="margin-top:44px;font-size:34px;color:var(--cyan)">tavrin09.github.io/SongDrop</div></div></div>
+
+<div id="ring"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.4-6.8L4 20z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg>
+</div>
+<script>
+const DUR = 34, $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+// scenes: [id, start, end]; each fades in/out over 0.4 s
+const SCENES = [['s0', 0, 3.2], ['s1', 3.2, 9], ['s2', 9, 16.5], ['s3', 16.5, 24], ['s4', 24, 29], ['s5', 29, 31.4], ['s6', 31.4, 34]];
+// cursor keyframes [t, x, y]; null hides it
+const CUR = [[0, null], [3.2, 1500, 900], [4.6, 430, 625], [6.2, 430, 625], [9, null], [9.6, 1300, 800], [10.6, 460, 270], [11.4, 460, 270], [12, 560, 382], [12.8, 560, 382], [13.6, 1200, 700], [14.4, 1200, 700], [15.2, 1490, 320], [16.5, null], [24.4, 1500, 950], [25.8, 1160, 512], [26.6, 1160, 512], [27.2, null]];
+const CLICKS = [5.0, 11.2, 12.6, 15.6, 15.9, 26.4]; // ring pulses (double-click = two)
+const CON = [ // [time, text] typed by install.bat
+  [17.0, '\n  Installing SongDrop in C:\\Users\\you\\AppData\\Local\\Programs\\SongDrop\n\n'],
+  [19.2, '  Done. Start SongDrop from the desktop or the Start menu.\n'],
+  [19.9, '  SongDrop is installed in C:\\Users\\you\\AppData\\Local\\Programs\\SongDrop\n'],
+  [20.6, '  To remove it: Start menu, "Uninstall SongDrop".\n\n'],
+  [21.6, '  Start SongDrop now [Y,N]?'], [22.9, ' Y']];
+function cursorAt(t) {
+  let a = CUR[0];
+  for (const k of CUR) { if (k[0] > t) { if (a[1] == null || k[1] == null) return a[1] == null ? null : [a[1], a[2]]; const f = ease(seg(t, a[0], k[0])); return [a[1] + (k[1] - a[1]) * f, a[2] + (k[2] - a[2]) * f]; } a = k; }
+  return a[1] == null ? null : [a[1], a[2]];
+}
+function draw(t) {
+  for (const [id, a, b] of SCENES) $(id).style.opacity = Math.min(seg(t, a, a + .4), 1 - seg(t, b - .4, b));
+  // 0: title pops
+  $('s0').firstElementChild.style.transform = `scale(${.94 + .06 * ease(seg(t, 0, .8))})`;
+  // 1: click download, bar fills
+  $('dlbtn').style.transform = t > 5 && t < 5.2 ? 'translateY(4px)' : '';
+  $('dl').style.opacity = seg(t, 5.2, 5.5);
+  const p = seg(t, 5.4, 7.6); $('dlp').style.width = p * 100 + '%';
+  $('dlt').textContent = p < 1 ? `${(p * 9.2).toFixed(1)} of 9.2 MB` : 'Done · 9.2 MB';
+  // 2: right-click zip → Extract All → folder → select install.bat
+  $('zip').classList.toggle('sel', t > 11.2 && t < 13.2);
+  $('menu').style.opacity = t > 11.3 && t < 13 ? 1 : 0;
+  $('extract').classList.toggle('hi', t > 12.1);
+  const opened = t > 13.2;
+  $('zipview').style.display = opened ? 'none' : ''; $('folderview').style.display = opened ? '' : 'none';
+  $('s2title').firstChild.textContent = opened ? 'SongDrop' : 'Downloads';
+  $('s2addr').textContent = opened ? 'This PC › Downloads › SongDrop' : 'This PC › Downloads';
+  $('inst').classList.toggle('sel', t > 15.6);
+  // 3: console types
+  let txt = '';
+  for (const [s, line] of CON) if (t > s) txt += line.slice(0, Math.floor((t - s) * 70));
+  $('con').textContent = txt + (Math.floor(t * 2) % 2 ? '▌' : ' ');
+  // 4: lobby zooms in, firewall dialog, click Allow
+  $('lobby').style.transform = `scale(${.96 + .04 * ease(seg(t, 24, 29))})`;
+  $('fw').style.opacity = t > 24.6 && t < 26.7 ? 1 : 0;
+  $('allow').style.filter = t > 26.4 ? 'brightness(1.3)' : '';
+  // 5: phone slides in
+  $('phone').style.transform = `translateY(${(1 - ease(seg(t, 29.2, 30.2))) * 700}px)`;
+  // cursor + click ring
+  const c = cursorAt(t), cur = $('cursor'), ring = $('ring');
+  cur.style.opacity = c ? 1 : 0;
+  if (c) cur.style.transform = `translate(${c[0]}px,${c[1]}px)`;
+  const k = CLICKS.find(x => t >= x && t < x + .35);
+  ring.style.opacity = k != null && c ? 1 - seg(t, k, k + .35) : 0;
+  if (k != null && c) { const s = .4 + seg(t, k, k + .35); ring.style.transform = `translate(${c[0] + 6}px,${c[1] + 6}px) scale(${s})`; ring.style.left = ring.style.top = '0'; }
+}
+window.draw = draw;
+draw(0);
+if (!location.search.includes('render')) { const t0 = performance.now(); const loop = () => { draw(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; loop(); }
+</script></body></html>
