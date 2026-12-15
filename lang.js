@@ -17,7 +17,7 @@ function ord(n) {
 }
 // Server messages arrive in English: translate the known ones, including those with a number or text in them.
 // Messages the server or Spotify sends in English that players can see (the self-test checks these are translated too).
-const MESSAGES = ['Game is paused', 'Enter a name', 'Change settings in the lobby', 'Need at least one player', 'Duo needs an even number of players',
+const MESSAGES = ['No update available', 'Game is paused', 'Enter a name', 'Change settings in the lobby', 'Need at least one player', 'Duo needs an even number of players',
   'Your partner places this one', 'Already placed', 'Not in game', 'Already locked in', 'Not your turn', 'Get ready…', 'Already answered',
   'Your partner names the artist', "Time's up!", 'Import a playlist in the lobby', 'An import is already running',
   'Paste a Deezer playlist link, like https://www.deezer.com/playlist/1234567', 'Remove it in the lobby', 'A check is already running',
@@ -59,6 +59,13 @@ function langKeys(files, extra) {
 }
 // ---- translations ----
 T['nl'] = {
+  "SongDrop {v} is available": "SongDrop {v} is beschikbaar",
+  "Update now": "Nu bijwerken",
+  "Updating… SongDrop restarts by itself": "Bijwerken… SongDrop start vanzelf opnieuw",
+  "Couldn't update: {x}": "Bijwerken is mislukt: {x}",
+  "Download it from GitHub": "Download het van GitHub",
+  "Download and install SongDrop {v}? SongDrop restarts by itself; players stay in the game.": "SongDrop {v} downloaden en installeren? SongDrop start vanzelf opnieuw; de spelers blijven in het spel.",
+  "No update available": "Geen update beschikbaar",
   "Game is full ({n} players)": "Het spel is vol ({n} spelers)",
   "This pack only has {n} different years": "Dit pakket heeft maar {n} verschillende jaren",
   "Switch on more packs: at least {n} songs": "Zet meer pakketten aan: minstens {n} nummers",
@@ -450,6 +457,13 @@ T['nl'] = {
 };
 
 T['zh-CN'] = {
+  "SongDrop {v} is available": "SongDrop {v} 已发布",
+  "Update now": "立即更新",
+  "Updating… SongDrop restarts by itself": "正在更新… SongDrop 会自动重启",
+  "Couldn't update: {x}": "更新失败：{x}",
+  "Download it from GitHub": "从 GitHub 下载",
+  "Download and install SongDrop {v}? SongDrop restarts by itself; players stay in the game.": "下载并安装 SongDrop {v}？SongDrop 会自动重启，玩家仍会留在游戏中。",
+  "No update available": "没有可用的更新",
   "Game is full ({n} players)": "游戏人数已满（{n} 名玩家）",
   "This pack only has {n} different years": "这个曲包只有 {n} 个不同的年份",
   "Switch on more packs: at least {n} songs": "请开启更多曲包：至少需要 {n} 首歌",
@@ -841,6 +855,13 @@ T['zh-CN'] = {
 };
 
 T['es'] = {
+  "SongDrop {v} is available": "Ya está disponible SongDrop {v}",
+  "Update now": "Actualizar ahora",
+  "Updating… SongDrop restarts by itself": "Actualizando… SongDrop se reiniciará solo",
+  "Couldn't update: {x}": "No se pudo actualizar: {x}",
+  "Download it from GitHub": "Descárgalo de GitHub",
+  "Download and install SongDrop {v}? SongDrop restarts by itself; players stay in the game.": "¿Descargar e instalar SongDrop {v}? SongDrop se reiniciará solo; los jugadores seguirán en la partida.",
+  "No update available": "No hay ninguna actualización",
   "Game is full ({n} players)": "La partida está llena ({n} jugadores)",
   "This pack only has {n} different years": "Este paquete solo tiene {n} años distintos",
   "Switch on more packs: at least {n} songs": "Activa más paquetes: al menos {n} canciones",
@@ -1232,6 +1253,13 @@ T['es'] = {
 };
 
 T['pt-BR'] = {
+  "SongDrop {v} is available": "SongDrop {v} já está disponível",
+  "Update now": "Atualizar agora",
+  "Updating… SongDrop restarts by itself": "Atualizando… o SongDrop reinicia sozinho",
+  "Couldn't update: {x}": "Não foi possível atualizar: {x}",
+  "Download it from GitHub": "Baixe no GitHub",
+  "Download and install SongDrop {v}? SongDrop restarts by itself; players stay in the game.": "Baixar e instalar o SongDrop {v}? O SongDrop reinicia sozinho; os jogadores continuam no jogo.",
+  "No update available": "Nenhuma atualização disponível",
   "Game is full ({n} players)": "A partida está cheia ({n} jogadores)",
   "This pack only has {n} different years": "Este pacote só tem {n} anos diferentes",
   "Switch on more packs: at least {n} songs": "Ative mais pacotes: pelo menos {n} músicas",
@@ -1623,6 +1651,13 @@ T['pt-BR'] = {
 };
 
 T['de'] = {
+  "SongDrop {v} is available": "SongDrop {v} ist verfügbar",
+  "Update now": "Jetzt aktualisieren",
+  "Updating… SongDrop restarts by itself": "Wird aktualisiert… SongDrop startet von selbst neu",
+  "Couldn't update: {x}": "Aktualisierung fehlgeschlagen: {x}",
+  "Download it from GitHub": "Von GitHub herunterladen",
+  "Download and install SongDrop {v}? SongDrop restarts by itself; players stay in the game.": "SongDrop {v} herunterladen und installieren? SongDrop startet von selbst neu; die Spieler bleiben im Spiel.",
+  "No update available": "Kein Update verfügbar",
   "Game is full ({n} players)": "Das Spiel ist voll ({n} Spieler)",
   "This pack only has {n} different years": "Dieses Paket hat nur {n} verschiedene Jahre",
   "Switch on more packs: at least {n} songs": "Schalte mehr Pakete ein: mindestens {n} Songs",
@@ -2014,6 +2049,13 @@ T['de'] = {
 };
 
 T['fr'] = {
+  "SongDrop {v} is available": "SongDrop {v} est disponible",
+  "Update now": "Mettre à jour",
+  "Updating… SongDrop restarts by itself": "Mise à jour… SongDrop redémarre tout seul",
+  "Couldn't update: {x}": "Échec de la mise à jour : {x}",
+  "Download it from GitHub": "Le télécharger sur GitHub",
+  "Download and install SongDrop {v}? SongDrop restarts by itself; players stay in the game.": "Télécharger et installer SongDrop {v} ? SongDrop redémarre tout seul ; les joueurs restent dans la partie.",
+  "No update available": "Aucune mise à jour disponible",
   "Game is full ({n} players)": "La partie est complète ({n} joueurs)",
   "This pack only has {n} different years": "Ce pack ne compte que {n} années différentes",
   "Switch on more packs: at least {n} songs": "Active plus de packs : au moins {n} chansons",
@@ -2405,6 +2447,13 @@ T['fr'] = {
 };
 
 T['ja'] = {
+  "SongDrop {v} is available": "SongDrop {v} が公開されています",
+  "Update now": "今すぐ更新",
+  "Updating… SongDrop restarts by itself": "更新中… SongDrop は自動で再起動します",
+  "Couldn't update: {x}": "更新できませんでした：{x}",
+  "Download it from GitHub": "GitHub からダウンロード",
+  "Download and install SongDrop {v}? SongDrop restarts by itself; players stay in the game.": "SongDrop {v} をダウンロードしてインストールしますか？SongDrop は自動で再起動し、プレイヤーはゲームに残ります。",
+  "No update available": "利用できる更新はありません",
   "Game is full ({n} players)": "ゲームは満員です（{n}人）",
   "This pack only has {n} different years": "このパックには{n}種類の年しかありません",
   "Switch on more packs: at least {n} songs": "パックをもっとオンにしてください（{n}曲以上必要）",

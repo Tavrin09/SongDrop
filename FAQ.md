@@ -2,6 +2,7 @@
 
 - [How do I run this app?](#how-do-i-run-this-app)
 - [It shows a song is playing but I don't hear anything, what do I do?](#it-shows-a-song-is-playing-but-i-dont-hear-anything-what-do-i-do)
+- [How do I update SongDrop?](#how-do-i-update-songdrop)
 - [How do I remove SongDrop again?](#how-do-i-remove-songdrop-again)
 
 ## How do I run this app?
@@ -66,3 +67,18 @@ To also remove the TV window's settings, delete this folder:
 
 **Node.js** stays installed, because other programs may use it. Remove it like any other app if you don't need it
 (Windows: **Settings → Apps → Installed apps → Node.js → Uninstall**).
+
+## How do I update SongDrop?
+
+SongDrop checks GitHub for a new version when it starts (and every few hours while it runs).
+When there is one, the main menu shows **⬆ SongDrop vX is available** under the buttons:
+
+1. Press **Update now** and confirm.
+2. SongDrop downloads the new version, installs it over the old one and restarts by itself.
+   Players in the lobby stay in, and the TV and phones load the new version on their own.
+
+Your song fixes and imported playlist are kept. The version you have is shown next to "Created by" in the main menu.
+
+If the update fails (for example when SongDrop runs from a read-only network folder), the main menu links to the download page:
+download the new zip and run `install.bat` again (Windows), or replace the folder (Mac and Linux).
+Versions before v4 don't have the update button yet: download v4 once by hand.

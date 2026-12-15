@@ -47,7 +47,7 @@ You need [Node.js](https://nodejs.org) (LTS) and internet for the music. [Downlo
 
 The TV opens in its own full-screen window; closing it stops the game. Allow network access when asked, so phones can join.
 On Linux, open the ports once: `sudo firewall-cmd --permanent --add-port=3000-3010/tcp && sudo firewall-cmd --reload` (Fedora) or `sudo ufw allow 3000:3010/tcp` (Ubuntu).
-To update on Windows, run `install.bat` from the new zip: your song fixes and playlist are kept. SongDrop installs to `%LOCALAPPDATA%\Programs\SongDrop`; **Uninstall SongDrop** in the Start menu (or `uninstall.bat`) removes everything. See the [FAQ](FAQ.md#how-do-i-remove-songdrop-again).
+**Updates:** when a new version is out, the main menu says so; press **Update now** and SongDrop installs it and restarts by itself, with everyone still in the lobby. You can also update by hand: on Windows, run `install.bat` from the new zip: your song fixes and playlist are kept. SongDrop installs to `%LOCALAPPDATA%\Programs\SongDrop`; **Uninstall SongDrop** in the Start menu (or `uninstall.bat`) removes everything. See the [FAQ](FAQ.md#how-do-i-remove-songdrop-again).
 
 ## Song packs
 

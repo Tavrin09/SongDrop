@@ -162,6 +162,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:10}
 .lobby .tools .btn.armed{background:var(--bad);color:#fff}
 /* the music control gets its own line: it grows on hover, and on a shared line that made it wrap and flicker */
 .lobby .tools .brk{flex-basis:100%;height:0}
+.upd{position:fixed;left:3vw;bottom:5.4vh;margin:0;display:flex;align-items:center;gap:1vw;font-size:clamp(13px,1vw,18px);color:var(--ink)}.upd .btn{padding:.6em 1.2em;font-size:inherit}.upd a{color:var(--gold)}
 .madeby{position:fixed;left:3vw;bottom:2.2vh;margin:0;color:var(--mute);opacity:.7;font-size:clamp(11px,.8vw,14px);letter-spacing:.06em}
 .lobby .packs{grid-auto-rows:1fr} /* every tile as tall as the tallest, so all packs are the same size */
 .lobby .pack{padding:1vh .9vw;display:flex;flex-direction:column;justify-content:flex-start;gap:.3vh}
@@ -412,7 +413,8 @@ function render(force) {
         <div class="join"><small>${t('Join on your phone')}</small><div class="joinrow">${qrHTML()}<div class="url">${esc(joinUrl.replace(/^https?:\/\//, ''))}</div></div></div>
         <div class="roster">${S.players.map(p => `<div class="chip">${av(p)}${esc(p.name)}<button class="x" title="${t('Remove {name}', { name: esc(p.name) })}" aria-label="${t('Remove {name}', { name: esc(p.name) })}" onclick="api('leave', { pid: '${p.id}' })">✕</button></div>`).join('') || `<div class="empty">${t('Waiting for players to join…')}</div>`}</div>
         <div class="tools"><i class="brk"></i><button class="btn ghost" onclick="showSettings(true)">⚙ ${t('Settings')}</button><button class="btn ghost" onclick="showHelp(true)">❔ ${t('How to play')}</button><button class="btn ghost" onclick="exitGame(this)">⏻ ${t('Exit')}</button></div>
-        <p class="madeby">${t('Created by {name}', { name: 'Tavrin09' })}</p>
+        ${updateNote()}
+        <p class="madeby">${t('Created by {name}', { name: 'Tavrin09' })} · ${S.version}</p>
       </div>
       ${allMode && S.picking ? `<div class="panel">
         <div class="set"><h5>${t("Pick 'n' Mix")} · ${t('choose your packs')}</h5><div class="sliders pick"><label class="sw all"><input type="checkbox" role="switch" ${intl.every(p => !S.settings.skip.includes(p.id)) ? 'checked' : ''} onchange="api('settings', { all: this.checked })"><b>${t('All packs')}</b><em>${t('on / off')}</em></label>${S.packs.filter(p => p.id !== 'mix' && !p.custom).map(p => { const on = p.region ? (S.settings.add || []).includes(p.id) : !S.settings.skip.includes(p.id); return `<label class="sw"><input type="checkbox" role="switch" ${on ? 'checked' : ''} onchange="skipPack(this,'${p.id}',${!!p.region})"><b>${esc(pn(p))}</b><em>${p.count}</em></label>`; }).join('')}${kidsSw}</div>
@@ -947,8 +949,21 @@ function syncAudio() {
   wasPaused = hold;
 }
 
+// New version on GitHub: a note above "Created by"; Update installs it and SongDrop restarts by itself.
+let bootVersion = null;
+function updateNote() {
+  const r = S.release;
+  if (!r) return '';
+  if (r.busy) return `<p class="upd">⏳ ${t('Updating… SongDrop restarts by itself')}</p>`;
+  if (r.error) return `<p class="upd">${esc(t("Couldn't update: {x}", { x: r.error }))} <a href="${esc(r.page)}" target="_blank" rel="noopener">${t('Download it from GitHub')}</a></p>`;
+  return `<p class="upd">⬆ ${t('SongDrop {v} is available', { v: esc(r.tag) })} <button class="btn" onclick="doUpdate()">${t('Update now')}</button></p>`;
+}
+function doUpdate() {
+  if (confirm(t('Download and install SongDrop {v}? SongDrop restarts by itself; players stay in the game.', { v: S.release.tag }))) api('update');
+}
 const es = new EventSource('/events');
-es.onmessage = e => { S = JSON.parse(e.data); if ((S.settings.lang || 'en') !== LANG) applyLang(S.settings.lang || 'en'); endsAt = S.current?.left != null ? Date.now() + S.current.left : 0; if (!regionSynced) syncRegion(); render(); checkUpdate(); playlistStatus(); tickClock(); };
+es.onmessage = e => { S = JSON.parse(e.data); if (bootVersion && S.version !== bootVersion) return location.reload(); bootVersion ||= S.version; // updated: load the new pages
+  if ((S.settings.lang || 'en') !== LANG) applyLang(S.settings.lang || 'en'); endsAt = S.current?.left != null ? Date.now() + S.current.left : 0; if (!regionSynced) syncRegion(); render(); checkUpdate(); playlistStatus(); tickClock(); };
 // Round countdown, counted locally from the time left the server sent (the TV's clock may differ from the server's).
 let endsAt = 0;
 function tickClock() {

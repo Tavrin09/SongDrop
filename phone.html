@@ -83,7 +83,7 @@ footer{display:flex;justify-content:space-between;align-items:center;color:var(-
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let pid = localStorage.getItem('yd-pid'), S = null, sel = null, lastKey = '', rtt = 0, err = '';
+let bootVersion = null, pid = localStorage.getItem('yd-pid'), S = null, sel = null, lastKey = '', rtt = 0, err = '';
 
 async function api(action, data = {}) {
   const t0 = performance.now();
@@ -231,6 +231,8 @@ function connect() {
   es.onerror = () => setStatus(false);
   es.onmessage = e => {
     S = JSON.parse(e.data);
+    if (bootVersion && S.version !== bootVersion) return location.reload(); // SongDrop was updated: load the new page
+    bootVersion ||= S.version;
     if ((S.settings.lang || 'en') !== LANG) { setLang(S.settings.lang || 'en'); lastKey = ''; } // follow the TV's language
     endsAt = S.current?.left != null ? Date.now() + S.current.left : 0;
     if (S.phase !== 'playing' || S.current?.round !== seenRound) { sel = null; seenRound = S.current?.round; }

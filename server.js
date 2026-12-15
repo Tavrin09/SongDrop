@@ -93,6 +93,23 @@ if (process.argv.includes('--test')) {
   const l = lanAddresses({ 'vEthernet (WSL)': ip('172.20.16.1'), 'Wi-Fi': ip('192.168.1.27'), Tailscale: ip('100.64.0.2'), lo: [{ family: 'IPv4', internal: true, address: '127.0.0.1' }] });
   require('assert').deepStrictEqual([l[0].name, l.length, l.filter(x => x.virtual).length], ['Wi-Fi', 3, 2]);
   require('assert').strictEqual(lanAddress('vEthernet (WSL)', l), '172.20.16.1');
+  // updates: version order and the release-zip reader
+  assert(newerVersion('v4', 'v3') && newerVersion('v3.10', 'v3.9') && !newerVersion('v3', 'v3') && !newerVersion('v2', 'v10'), 'version compare');
+  const zip = entries => { // tiny zip writer for the test: [name, content, deflate?]
+    const loc = [], cen = []; let off = 0;
+    for (const [name, text, deflate] of entries) {
+      const raw = Buffer.from(text), data = deflate ? require('zlib').deflateRawSync(raw) : raw, n = Buffer.from(name);
+      const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(deflate ? 8 : 0, 8); h.writeUInt32LE(data.length, 18); h.writeUInt16LE(n.length, 26);
+      const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(deflate ? 8 : 0, 10); c.writeUInt32LE(data.length, 20); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(off, 42);
+      loc.push(h, n, data); cen.push(c, n); off += 30 + n.length + data.length;
+    }
+    const cd = Buffer.concat(cen), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(entries.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(off, 16);
+    return Buffer.concat([...loc, cd, e]);
+  };
+  const files = unzip(zip([['SongDrop/', ''], ['SongDrop/server.js', 'a'.repeat(500), true], ['SongDrop/mac/start.command', 'b'], ['Other/x.txt', 'c']]));
+  require('assert').deepStrictEqual([...files.keys()], ['server.js', 'mac/start.command']);
+  require('assert').strictEqual(files.get('server.js').toString(), 'a'.repeat(500));
+  require('assert').throws(() => unzip(zip([['SongDrop/../evil.js', 'x']])), /Unsafe/);
   process.exit(0);
 }
 
@@ -211,6 +228,10 @@ function reset() {
   };
 }
 reset();
+if (process.env.SONGDROP_RESUME) { // restarted after an update: keep the players and settings
+  try { const r = JSON.parse(process.env.SONGDROP_RESUME); S = { players: r.players, settings: { ...S.settings, ...r.settings } }; } catch {}
+  reset();
+}
 
 // years: skip songs from these years if the deck has another one (Classic: no year twice in the player's timeline).
 function draw(years) {
@@ -648,6 +669,12 @@ const actions = {
   restart() { reset(); },
   // TV main menu ⏻ Exit. shortcut: any phone could call this too; fine for a party game, add a host token if that matters.
   quit() { setTimeout(() => process.exit(0), 300); },
+  update() {
+    if (S.phase !== 'lobby') throw 'Change settings in the lobby';
+    if (!release || release.busy) throw 'No update available';
+    Object.assign(release, { busy: true, error: null });
+    installUpdate().catch(e => { Object.assign(release, { busy: false, error: e.message || String(e) }); broadcast(); });
+  },
   hold() { if (S.phase === 'reveal') clearTimeout(revealTimer); }, // TV's "Something wrong?" is open: wait for Next
   // Song check (TV Settings). shortcut: any phone could call these too; fine for a party game, add a host token if that matters.
   checkStart({ pack: id }) {
@@ -726,7 +753,62 @@ function view() {
   v.check = check;
   v.importing = importing;
   v.maxTarget = maxTarget();
+  v.version = VERSION;
+  v.release = release;
   return v;
+}
+
+// ---------- Updates. The TV shows when GitHub has a newer release; Update downloads its SongDrop.zip over these files
+// (fixes.json, custom.json and problems.json aren't in the zip, so they stay) and restarts SongDrop with the same players.
+const VERSION = 'v4', REPO = 'Tavrin09/SongDrop'; // VERSION must match the GitHub release tag: bump both for each release
+let release = null; // { tag, url, page, busy, error } once a newer release is found
+function newerVersion(a, b) { // 'v3.10' > 'v3.9'
+  const n = v => String(v).replace(/^v/i, '').split('.').map(x => parseInt(x) || 0), x = n(a), y = n(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+}
+async function checkRelease() {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { 'user-agent': 'SongDrop', accept: 'application/vnd.github+json' } });
+    if (!r.ok) return;
+    const j = await r.json(), zip = (j.assets || []).find(a => a.name === 'SongDrop.zip');
+    if (zip && newerVersion(j.tag_name, VERSION) && !release?.busy) { release = { tag: j.tag_name, url: zip.browser_download_url, page: j.html_url }; broadcast(); }
+  } catch {} // offline: the next check tries again
+}
+// Reads the release zip (stored or deflated files under SongDrop/) into a Map of relative path -> Buffer.
+function unzip(buf) {
+  const out = new Map(), e = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  if (e < 0) throw new Error('Not a zip file');
+  for (let n = buf.readUInt16LE(e + 10), p = buf.readUInt32LE(e + 16); n--;) {
+    if (buf.readUInt32LE(p) !== 0x02014b50) throw new Error('Damaged zip file');
+    const method = buf.readUInt16LE(p + 10), size = buf.readUInt32LE(p + 20), len = buf.readUInt16LE(p + 28), local = buf.readUInt32LE(p + 42);
+    const name = buf.toString('utf8', p + 46, p + 46 + len);
+    p += 46 + len + buf.readUInt16LE(p + 30) + buf.readUInt16LE(p + 32);
+    if (name.endsWith('/') || !name.startsWith('SongDrop/')) continue; // folders, and anything outside the SongDrop folder
+    const rel = name.slice(9);
+    if (rel.split('/').some(s => s === '' || s === '.' || s === '..') || /[\\:]/.test(rel)) throw new Error('Unsafe path in zip: ' + name);
+    const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28), raw = buf.subarray(start, start + size);
+    if (method !== 0 && method !== 8) throw new Error('Unsupported zip file');
+    out.set(rel, method === 8 ? require('zlib').inflateRawSync(raw) : raw);
+  }
+  return out;
+}
+async function installUpdate() {
+  const r = await fetch(release.url, { headers: { 'user-agent': 'SongDrop' } }); // GitHub redirects to its download server
+  if (!r.ok) throw new Error(`Download failed (${r.status})`);
+  const files = unzip(Buffer.from(await r.arrayBuffer()));
+  if (!files.has('server.js') || !files.has('host.html')) throw new Error('That download is not a SongDrop zip');
+  for (const [rel, data] of files) { // the whole zip is read and checked before the first file is written
+    const f = path.join(__dirname, rel);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, data);
+    if (/\.(sh|command)$/.test(rel)) fs.chmodSync(f, 0o755);
+  }
+  console.log(`  Updated to ${release.tag}. Restarting...`);
+  // This process keeps watching the TV window; the new version runs as its child on the same port.
+  const env = { ...process.env, PORT: String(PORT), SONGDROP_RESUME: JSON.stringify({ players: S.players, settings: S.settings }) };
+  httpServer.close(() => require('child_process').spawn(process.execPath, [path.join(__dirname, 'server.js')], { stdio: 'inherit', env }).on('exit', code => process.exit(code ?? 0)));
+  httpServer.closeAllConnections();
 }
 
 const clients = new Set();
@@ -748,7 +830,7 @@ function lanAddresses(ifaces = os.networkInterfaces()) {
 function lanAddress(choice, list = lanAddresses()) { return (list.find(x => x.name === choice) || list[0])?.address || 'localhost'; }
 
 const pages = { '/': 'host.html', '/play': 'phone.html', '/qrcode.js': 'qrcode.js', '/lang.js': 'lang.js', '/menu.wav': 'menu.wav' }; // qrcode.js: MIT QR library (Kazuhiko Arase)
-http.createServer((req, res) => {
+const httpServer = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/songs.csv') { // every song and its packs, for Excel (Song check → Download)
     res.writeHead(200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="songdrop-songs.csv"' });
@@ -804,6 +886,7 @@ http.createServer((req, res) => {
   const tv = `http://127.0.0.1:${PORT}`;
   console.log(`\n  SONGDROP is live\n  TV:     ${tv}\n  Phones: http://${lanAddress()}:${PORT}/play\n`);
   if (process.argv.includes('--open')) openTv(tv);
+  checkRelease(); setInterval(checkRelease, 6 * 3600e3).unref(); // GitHub allows 60 checks an hour per address
 });
 
 // start.bat / linux/start.sh / mac/start.command: open the TV page in its own full-screen Edge, Chrome or Chromium window (app mode, own profile,
