@@ -106,6 +106,7 @@ p.lead{color:var(--mute);font-size:clamp(18px,1.6vw,21px);max-width:58ch;margin-
 .sys thead th{color:var(--mute);font-weight:600}
 code{font:600 .92em ui-monospace,Consolas,monospace;background:rgba(244,239,255,.08);padding:2px 7px;border-radius:6px}
 .download .cta{margin-top:30px}
+.howto{margin-top:36px}.howto-v{width:min(100%,860px);margin-top:12px;border-radius:16px;border:1px solid var(--line);background:#000;aspect-ratio:16/9}
 
 /* faq */
 details{border-bottom:1px solid var(--line);padding:20px 0}
@@ -234,6 +235,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
           <tr><th data-t>Linux</th><td data-t>Install Node.js, then run <code>sh linux/start.sh</code></td><td data-t>The same</td></tr>
         </tbody>
       </table>
+      <p class="small howto" data-t>How to install it on Windows, in 34 seconds:</p>
+      <video class="howto-v" controls preload="none" poster="img/install-poster.jpg" playsinline><source src="img/install.mp4" type="video/mp4"></video>
       <div class="cta">
         <a class="btn" href="https://github.com/Tavrin09/SongDrop/releases/latest/download/SongDrop.zip" data-t>⬇ Download SongDrop</a>
         <a class="btn ghost" href="https://github.com/Tavrin09/SongDrop"><span data-t>★ Star on GitHub</span><span data-stars hidden></span></a>
@@ -353,7 +356,8 @@ const T = {
   "Listen": "Luisteren",
   "A 30-second clip plays on the TV. When did it come out? Earlier or later than the songs you already have?": "Op de tv speelt een fragment van 30 seconden. Wanneer kwam het uit? Eerder of later dan de nummers die je al hebt?",
   "Drop it in": "Leg hem neer",
-  "Tap the spot in your timeline on your phone. Right? You keep the card. First to the card goal wins.": "Tik op je telefoon op de juiste plek in je tijdlijn. Goed? Dan hou je de kaart. Wie het eerst het aantal kaarten haalt, wint."
+  "Tap the spot in your timeline on your phone. Right? You keep the card. First to the card goal wins.": "Tik op je telefoon op de juiste plek in je tijdlijn. Goed? Dan hou je de kaart. Wie het eerst het aantal kaarten haalt, wint.",
+  "How to install it on Windows, in 34 seconds:": "Zo installeer je het op Windows, in 34 seconden:"
  },
  "de": {
   "<span>Hear the hook.</span><span>Guess the</span><span class=\"y\">year.</span>": "<span>Hör den Hook.</span><span>Rate das</span><span class=\"y\">Jahr.</span>",
@@ -423,7 +427,8 @@ const T = {
   "Listen": "Zuhören",
   "A 30-second clip plays on the TV. When did it come out? Earlier or later than the songs you already have?": "Auf dem Fernseher läuft ein 30-Sekunden-Ausschnitt. Wann ist der Song erschienen? Früher oder später als die Songs, die du schon hast?",
   "Drop it in": "Leg ihn ab",
-  "Tap the spot in your timeline on your phone. Right? You keep the card. First to the card goal wins.": "Tippe auf deinem Handy auf die richtige Stelle in deiner Zeitleiste. Richtig? Dann behältst du die Karte. Wer zuerst das Kartenziel erreicht, gewinnt."
+  "Tap the spot in your timeline on your phone. Right? You keep the card. First to the card goal wins.": "Tippe auf deinem Handy auf die richtige Stelle in deiner Zeitleiste. Richtig? Dann behältst du die Karte. Wer zuerst das Kartenziel erreicht, gewinnt.",
+  "How to install it on Windows, in 34 seconds:": "So installierst du es unter Windows, in 34 Sekunden:"
  },
  "fr": {
   "<span>Hear the hook.</span><span>Guess the</span><span class=\"y\">year.</span>": "<span>Écoute le refrain.</span><span>Devine</span><span class=\"y\">l’année.</span>",
@@ -493,7 +498,8 @@ const T = {
   "Listen": "Écoute",
   "A 30-second clip plays on the TV. When did it come out? Earlier or later than the songs you already have?": "Un extrait de 30 secondes passe sur la télé. Elle est sortie quand ? Avant ou après les chansons que tu as déjà ?",
   "Drop it in": "Place-la",
-  "Tap the spot in your timeline on your phone. Right? You keep the card. First to the card goal wins.": "Touche le bon endroit de ta frise sur ton téléphone. C’est juste ? Tu gardes la carte. Le premier à atteindre l’objectif de cartes gagne."
+  "Tap the spot in your timeline on your phone. Right? You keep the card. First to the card goal wins.": "Touche le bon endroit de ta frise sur ton téléphone. C’est juste ? Tu gardes la carte. Le premier à atteindre l’objectif de cartes gagne.",
+  "How to install it on Windows, in 34 seconds:": "Comment l’installer sous Windows, en 34 secondes :"
  },
  "es": {
   "<span>Hear the hook.</span><span>Guess the</span><span class=\"y\">year.</span>": "<span>Escucha el estribillo.</span><span>Adivina el</span><span class=\"y\">año.</span>",
@@ -563,7 +569,8 @@ const T = {
   "Listen": "Escucha",
   "A 30-second clip plays on the TV. When did it come out? Earlier or later than the songs you already have?": "En la tele suena un fragmento de 30 segundos. ¿Cuándo salió? ¿Antes o después que las canciones que ya tienes?",
   "Drop it in": "Colócala",
-  "Tap the spot in your timeline on your phone. Right? You keep the card. First to the card goal wins.": "Toca el sitio correcto de tu línea del tiempo en el móvil. ¿Acertaste? Te quedas la carta. Gana quien llegue primero al objetivo de cartas."
+  "Tap the spot in your timeline on your phone. Right? You keep the card. First to the card goal wins.": "Toca el sitio correcto de tu línea del tiempo en el móvil. ¿Acertaste? Te quedas la carta. Gana quien llegue primero al objetivo de cartas.",
+  "How to install it on Windows, in 34 seconds:": "Cómo instalarlo en Windows, en 34 segundos:"
  }
 };
 const LANGS = { en: 'English', nl: 'Nederlands', de: 'Deutsch', fr: 'Français', es: 'Español' };
