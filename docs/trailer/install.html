@@ -21,6 +21,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:
 .step{position:absolute;left:90px;bottom:70px;display:flex;align-items:center;gap:28px}
 .step .n{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font:900 52px Unbounded;color:var(--bg);background:var(--gold)}
 .step b{display:block;font:900 52px/1 Unbounded;letter-spacing:-.03em}
+.step .y{font-style:normal;font-weight:700;color:var(--gold)}
 .step span{display:block;font:500 30px 'Bricolage Grotesque';color:var(--mute);margin-top:8px}
 /* generic desktop windows */
 .win{position:absolute;border-radius:14px;background:var(--win);box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
@@ -34,6 +35,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:
 .menu{position:absolute;width:330px;border-radius:12px;background:#2b2737;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);padding:8px;font:500 24px 'Bricolage Grotesque';opacity:0}
 .menu div{padding:12px 18px;border-radius:8px;color:#d9d3ea}
 .menu .hi{background:rgba(33,230,255,.2);color:#fff}
+.con .key{display:inline-block;margin-left:6px;padding:0 12px;border-radius:6px;background:var(--gold);color:var(--bg);font-weight:700;box-shadow:0 0 24px rgba(255,200,61,.6)}
+.con .hint{display:inline-block;margin-left:18px;padding:2px 16px;border-radius:999px;border:2px solid var(--gold);color:var(--gold);font:700 24px 'Bricolage Grotesque'}
 .con{background:#0c0a10;font:500 25px/1.45 Consolas,'Courier New',monospace;color:#e8e4f0;padding:26px 34px;white-space:pre;height:calc(100% - 52px)}
 .dl{position:absolute;right:30px;top:120px;width:420px;padding:20px 24px;border-radius:12px;background:#2b2737;box-shadow:0 20px 60px rgba(0,0,0,.5);font:500 22px 'Bricolage Grotesque';opacity:0}
 .dl b{display:block;font-size:24px;color:#fff;margin-bottom:10px}
@@ -92,7 +95,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:
     <div class="tb">Install SongDrop<span class="ctl">—&nbsp;&nbsp;▢&nbsp;&nbsp;✕</span></div>
     <div class="con" id="con"></div>
   </div>
-  <div class="step"><div class="n">3</div><div><b>Double-click install.bat</b><span>It offers to install Node.js if needed</span></div></div>
+  <div class="step"><div class="n">3</div><div><b>Double-click install.bat</b><span>Press <em class="y">Y</em> when asked: that's all you do</span></div></div>
 </div>
 
 <!-- 4: the game opens on the TV -->
@@ -131,14 +134,15 @@ const CLICKS = [5.0, 11.2, 12.6, 15.6, 15.9, 29.4]; // ring pulses (double-click
 const CON = [ // [time, text]: what install.bat prints, Node.js via winget included
   [17.0, '\n  Installing SongDrop in C:\\Users\\you\\AppData\\Local\\Programs\\SongDrop\n\n'],
   [18.2, '  SongDrop needs Node.js (free) to run.\n'],
-  [18.9, '  Install Node.js LTS now [Y,N]?'], [19.9, 'Y\n'],
+  [18.9, '  Install Node.js LTS now [Y,N]?'], [19.9, 'Y', 1], [19.9, '\n'],
   [20.3, 'Found Node.js LTS [OpenJS.NodeJS.LTS]\n'],
   [20.9, 'Starting package install...\n'],
   [22.0, 'Successfully installed\n\n'],
   [22.7, '  Done. Start SongDrop from the desktop or the Start menu.\n'],
   [23.4, '  SongDrop is installed in C:\\Users\\you\\AppData\\Local\\Programs\\SongDrop\n'],
   [24.1, '  To remove it: Start menu, "Uninstall SongDrop".\n\n'],
-  [24.9, '  Start SongDrop now [Y,N]?'], [26.0, 'Y']];
+  [24.9, '  Start SongDrop now [Y,N]?'], [26.0, 'Y', 1]];
+const ASK = [[19.4, 19.9], [25.4, 26.0]]; // 'Press Y' hint while a prompt waits
 function cursorAt(t) {
   let a = CUR[0];
   for (const k of CUR) { if (k[0] > t) { if (a[1] == null || k[1] == null) return a[1] == null ? null : [a[1], a[2]]; const f = ease(seg(t, a[0], k[0])); return [a[1] + (k[1] - a[1]) * f, a[2] + (k[2] - a[2]) * f]; } a = k; }
@@ -163,9 +167,11 @@ function draw(t) {
   $('s2addr').textContent = opened ? 'This PC › Downloads › SongDrop' : 'This PC › Downloads';
   $('inst').classList.toggle('sel', t > 15.6);
   // 3: console types
-  let txt = '';
-  for (const [s, line] of CON) if (t > s) txt += line.slice(0, Math.floor((t - s) * 70));
-  $('con').textContent = txt + (Math.floor(t * 2) % 2 ? '▌' : ' ');
+  let html = '';
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  for (const [s, line, key] of CON) if (t > s) html += key ? `<b class="key">${line}</b>` : esc(line.slice(0, Math.floor((t - s) * 70)));
+  const ask = ASK.some(([a, b]) => t > a && t < b);
+  $('con').innerHTML = html + (ask ? '<span class="hint">Press Y</span>' : Math.floor(t * 2) % 2 ? '▌' : ' ');
   // 4: lobby zooms in, firewall dialog, click Allow
   $('lobby').style.transform = `scale(${.96 + .04 * ease(seg(t, 27, 32))})`;
   $('fw').style.opacity = t > 27.6 && t < 29.7 ? 1 : 0;
