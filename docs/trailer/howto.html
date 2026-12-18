@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- SongDrop how-to for beginners: install, start, join, play, win. 74 s at 1920x1080. Open it to watch; render.mjs steps draw(t) frame by frame for the MP4.
+     Screens in howto/ are real SongDrop screenshots from a test game (scratchpad capture script). -->
+<html lang="en" translate="no"><head><meta charset="utf-8"><title>How to play SongDrop</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07040f;--ink:#f4efff;--mute:#9d93b8;--pink:#ff2e88;--cyan:#21e6ff;--gold:#ffc83d;--good:#3dff9a;--bad:#ff4d5e}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',sans-serif}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden}
+.bg{position:absolute;inset:-20%;background:radial-gradient(40% 50% at 20% 25%,#5b1fa8 0,transparent 70%),radial-gradient(40% 50% at 85% 70%,#a01a5c 0,transparent 70%),radial-gradient(35% 40% at 60% 110%,#0c3a8f 0,transparent 70%)}
+.scene{position:absolute;inset:0;opacity:0}
+.center{display:grid;place-items:center;align-content:center}
+.big{font:900 110px/1.05 Unbounded;letter-spacing:-.04em;text-align:center}
+.sub{font:500 42px/1.3 'Bricolage Grotesque';color:var(--mute);text-align:center;margin-top:30px}
+.gold{color:var(--gold)}.cyan{color:var(--cyan)}
+/* step caption, bottom left */
+.step{position:absolute;left:90px;bottom:56px;display:flex;align-items:center;gap:28px;max-width:1280px}
+.step .n{flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font:900 52px Unbounded;color:var(--bg);background:var(--gold)}
+.step b{display:block;font:900 50px/1.05 Unbounded;letter-spacing:-.03em}
+.step span{display:block;font:500 31px/1.3 'Bricolage Grotesque';color:var(--mute);margin-top:8px}
+.step em{font-style:normal;font-weight:700;color:var(--gold)}
+/* TV and phone frames around the real screenshots */
+.tv{position:absolute;border-radius:18px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.65),0 0 0 10px #15121c,0 0 0 12px rgba(255,255,255,.12)}
+.tv img,.ph img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ph{position:absolute;left:1440px;top:80px;width:342px;height:740px;border-radius:44px;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.65),0 0 0 12px #15121c,0 0 0 14px rgba(255,255,255,.14)}
+.lbl{position:absolute;font:700 30px Unbounded;color:var(--mute);letter-spacing:.02em}
+/* install chips */
+.chips{display:flex;gap:40px;justify-content:center;margin-top:20px}
+.chip{width:460px;padding:40px 36px;border-radius:28px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14);text-align:center;opacity:0}
+.chip > i{display:block;font-style:normal;font-size:96px;line-height:1.1}
+.chip b{display:block;font:900 36px/1.15 Unbounded;margin-top:18px}
+.chip span{display:block;font:500 28px/1.3 'Bricolage Grotesque';color:var(--mute);margin-top:12px}
+.chip .key{display:inline;font-style:normal;margin:0;padding:0 12px;border-radius:8px;background:var(--gold);color:var(--bg);font-weight:700}
+.tips{display:grid;gap:26px;margin-top:50px}
+.tip{display:flex;align-items:center;gap:26px;font:500 40px 'Bricolage Grotesque';opacity:0}
+.tip i{font-style:normal;font-size:56px;width:80px;text-align:center}
+.badge{position:absolute;padding:14px 30px;border-radius:999px;font:900 34px Unbounded;color:var(--bg);opacity:0}
+#qr{position:absolute;width:100px;height:100px;border-radius:14px;border:5px solid var(--gold);opacity:0}
+#ring{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:5px solid var(--gold);opacity:0;z-index:9}
+#cursor{position:absolute;left:0;top:0;width:44px;height:44px;z-index:10;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+</style></head><body><div id="stage"><div class="bg"></div>
+
+<div class="scene center" id="s0"><div>
+  <div class="big">How to play<br><span class="gold">SongDrop</span></div>
+  <div class="sub">A music party game. Guess when a song came out.</div></div></div>
+
+<div class="scene center" id="s1"><div>
+  <div class="chips">
+    <div class="chip" id="c1"><i>⬇</i><b>Download</b><span>SongDrop.zip from<br>tavrin09.github.io/SongDrop</span></div>
+    <div class="chip" id="c2"><i>📂</i><b>Unzip</b><span>Right-click the zip,<br>Extract All</span></div>
+    <div class="chip" id="c3"><i>🖱</i><b>install.bat</b><span>Double-click it and<br>press <i class="key">Y</i> when asked</span></div>
+  </div></div>
+  <div class="step"><div class="n">1</div><div><b>Install it once</b><span>On the PC or laptop that's connected to the TV.</span></div></div></div>
+
+<div class="scene" id="s2">
+  <div class="tv" style="left:240px;top:50px;width:1440px;height:810px"><img src="howto/tv-gate.jpg"><img id="s2lobby" src="howto/tv-lobby0.jpg"></div>
+  <div class="step"><div class="n">2</div><div><b>Start SongDrop</b><span>Click <em>SongDrop</em> in the Start menu. Click the screen once to turn the sound on.</span></div></div></div>
+
+<div class="scene" id="s3">
+  <div class="tv" style="left:90px;top:90px;width:1240px;height:698px"><img src="howto/tv-lobby0.jpg"><img id="lob2" src="howto/tv-lobby2.jpg"><img id="lob4" src="howto/tv-lobby4.jpg"></div>
+  <div id="qr" style="left:107px;top:451px"></div>
+  <div class="ph"><img src="howto/ph-join-typed.jpg"><img id="phlobby" src="howto/ph-lobby.jpg"></div>
+  <div class="step"><div class="n">3</div><div><b>Everyone joins</b><span>Scan the QR code with your phone camera, type your name, tap <em>Join</em>.</span></div></div></div>
+
+<div class="scene" id="s4">
+  <div class="tv" id="s4tv" style="left:240px;top:50px;width:1440px;height:810px"><img src="howto/tv-lobby4.jpg"></div>
+  <div class="step"><div class="n">4</div><div><b>Pick the songs, press Start</b><span>Choose a pack, like <em>The 80s</em> or <em>Pick 'n' Mix</em>. Then <em>Start game</em>.</span></div></div></div>
+
+<div class="scene" id="s5">
+  <div class="tv" style="left:90px;top:90px;width:1240px;height:698px"><img src="howto/tv-play.jpg"></div>
+  <div class="ph"><img src="howto/ph-turn.jpg"><img id="phpick" src="howto/ph-pick.jpg"></div>
+  <div class="step"><div class="n">5</div><div><b>Listen, then drop the card</b><span>A song plays on the TV. On your turn: is it older or newer than your cards? Tap the spot, then <em>DROP!</em></span></div></div></div>
+
+<div class="scene" id="s6">
+  <div class="tv" style="left:240px;top:50px;width:1440px;height:810px"><img src="howto/tv-reveal-ok.jpg"><img id="bad" src="howto/tv-reveal-bad.jpg"></div>
+  <div class="badge" id="b-ok" style="right:120px;top:90px;background:var(--good)">Right: the card is yours</div>
+  <div class="badge" id="b-bad" style="right:120px;top:90px;background:var(--bad)">Wrong: the card is gone</div>
+  <div class="step"><div class="n">6</div><div><b>Right or wrong?</b><span>The TV shows the year. Then it's the next player's turn.</span></div></div></div>
+
+<div class="scene" id="s7">
+  <div class="tv" style="left:90px;top:90px;width:1240px;height:698px"><img src="howto/tv-over.jpg"></div>
+  <div class="ph"><img src="howto/ph-over.jpg"></div>
+  <div class="step"><div class="n">7</div><div><b>First to 5 cards wins</b><span>Or 7, 10, 15, 20: you choose on the TV before you start.</span></div></div></div>
+
+<div class="scene center" id="s8"><div>
+  <div class="big" style="font-size:96px">Good to know</div>
+  <div class="tips">
+    <div class="tip"><i>🔊</i>Turn the TV sound up: the music plays there.</div>
+    <div class="tip"><i>📶</i>Phones on the same Wi-Fi as the PC.</div>
+    <div class="tip"><i>❓</i>Questions? <span class="cyan">&nbsp;tavrin09.github.io/SongDrop</span></div>
+  </div></div></div>
+
+<div id="ring"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.4-6.8L4 20z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg>
+</div>
+<script>
+const DUR = 74, $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const SCENES = [['s0', 0, 4], ['s1', 4, 12], ['s2', 12, 20], ['s3', 20, 33], ['s4', 33, 39], ['s5', 39, 52], ['s6', 52, 60], ['s7', 60, 66], ['s8', 66, 74]];
+// cursor keyframes [t, x, y]; null hides it. Points are on the real screenshots (TV 1920x1080, phone 390x844), placed in their frames.
+const CUR = [[0, null], [13.2, 1500, 950], [15, 960, 506], [16.2, 960, 506], [17, null],
+  [23, 1700, 700], [24.4, 1610, 359], [25.2, 1610, 359], [25.8, null],
+  [34.6, 1500, 1000], [36.6, 1297, 720], [38, 1297, 720], [38.4, null],
+  [42.5, 1760, 700], [44, 1610, 440], [45.4, 1610, 440], [46.4, 1610, 571], [48, 1610, 571], [48.6, null]];
+const CLICKS = [15.6, 24.9, 37.4, 44.6, 47.2];
+const fade = (t, a) => seg(t, a, a + .35);
+function cursorAt(t) {
+  let a = CUR[0];
+  for (const k of CUR) { if (k[0] > t) { if (a[1] == null || k[1] == null) return a[1] == null ? null : [a[1], a[2]]; const f = ease(seg(t, a[0], k[0])); return [a[1] + (k[1] - a[1]) * f, a[2] + (k[2] - a[2]) * f]; } a = k; }
+  return a[1] == null ? null : [a[1], a[2]];
+}
+function draw(t) {
+  for (const [id, a, b] of SCENES) $(id).style.opacity = Math.min(seg(t, a, a + .4), 1 - seg(t, b - .4, b));
+  $('s0').firstElementChild.style.transform = `scale(${.94 + .06 * ease(seg(t, 0, .8))})`;
+  ['c1', 'c2', 'c3'].forEach((id, i) => { const p = ease(seg(t, 4.6 + i * 1.6, 5.2 + i * 1.6)); $(id).style.opacity = p; $(id).style.transform = `translateY(${(1 - p) * 40}px)`; });
+  $('s2lobby').style.opacity = fade(t, 16.1);
+  // join: QR pulses, phone taps Join, names appear on the TV
+  $('qr').style.opacity = t > 20.6 && t < 24 ? .55 + .45 * Math.sin(t * 7) : 0;
+  $('phlobby').style.opacity = fade(t, 25.1);
+  $('lob2').style.opacity = fade(t, 25.3); $('lob4').style.opacity = fade(t, 28.5);
+  // pick & start: zoom towards the Start button
+  const z = ease(seg(t, 33.3, 35.5)); $('s4tv').style.transformOrigin = '1057px 670px'; $('s4tv').style.transform = `scale(${1 + .3 * z})`;
+  $('phpick').style.opacity = fade(t, 44.8);
+  $('bad').style.opacity = fade(t, 56);
+  $('b-ok').style.opacity = Math.min(fade(t, 52.8), 1 - fade(t, 55.8)); $('b-bad').style.opacity = fade(t, 56.6);
+  [...document.querySelectorAll('.tip')].forEach((el, i) => { const p = ease(seg(t, 67 + i * 1.2, 67.6 + i * 1.2)); el.style.opacity = p; el.style.transform = `translateX(${(1 - p) * -40}px)`; });
+  const c = cursorAt(t), cur = $('cursor'), ring = $('ring');
+  cur.style.opacity = c ? 1 : 0;
+  if (c) cur.style.transform = `translate(${c[0]}px,${c[1]}px)`;
+  const k = CLICKS.find(x => t >= x && t < x + .35);
+  ring.style.opacity = k != null && c ? 1 - seg(t, k, k + .35) : 0;
+  if (k != null && c) ring.style.transform = `translate(${c[0] + 6}px,${c[1] + 6}px) scale(${.4 + seg(t, k, k + .35)})`;
+}
+window.draw = draw;
+draw(0);
+if (!location.search.includes('render')) { const t0 = performance.now(); const loop = () => { draw(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; loop(); }
+</script></body></html>
